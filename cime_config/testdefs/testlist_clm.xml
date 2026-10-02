@@ -317,6 +317,16 @@
       <option name="comment">CESM3 development test at the standard coupled resolution for a month</option>
     </options>
   </test>
+  <test name="SMS_Ln9" grid="ne30pg3_t232" compset="I1850Clm60BgcCropCrujraG" testmods="clm-clm60cam7LndTuningMode--clm-norESMTest">
+    <machines>
+      <machine name="derecho" compiler="intel" category="ctsm_sci"/>
+      <machine name="derecho" compiler="intel" category="ctsm_release"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Test that settting CIME_MODEL==NorESM doesn't break</option>
+    </options>
+  </test>
   <test name="ERS_Ly3" grid="f10_f10_ais8gris4_mt233" compset="I1850Clm60SpGag">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
@@ -2259,7 +2269,12 @@
     </options>
   </test>
   <test name="ERP_P64x2_Ld366" grid="f10_f10_mt233" compset="I2000Clm50BgcCrop" testmods="clm/irrig_alternate_monthly">
+<<<<<<< HEAD
 >>>>>>> a93976aa8 (Change tests from g37 to t233 grid except when unavailable)
+||||||| parent of 1e98a68cf (Corrections to conflict resolution of the last commit)
+  <test name="ERP_P64x2_Ld366" grid="f10_f10_mg37" compset="I2000Clm50BgcCrop" testmods="clm/irrig_alternate_monthly">
+=======
+>>>>>>> 1e98a68cf (Corrections to conflict resolution of the last commit)
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -2295,7 +2310,12 @@
     </options>
   </test>
   <test name="ERS_D" grid="f10_f10_mt233" compset="I1850Clm50BgcCrop" testmods="clm/reseedresetsnow">
+<<<<<<< HEAD
 >>>>>>> a93976aa8 (Change tests from g37 to t233 grid except when unavailable)
+||||||| parent of 1e98a68cf (Corrections to conflict resolution of the last commit)
+  <test name="ERS_D" grid="f10_f10_mg37" compset="I1850Clm50BgcCrop" testmods="clm/reseedresetsnow">
+=======
+>>>>>>> 1e98a68cf (Corrections to conflict resolution of the last commit)
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
