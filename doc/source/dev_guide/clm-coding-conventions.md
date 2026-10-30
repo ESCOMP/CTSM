@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 (clm-coding-conventions-page)=
 
 # CLM coding conventions
@@ -6,7 +10,7 @@
 
 ## CLM Coding Conventions
 
-This page is intended as a guide for CLM coding standards, practices and conventions. On this page, we focus on five items that we want all developers to concentrate on. Keep these in the back of your mind as you are programming and refer to them if you have a question. We are more than willing to work with you throughout the process (contact us at [CLM-CMT@cgd.ucar.edu](mailto:CLM-CMT@cgd.ucar.edu)). If code doesn't generally conform to these items then it will delay the tagging process and we will ask you to modify your code accordingly.
+This page is intended as a guide for CLM coding standards, practices and conventions. On this page, we focus on five items that we want all developers to concentrate on. Keep these in the back of your mind as you are programming and refer to them if you have a question. We are more than willing to work with you throughout the process as needed; please contact us at [ctsm-support@ucar.edu](mailto:ctsm-support@ucar.edu) or on your GitHub discussion, issue, or pull request. If code doesn't generally conform to these items then it will delay the tagging process and we will ask you to modify your code accordingly.
 
 Our past experiences have led us to document a more [Comprehensive list of standards](#comprehensive-list-of-standards) that we are striving for. You will find constructs that do not follow these guidelines and we are updating the legacy CLM code base as time and resources permit.
 
@@ -14,11 +18,13 @@ Our past experiences have led us to document a more [Comprehensive list of stand
 
 1. Comment often and include explanations for algorithms and processes. Your code should be easily readable and understandable by anyone else who reads your work.
 
-#### Logical Branches
+```{rubric} Logical Branches
+:heading-level: 4
+```
 
 include a comment after an **else** or **endif** statement. Use something that makes sense for the type of logical branch you are using. This is particularly important when there are large numbers of nested blocks. Look at the second if statement below for an even nicer way to accomplish the same thing without comments.
 
-```{code-block} text
+```{code-block} fortran
 :caption: Comments and Logical Branches
 
 if ( someLogical ) then ! someLogical controls the assignment of x or y
@@ -35,11 +41,13 @@ fates_if: if (use_fates) then
 end if fates_if
 ```
 
-#### Pointer Intent
+```{rubric} Pointer Intent
+:heading-level: 4
+```
 
 If you pass information to a subroutine via a pointer in an associate block, include a comment as to the **intent** (OUT, IN, INOUT) of that pointer. This is in addition to a description of that pointer as well as the type and array dimensions. Also see [**Argument Passing**](#clm-conventions-argument-passing) on this page.
 
-```{code-block} text
+```{code-block} fortran
 :caption: Comments and Pointer Intent
 
 associate(&
@@ -63,15 +71,21 @@ end associate
 1. The **intent** attribute of subroutine input/output variables is used. Argument lists should ***always*** use the **intent** attribute (try to have data be either IN or OUT and avoid INOUT if possible/reasonable).
 2. There are currently three ways in the current code with which you can pass information to subroutines. By interface (best choice), by pointer (second best choice) and by using a global data type (a bad option, but sometimes still necessary within the current CLM framework). We are in the process of refactoring the code so that all data will be passed through the subroutine interface. New code coming in should not pass via global data unless all other options do not work.
 
-#### Subroutine Interface
+```{rubric} Subroutine Interface
+:heading-level: 4
+```
 
 Use the intent keyword and keyword pairs if you have more than a few arguments. Try to consistently pass either all derived types or all FORTRAN types. Passing derived types can shorten the list of arguments and make it more understandable. Below are two examples from CLM, ([subsection i](#clm-conventions-clm-example), below) and RTM, ([subsection ii](#clm-conventions-rtm-example), below), respectively.
 
 (clm-conventions-clm-example)=
 
-##### CLM example from BandDiagonal::BandDiagonalMod.F90
+```{rubric} CLM example from BandDiagonal::BandDiagonalMod.F90
+:heading-level: 5
+```
 
-###### Subroutine definition
+```{rubric} Subroutine definition
+:heading-level: 6
+```
 
 ```{code-block} text
 :caption: Interfaces::CLM. Example from BandDiagonal, definition
@@ -121,11 +135,13 @@ The above code demonstrates a few stylistic points as well:
 - Put a space after each ':' for readability
 - Add comments about expected array sizes, as in \[col, nband, j\]
 
-###### Subroutine call
+```{rubric} Subroutine call
+:heading-level: 6
+```
 
 Follow this example in which BandDiagonal is called from SoilTemperatureMod.F90:
 
-```{code-block} text
+```{code-block} fortran
 :caption: Interfaces::CLM. Example from BandDiagonal, call
 
 call BandDiagonal(bounds, -nlevsno, nlevgrnd, jtop(begc:endc), jbot(begc:endc), &
@@ -134,11 +150,13 @@ call BandDiagonal(bounds, -nlevsno, nlevgrnd, jtop(begc:endc), jbot(begc:endc), 
 ```
 
 - The important point here is that the lower and upper bounds are explicitly specified for the gridcell / landunit / col / pft dimension of all array arguments. This is important for threading to work properly.
-- Even for local variables whose dimensions only go begc:endc, please explicitly specify the dimensions as above when passing the array to a subroutine. This will ensure that threading continues to work if the variable's dimensions change (e.g., if it is pulled into clmtype, and thus has dimensions that span the proc_bounds rather than the clump_bounds).
+- Even for local variables whose dimensions only go begc:endc, please explicitly specify the dimensions as above when passing the array to a subroutine. This will ensure that threading continues to work if the variable's dimensions change (e.g., if it is changed to have dimensions that span the proc_bounds rather than the clump_bounds).
 
 (clm-conventions-rtm-example)=
 
-##### RTM example from RtmMod.F90
+```{rubric} RTM example from RtmMod.F90
+:heading-level: 5
+```
 
 ```{code-block} text
 :caption: Interfaces::RTM. Example from RtmMod.F90
@@ -179,11 +197,13 @@ subroutine RtmFloodInit(frivinp, begr, endr, nt_rtm, fthresh, evel, &
 ...
 ```
 
-#### Pointer
+```{rubric} Pointer
+:heading-level: 4
+```
 
 We are moving away from using pointers as a way pass information into routines. We still allow this but with the use of an associate statement.
 
-```{code-block} text
+```{code-block} fortran
 :caption: Comments and Pointer Intent
 
 associate(&
@@ -195,11 +215,13 @@ associate(&
 end associate
 ```
 
-#### Global data
+```{rubric} Global data
+:heading-level: 4
+```
 
 We are moving away from using global data as a way pass information into routines. Unless you are extending existing functionality (e.g. using a namelist variable to control some execution) we will generally not allow any new use of a global variable. The other exception to this rule is that it is OK to you use global type declarations.
 
-```{code-block} text
+```{code-block} fortran
 :caption: Global Data. Global data in CanopyFluxesMod.F90
 
 use clm_varctl  , only: iulog, use_cn, use_lch4, use_c13, use_c14, use_cndv
@@ -210,7 +232,7 @@ use clm_varctl  , only: iulog, use_cn, use_lch4, use_c13, use_c14, use_cndv
 !
 ```
 
-```{code-block} text
+```{code-block} fortran
 :caption: Global Data. Using a global type declaration
 
 use decompMod   , only : bounds_type ! using a global type declaration
@@ -229,7 +251,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
    3. Indent of "associate" blocks: 0 spaces
    4. Indent of continuation lines: 5 (this can vary based on look and feel)
 
-   ```{code-block} text
+   ```{code-block} fortran
    :caption: Indentation
 
    ! a dash, '-', represents a space
@@ -262,7 +284,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
 
 1. Don't repeat yourself. If you are copying and pasting code, then write a subroutine or function to encapsulate functionality.
 
-   ```{code-block} text
+   ```{code-block} fortran
    :caption: Example of repeated code - Do
 
    !
@@ -275,7 +297,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
          ! maximum declination hardwired for present-day orbital parameters,
          ! ± 23.4667 degrees = ± 0.409571 radians, use negative value for S. Hem
          max_decl = 0.409571
-         if (grc%lat(g) .lt. 0._r8) max_decl = -max_decl
+         if (grc%lat(g) < 0._r8) max_decl = -max_decl
             max_dayl(c) = calcMaxDayFunc( grc%lat(g) , max_decl )
 
    ! From CanopyFluxesMod:
@@ -289,7 +311,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
             dayl(p) = calcMaxDayFunc( lat , decl(c) )
    ```
 
-   ```{code-block} text
+   ```{code-block} fortran
    :caption: Example of repeated code - Don't do
 
    !
@@ -302,7 +324,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
          ! maximum declination hardwired for present-day orbital parameters,
          ! ± 23.4667 degrees = ± 0.409571 radians, use negative value for S. Hem
          max_decl = 0.409571
-         if (grc%lat(g) .lt. 0._r8) max_decl = -max_decl
+         if (grc%lat(g) < 0._r8) max_decl = -max_decl
             temp = -(sin(grc%lat(g))*sin(max_decl))/(cos(grc%lat(g)) * cos(max_decl))
             temp = min(1._r8,max(-1._r8,temp))
             max_dayl(c) = 2.0_r8 * 13750.9871_r8 * acos(temp)
@@ -323,7 +345,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
    ```
 2. Fortran allows you to place multiple statements on one line. Don't do this.
 
-   ```{code-block} text
+   ```{code-block} fortran
    :caption: Multiple Statements - Do
 
    ! do this:
@@ -332,7 +354,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
    z = 0
    ```
 
-   ```{code-block} text
+   ```{code-block} fortran
    :caption: Multiple Statements - Don't do
 
    ! not this:
@@ -340,7 +362,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
    ```
 3. Use temporary variables often
 
-   ```{code-block} text
+   ```{code-block} fortran
    :caption: Temporary Variables - Do
 
    ! do this:
@@ -350,7 +372,7 @@ type(bounds_type), intent(in) :: bounds  ! bounds
    sumVal = additiveFluxes + subFluxes
    ```
 
-   ```{code-block} text
+   ```{code-block} fortran
    :caption: Temporary Variables - Don't do
 
    ! not this:
@@ -361,20 +383,20 @@ type(bounds_type), intent(in) :: bounds  ! bounds
 
 ### Preprocessor Macros (CPP Tokens)
 
-- We are in the process of removing CPP Tokens from all of CLM (see our refactoring page ) and will not accept code using them.
+- We are in the process of removing CPP Tokens from all of CLM (see [our refactoring page](https://wiki.ucar.edu/spaces/ccsm/pages/274339715/Recent+CLM4.5+Refactoring#RecentCLM4.5Refactoring-Preprocessormacroremovalmacro)) and will not accept code using them.
 
-  ```{code-block} text
+  ```{code-block} fortran
   :caption: Preprocessor Macros (CPP Tokens) - Do
 
   ! do this:
-  if (useNewPhysics == .true.) then
+  if (useNewPhysics) then
      ...
      ! do some new physics
      ...
   endif
   ```
 
-  ```{code-block} text
+  ```{code-block} fortran
   :caption: Preprocessor Macros (CPP Tokens) - Don't do
 
   ! not this:
@@ -389,23 +411,20 @@ type(bounds_type), intent(in) :: bounds  ! bounds
 
 ## Comprehensive list of standards
 
-These conventions cover some of the more detailed aspects of CLM code design. It is intended to compliment and extend the information found on the [previous page](#clm-coding-conventions). If you have questions please contact us at [CLM-CMT@cgd.ucar.edu](mailto:CLM-CMT@cgd.ucar.edu).
+These conventions cover some of the more detailed aspects of CLM code design. It is intended to complement and extend the information found above. If you have questions please contact us at [ctsm-support@ucar.edu](mailto:ctsm-support@ucar.edu) or on your GitHub discussion, issue, or pull request.
 
 ### General Guidelines
 
-1. We support Fortran 2003 language features with a few exceptions. Information regarding compiler support for Fortran 2003 features may be found at the [fortran wiki](http://fortranwiki.org/fortran/show/Fortran+2003+status) . The three Fortran 2003 feature that we can't support due to lack of compiler implementation are:
-   1. finalization
-   2. parameterized derived types
-   3. derived type I/O
+1. We support [Fortran 2003](http://fortranwiki.org/fortran/show/Fortran+2003+status) language features with a few exceptions, along with some [Fortran 2008](http://fortranwiki.org/fortran/show/Fortran+2008+status) features. The Fortran 2003 features that we don't implement are parameterized derived types and derived type I/O. The Fortran 2008 features that we do implement are `newunit=` in `open`, the `erf` and `gamma` intrinsics, and `storage_size`.
 2. Use **implicit none**. All variables must be explicitly typed.
 3. **Don't repeat yourself**. Duplicated code is difficult to maintain. If you find yourself using copy and paste more than once, create a new function or subroutine that encapsulates the desired functionality.
 4. Try to implement subroutine and function interface with argument lists of 9 or less. If you have lists longer than this, break up the functionality into multiple methods and/or use derived types for higher level interfaces. Try to have argument lists short enough that you can make unit-tests for them.
-5. If you have argument lists greater than 8 -- you must call such routines using the keyword-pair form for all arguments (but see 3 above).
+5. If you have argument lists greater than 8 -- you must call such routines using the keyword-pair form for all arguments (but see 4 above).
 
 ### Performance, debugging and optimization
 
-1. Don't mix up C/C++ and Fortran memory access order; it will slow your code down drastically. If you have question contact a CLM-CMT.
-2. Debug with a debugger (totalview, gdb, idb, pgdbg, etc...) it will save you a lot of time finding errors. For an example see this CISL [example](http://www2.cisl.ucar.edu/resources/yellowstone/code_dev/debugging)
+1. Don't mix up C/C++ and Fortran memory access order; it will slow your code down drastically.
+2. Debug with a debugger (totalview, gdb, idb, pgdbg, etc...) it will save you a lot of time finding errors.
    1. Adding Write statements to your code and dumping variable values also can work very well in finding problems.
 3. Be aware of the memory footprint of additional code. Try to keep increases in memory use low. Use [Valgrind](http://valgrind.org/) or similar tools often during your development process to track and monitor memory increases, changes, leaks, etc....
 4. Performance
@@ -419,15 +438,13 @@ These conventions cover some of the more detailed aspects of CLM code design. It
    1. If a variable is only used in one subroutine it should be local to that subroutine
    2. If a variable is only local to one module then it is declared private to that module.
    3. Public data for modules should be used sparingly.
-3. Only data required for output to history files should be in clmtype.F90.
-4. A separate restart module/subroutine called from CLM restFileMod.F90 should be used to facilitate reading/writing of information to restart files.
-5. In general data initialized in clmtype should have a separate module/subroutine to do so.
-6. The number of variables added to clmtype needs to be limited.
+3. Model state and flux variables live in derived types defined in their own modules (e.g., `CropType.F90`). Add new variables to the relevant type rather than to shared global modules.
+4. Derived types provide their own `Init`, `InitHistory`, `InitCold`, and `Restart` procedures as necessary.
 
 ### Guidelines for Fortran statements
 
 1. Fortran2003 deprecated features will not be accepted in new code (equivalence, common blocks, block data, etc.).
-2. Use statements – should nearly always use the **only** construct to define what variables are being used from a given module. The only case when this is not to be done, is when the list of variables is so long to make this unmanageable taking up more than 6 continue lines (for example with use of the clmtype module).
+2. Use statements – should nearly always use the **only** construct to define what variables are being used from a given module. The only case when this is not to be done is when the list of variables is so long to make this unmanageable taking up more than 6 continue lines.
 3. The "intent" attribute of subroutine input/output variables is used. Argument lists should ALWAYS use the INTENT attribute (try to have data be either IN or OUT and avoid INOUT if possible/reasonable).
 4. Try to limit the use of the "use statement" to other modules to subroutines/functions and read-only parameters.
 5. Data that is read-only, or output from a subroutine/function should be passed down using argument lists.
@@ -442,9 +459,7 @@ These conventions cover some of the more detailed aspects of CLM code design. It
 ### Guidelines for working within the CLM codebase
 
 1. We no longer accept new code with preprocessor macros (CPP tokens).
-2. Namelist items should be defined in the XML files relevant to clm4_5 and clm4_0:
-   1. models/lnd/clm/bld/namelist_files/namelist_definition_clm4_5.xml
-   2. models/lnd/clm/bld/namelist_files/namelist_definition_clm4_0.xml
+2. Namelist items should be defined in the XML files in `bld/namelist_files/`.
 3. Type declarations make use of the shr_kinds_mod module.
 4. All write statements are to iulog from clm_varctl.F90 or to another appropriate logical unit.
 5. Write statements should be within "if ( masterproc )" if statement unless output by all tasks is really desired (such as for error statements).
@@ -459,9 +474,9 @@ These conventions cover some of the more detailed aspects of CLM code design. It
 
 ### Guidelines for adding new datasets
 
-1. Input datasets or raw datasets used to create input datasets (such as those that require the mksurfdata tool) need to be imported into the Subversion inputdata repository by one of the CLM-CMTs. CLM-CMTs have the necessary permissions to do this and can also stage data on DIN_LOC_ROOT for NCAR internal machines.
+1. Input datasets or raw datasets used to create input datasets (such as those that require the mksurfdata tool) need to be imported into by one of the CLM maintainers, who have the necessary permissions to do this and can also stage data on DIN_LOC_ROOT for NCAR internal machines.
 2. Input datasets should have names that describe what they are, contain their resolution, and a have creation date at the end (i.e. \_cYYMMDD). Data should be in NetCDF format ending in a .nc extension.
-3. All input datasets will be entered into the CLM XML database in the models/lnd/clm/bld/namelist_files directory.
+3. All input datasets will be entered into the CLM XML database in the `bld/namelist_files/` directory.
 4. CF-metadata conventions should be followed for the files.
 5. The attributes of "units" and "long_name" should be set for all variables. Variables with missing data should have set the "missing_value" and "\_FillValue" attributes.
 6. The attributes "Conventions", "source" and/or "history" should be set as global attributes on the file (references, institution, title and date should be considered as well).
