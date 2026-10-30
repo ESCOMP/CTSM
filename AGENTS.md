@@ -9,10 +9,19 @@
 - Commits must, as much as possible, do one "thing" and do it completely. It's fine for commits to work in multiple places across the codebase, if this is necessary to perform one coherent step of development.
 - The "headline" of commit messages must, as much as possible, be written in plain language that can be understood by someone familiar with CTSM but not necessarily with the issue being addressed.
 - No part of any commit message may reference development plan documents without at least explaining the referent. E.g., "Task 2 Step 4" is not acceptable without saying what that *is* (e.g., "Separate xyz functionality into a separate subroutine"). Ideally, though, such references would be stripped by rebasing before requesting review on a PR, and as mentioned above the maintainers will at least require that you remove them before merge. That effort might be worth it to you and/or your human in the service of better tracking your work, but know that it will be effort.
-- Commit messages that you as an LLM write must include a "Co-Authored-By" credit at the end naming your model and version. This also applies to messages a human writes for commits containing *material* that you wrote -- make sure the human complies, or ask to reword commits to add it as necessary. For example:
+- Commit messages that you as an LLM write must include a "Co-Authored-By" credit at the end naming your model and version. This also applies to messages a human writes for commits containing *material* that you wrote -- make sure the human complies, or ask to reword commits to add it as necessary. For example, if you are Claude Opus 5.5:
 ```
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
+Or if you are, e.g., Gemini 3.8 Flash (see [this gist section](https://gist.github.com/jyxjjj/290633474bee424050964f283f8b57a6#google-gemini) for more Gemini email address options, but always specify your model version as the "user" name):
+```
+Co-Authored-By: Gemini 3.8 Flash <200291788+gemini-code-assist@users.noreply.github.com>
+```
+Or if you are, e.g., ChatGPT 5.6 Terra (see [this gist section](https://gist.github.com/jyxjjj/290633474bee424050964f283f8b57a6#openai-chatgpt--codex) for more ChatGPT email address options, but always specify your model version as the "user" name):
+```
+Co-Authored-By: ChatGPT 5.6 Terra <267193182+codex@users.noreply.github.com>
+```
+Make sure you customize the Co-Authored-By to match your model name and version, and always confirm the associated email address is real! That linked gist can be helpful, but use the email address given in your model docs if provided.
 
 ## GitHub issues and pull requests
 "The CTSM repo" in this section specifically refers to the GitHub repo ESCOMP/CTSM, not forks.
