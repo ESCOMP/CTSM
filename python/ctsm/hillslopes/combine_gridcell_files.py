@@ -215,6 +215,7 @@ def write_to_file(
     # loop over gridcell files
     for gfile in gfiles:
         y1, x1 = gfile.index("j_"), gfile.index("i_")  # pylint: disable=invalid-name
+        # TODO: Make this more robust!
         j, i = int(gfile[y1 + 2 : y1 + 5]), int(gfile[x1 + 2 : x1 + 5])
 
         hillslope_vars.read(gfile, add_bedrock, do_add_stream_channel_vars, incl_latlon=True)
