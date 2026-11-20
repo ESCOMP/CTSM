@@ -1,0 +1,230 @@
+"""Unit tests for the argument parsers of the hillslope combine scripts"""
+
+import logging
+
+import pytest
+
+from ctsm.hillslopes import combine_chunk_files, combine_gridcell_files
+
+# Allow test names that pylint doesn't like; otherwise hard to make them
+# readable
+# pylint: disable=invalid-name
+
+# The parsers under test. Tests of behavior shared by both scripts are parametrized over these.
+PARSERS = [
+    pytest.param(combine_gridcell_files.parse_arguments, id="gridcell"),
+    pytest.param(combine_chunk_files.parse_arguments, id="chunk"),
+]
+
+# Names of the files and directories that the fixtures create in tmp_path
+INPUT_FILE_NAME = "surfdata.nc"
+INPUT_DIR_NAME = "input_chunks"
+# Name of the (not yet existing) output file that combine_chunk_files requires
+OUTPUT_FILE_NAME = "combined.nc"
+
+# Long names of the options that both parsers require. Dropping one of these from the minimal
+# arguments must make parsing fail.
+INPUT_FILE_OPT = "--input-file"
+INPUT_DIR_OPT = "--input-dir"
+OUTPUT_FILE_OPT = "--output-file"
+# Options, beyond --input-file and --input-dir, that each parser requires. Each maps the option to
+# the name of a not-yet-existing file in tmp_path to use as its value. A new parser under test must
+# be declared here.
+EXTRA_REQUIRED_OPTS = {
+    combine_gridcell_files.parse_arguments: {},
+    combine_chunk_files.parse_arguments: {OUTPUT_FILE_OPT: OUTPUT_FILE_NAME},
+}
+
+# Short forms of the above
+INPUT_FILE_SHORT_OPT = "-i"
+INPUT_DIR_SHORT_OPT = "-d"
+# Long names of the shared options that have defaults
+DEM_SOURCE_OPT = "--dem-source"
+N_BINS_OPT = "--n-bins"
+HILLSLOPE_FORM_OPT = "--hillslope-form"
+OVERWRITE_OPT = "--overwrite"
+
+# Defaults the parsers are expected to use when the option isn't given
+EXPECTED_DEFAULT_DEM_SOURCE = "MERIT"
+EXPECTED_DEFAULT_N_BINS = 4
+EXPECTED_DEFAULT_HILLSLOPE_FORM = "Trapezoidal"
+EXPECTED_DEFAULT_OVERWRITE = False
+
+# Values that differ from the defaults, so that ignoring the option would be caught
+GIVEN_DEM_SOURCE = "COPDEM"
+GIVEN_N_BINS = 7
+GIVEN_HILLSLOPE_FORM = "Gaussian"
+GIVEN_OVERWRITE = True
+
+# A value that --n-bins must reject
+NON_INTEGER_N_BINS = "seven"
+
+# What argparse prints when --n-bins gets a value that isn't an int, built from the pieces
+# argparse uses: "argument --n-bins: invalid int value: 'seven'"
+INVALID_INT_MESSAGE = f"argument {N_BINS_OPT}: invalid int value: '{NON_INTEGER_N_BINS}'"
+
+# What argparse prints when required options are missing, followed by the option names. Unlike
+# the option names, this isn't also in the usage line that argparse prints on every error.
+REQUIRED_MISSING_MESSAGE = "the following arguments are required"
+
+# The exit code argparse uses when it rejects the command line
+ARGPARSE_ERROR_EXIT_CODE = 2
+
+
+def to_argv(args):
+    """
+    Convert a dict of options to an argv list. Each key is an option string (e.g., "--n-bins").
+    Each value is that option's argument, or None for a flag that takes no argument.
+
+    Tests can build on minimal_args() by adding or updating keys, or by deleting keys to drop
+    options, and then call this.
+    """
+    argv = []
+    for option, value in args.items():
+        argv.append(option)
+        if value is not None:
+            argv.append(str(value))
+    return argv
+
+
+@pytest.fixture(autouse=True, name="restore_root_logger_level")
+def fixture_restore_root_logger_level():
+    """
+    Restore the root logger's level after each test, because parse_arguments() sets it globally
+    """
+    root_logger = logging.getLogger()
+    original_level = root_logger.level
+    yield
+    root_logger.setLevel(original_level)
+
+
+@pytest.fixture(autouse=True, name="in_tmp_path")
+def fixture_in_tmp_path(tmp_path, monkeypatch):
+    """
+    Run each test in tmp_path, so that combine_gridcell_files's default --output-dir (the current
+    directory) can never be in the repo
+    """
+    monkeypatch.chdir(tmp_path)
+
+
+@pytest.fixture(name="input_file")
+def fixture_input_file(tmp_path):
+    """An existing input file in tmp_path"""
+    path = tmp_path / INPUT_FILE_NAME
+    path.touch()
+    return path
+
+
+@pytest.fixture(name="input_dir")
+def fixture_input_dir(tmp_path):
+    """An existing input directory in tmp_path"""
+    path = tmp_path / INPUT_DIR_NAME
+    path.mkdir()
+    return path
+
+
+@pytest.fixture(name="minimal_args")
+def fixture_minimal_args(tmp_path, input_file, input_dir):
+    """
+    A function that, given one of the parse_arguments functions, returns a dict of the options
+    needed to make it parse successfully: --input-file, --input-dir, and whatever
+    EXTRA_REQUIRED_OPTS declares for that parser (each as a not-yet-existing path in tmp_path).
+
+    Later tests should copy the dict, then add, update or delete keys to build the case they need,
+    and pass it through to_argv() before calling parse_fn(). Example:
+        args = minimal_args(parse_fn)
+        del args[INPUT_DIR_OPT]
+        args[OVERWRITE_OPT] = None
+        parse_fn(to_argv(args))
+    """
+
+    def minimal_args(parse_fn):
+        args = {INPUT_FILE_OPT: input_file, INPUT_DIR_OPT: input_dir}
+        for option, file_name in EXTRA_REQUIRED_OPTS[parse_fn].items():
+            args[option] = tmp_path / file_name
+        return args
+
+    return minimal_args
+
+
+@pytest.mark.parametrize("parse_fn", PARSERS)
+class TestSharedOptions:
+    """Tests of the options that both parsers share: required, defaults, types, short forms"""
+
+    @pytest.mark.parametrize("missing_opt", [INPUT_FILE_OPT, INPUT_DIR_OPT])
+    def test_required_option_missing(self, parse_fn, minimal_args, missing_opt, capsys):
+        """Check that omitting --input-file or --input-dir is an argparse error naming the option"""
+        args = minimal_args(parse_fn)
+        del args[missing_opt]
+
+        with pytest.raises(SystemExit) as exc_info:
+            parse_fn(to_argv(args))
+
+        assert exc_info.value.code == ARGPARSE_ERROR_EXIT_CODE
+        stderr = capsys.readouterr().err
+        assert REQUIRED_MISSING_MESSAGE in stderr
+        assert missing_opt in stderr
+
+    def test_defaults(self, parse_fn, minimal_args):
+        """Check the values of --dem-source, --n-bins, --hillslope-form, --overwrite if not given"""
+        args = parse_fn(to_argv(minimal_args(parse_fn)))
+
+        assert args.dem_source == EXPECTED_DEFAULT_DEM_SOURCE
+        assert args.n_bins == EXPECTED_DEFAULT_N_BINS
+        assert args.hillslope_form == EXPECTED_DEFAULT_HILLSLOPE_FORM
+        assert args.overwrite is EXPECTED_DEFAULT_OVERWRITE
+
+    def test_given_values_honored(self, parse_fn, minimal_args):
+        """Check that given values are used, and that n_bins is converted to an int"""
+        argv = to_argv(
+            {
+                **minimal_args(parse_fn),
+                DEM_SOURCE_OPT: GIVEN_DEM_SOURCE,
+                N_BINS_OPT: GIVEN_N_BINS,
+                HILLSLOPE_FORM_OPT: GIVEN_HILLSLOPE_FORM,
+                OVERWRITE_OPT: None,
+            }
+        )
+
+        args = parse_fn(argv)
+
+        assert args.dem_source == GIVEN_DEM_SOURCE
+        assert args.n_bins == GIVEN_N_BINS
+        assert isinstance(args.n_bins, int)
+        assert args.hillslope_form == GIVEN_HILLSLOPE_FORM
+        assert args.overwrite is GIVEN_OVERWRITE
+
+    def test_n_bins_non_integer(self, parse_fn, minimal_args, capsys):
+        """Check that a non-integer --n-bins is an argparse error about an invalid int value"""
+        argv = to_argv({**minimal_args(parse_fn), N_BINS_OPT: NON_INTEGER_N_BINS})
+
+        with pytest.raises(SystemExit) as exc_info:
+            parse_fn(argv)
+
+        assert exc_info.value.code == ARGPARSE_ERROR_EXIT_CODE
+        assert INVALID_INT_MESSAGE in capsys.readouterr().err
+
+    @pytest.mark.parametrize(
+        "short_opt, long_opt",
+        [
+            (INPUT_FILE_SHORT_OPT, INPUT_FILE_OPT),
+            (INPUT_DIR_SHORT_OPT, INPUT_DIR_OPT),
+        ],
+    )
+    def test_short_and_long_forms_equivalent(self, parse_fn, minimal_args, short_opt, long_opt):
+        """Check that -i/--input-file and -d/--input-dir give the same result"""
+        # The name of the attribute argparse puts the option's value in
+        dest = long_opt.lstrip("-").replace("-", "_")
+        args_long = minimal_args(parse_fn)
+        assert long_opt in args_long
+        # Swap the long option for the short one, keeping its value
+        args_short = {
+            (short_opt if option == long_opt else option): value
+            for option, value in args_long.items()
+        }
+
+        parsed_long = parse_fn(to_argv(args_long))
+        parsed_short = parse_fn(to_argv(args_short))
+
+        assert getattr(parsed_short, dest) == getattr(parsed_long, dest)
+        assert getattr(parsed_long, dest) == str(args_long[long_opt])
