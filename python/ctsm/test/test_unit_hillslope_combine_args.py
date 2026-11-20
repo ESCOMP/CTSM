@@ -1,6 +1,7 @@
 """Unit tests for the argument parsers of the hillslope combine scripts"""
 
 import logging
+import os
 import re
 
 import pytest
@@ -84,6 +85,21 @@ MISSING_INPUT_DIR_NAME = "no_such_input_chunks"
 # Each is followed by ": " and the path.
 INPUT_FILE_NOT_FOUND_MESSAGE = "Input file not found"
 INPUT_DIR_NOT_FOUND_MESSAGE = "Input directory not found"
+
+# Options specific to combine_gridcell_files
+OUTPUT_DIR_OPT = "--output-dir"
+CNDX_OPT = "--cndx"
+# Name of a directory in tmp_path to be the cwd, distinct from tmp_path itself
+CWD_SUBDIR_NAME = "work"
+# Names of nested directories, none of which exist yet, to give as --output-dir
+MISSING_OUTPUT_DIR_PARTS = ("no_such_out", "nested", "deeper")
+# Name of a regular file in tmp_path to give as --output-dir
+OUTPUT_DIR_FILE_NAME = "not_a_dir.txt"
+# What combine_gridcell_files's error message starts with when --output-dir is a file. It is
+# followed by ": " and the path.
+OUTPUT_DIR_NOT_A_DIR_MESSAGE = "--output-dir exists but is not a directory"
+# A comma-separated list of chunks to give as --cndx
+GIVEN_CNDX = "1,3"
 
 
 def to_argv(args):
@@ -294,3 +310,65 @@ class TestSharedExistenceChecks:
 
         assert args.input_file == str(input_file)
         assert args.input_dir == str(input_dir)
+
+
+class TestGridcellOptions:
+    """Tests of the options specific to combine_gridcell_files: --output-dir and --cndx"""
+
+    def test_output_dir_defaults_to_cwd(self, minimal_args, tmp_path, monkeypatch):
+        """Check that, without --output-dir, the default is the cwd at the time of the call"""
+        parse_fn = combine_gridcell_files.parse_arguments
+        cwd = tmp_path / CWD_SUBDIR_NAME
+        cwd.mkdir()
+        monkeypatch.chdir(cwd)
+        args = minimal_args(parse_fn)
+        assert OUTPUT_DIR_OPT not in args
+
+        parsed = parse_fn(to_argv(args))
+
+        assert os.path.samefile(parsed.output_dir, cwd)
+        assert not os.path.samefile(parsed.output_dir, tmp_path)
+
+    def test_missing_output_dir_created(self, minimal_args, tmp_path):
+        """Check that a nonexistent --output-dir, with several missing ancestors, is created"""
+        parse_fn = combine_gridcell_files.parse_arguments
+        output_dir = tmp_path.joinpath(*MISSING_OUTPUT_DIR_PARTS)
+        assert not output_dir.parent.exists()
+        args = {**minimal_args(parse_fn), OUTPUT_DIR_OPT: output_dir}
+
+        parsed = parse_fn(to_argv(args))
+
+        assert output_dir.is_dir()
+        assert parsed.output_dir == str(output_dir)
+
+    def test_output_dir_is_file(self, minimal_args, tmp_path):
+        """Check that an --output-dir that is a regular file is a NotADirectoryError naming it"""
+        parse_fn = combine_gridcell_files.parse_arguments
+        output_dir = tmp_path / OUTPUT_DIR_FILE_NAME
+        output_dir.touch()
+        args = {**minimal_args(parse_fn), OUTPUT_DIR_OPT: output_dir}
+        expected = re.escape(f"{OUTPUT_DIR_NOT_A_DIR_MESSAGE}: {output_dir}")
+
+        with pytest.raises(NotADirectoryError, match=expected):
+            parse_fn(to_argv(args))
+
+        assert output_dir.is_file()
+
+    def test_cndx_default_none(self, minimal_args):
+        """Check that --cndx is None if not given"""
+        parse_fn = combine_gridcell_files.parse_arguments
+        args = minimal_args(parse_fn)
+        assert CNDX_OPT not in args
+
+        parsed = parse_fn(to_argv(args))
+
+        assert parsed.cndx is None
+
+    def test_cndx_given_is_one_element_list(self, minimal_args):
+        """Check that a given --cndx is a one-element list holding the string as typed"""
+        parse_fn = combine_gridcell_files.parse_arguments
+        args = {**minimal_args(parse_fn), CNDX_OPT: GIVEN_CNDX}
+
+        parsed = parse_fn(to_argv(args))
+
+        assert parsed.cndx == [GIVEN_CNDX]
