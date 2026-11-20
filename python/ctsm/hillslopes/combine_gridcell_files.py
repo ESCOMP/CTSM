@@ -101,6 +101,10 @@ def parse_arguments(argv):
         msg = f"Input directory not found: {args.input_dir}"
         ctsm_logging.logger.error(msg)
         raise FileNotFoundError(msg)
+    if os.path.exists(args.output_dir) and not os.path.isdir(args.output_dir):
+        msg = f"--output-dir exists but is not a directory: {args.output_dir}"
+        ctsm_logging.logger.error(msg)
+        raise NotADirectoryError(msg)
     if not os.path.exists(args.output_dir):
         os.makedirs(args.output_dir)
 
