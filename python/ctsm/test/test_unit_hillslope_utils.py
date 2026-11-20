@@ -7,7 +7,7 @@ import pytest
 # Variable, even though it does.
 from netCDF4 import Dataset, Variable  # pylint: disable=no-name-in-module
 
-from ctsm.hillslopes.hillslope_utils import NETCDF_FORMAT, create_variable
+from ctsm.hillslopes.hillslope_utils import NETCDF_FORMAT, add_variable_nc, create_variable
 
 # Allow test names that pylint doesn't like; otherwise hard to make them
 # readable
@@ -80,3 +80,61 @@ class TestCreateVariable:
             assert var_in.dtype == data_type
             assert var_in.units == VAR_UNITS
             assert var_in.long_name == VAR_LONG_NAME
+
+
+class TestAddVariableNc:
+    """Tests of add_variable_nc()"""
+
+    def test_data_round_trips(self, dataset, nc_path):
+        """
+        Check that data, dtype, dims, and attributes all make it into the file
+        """
+        dims = ("nhillslope", "lsmlat", "lsmlon")
+        data_type = np.int32
+        shape = tuple(DIM_SIZES[d] for d in dims)
+        data = np.arange(np.prod(shape), dtype=data_type).reshape(shape)
+        add_variable_nc(
+            name=VAR_NAME,
+            units=VAR_UNITS,
+            long_name=VAR_LONG_NAME,
+            data=data,
+            dataset=dataset,
+            data_type=data_type,
+            dims=dims,
+        )
+        dataset.close()
+
+        with Dataset(nc_path) as ds_in:
+            var_in = ds_in[VAR_NAME]
+            # Unmasked, so that never-written (fill-valued) data can't pass as equal
+            var_in.set_auto_mask(False)
+            np.testing.assert_array_equal(var_in[:], data)
+            assert var_in.dtype == data_type
+            assert var_in.dimensions == dims
+            assert var_in.units == VAR_UNITS
+            assert var_in.long_name == VAR_LONG_NAME
+
+    @pytest.mark.parametrize("dims_container", [list, tuple])
+    def test_dims_list_or_tuple(self, dataset, nc_path, dims_container):
+        """
+        Check that dims given as a list or as a tuple produce the same variable
+        """
+        dims_tuple = ("nhillslope", "lsmlon")
+        dims = dims_container(dims_tuple)
+        shape = tuple(DIM_SIZES[d] for d in dims_tuple)
+        data = np.arange(np.prod(shape), dtype=np.float64).reshape(shape)
+        add_variable_nc(
+            name=VAR_NAME,
+            units=VAR_UNITS,
+            long_name=VAR_LONG_NAME,
+            data=data,
+            dataset=dataset,
+            dims=dims,
+        )
+        dataset.close()
+
+        with Dataset(nc_path) as ds_in:
+            var_in = ds_in[VAR_NAME]
+            assert var_in.dimensions == dims_tuple
+            var_in.set_auto_mask(False)
+            np.testing.assert_array_equal(var_in[:], data)
