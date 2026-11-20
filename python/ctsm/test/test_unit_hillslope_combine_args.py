@@ -70,6 +70,12 @@ REQUIRED_MISSING_MESSAGE = "the following arguments are required"
 # The exit code argparse uses when it rejects the command line
 ARGPARSE_ERROR_EXIT_CODE = 2
 
+# The logging option that both parsers add, and the root logger level it is expected to produce
+DEBUG_OPT = "--debug"
+EXPECTED_DEBUG_LOGGING_LEVEL = logging.DEBUG
+# A root logger level that no logging option produces, to start from
+START_LOGGING_LEVEL = logging.CRITICAL
+
 
 def to_argv(args):
     """
@@ -228,3 +234,22 @@ class TestSharedOptions:
 
         assert getattr(parsed_short, dest) == getattr(parsed_long, dest)
         assert getattr(parsed_long, dest) == str(args_long[long_opt])
+
+
+@pytest.mark.parametrize("parse_fn", PARSERS)
+def test_logging_wiring_debug_sets_root_logger_level(parse_fn, minimal_args):
+    """Check that --debug is accepted and sets the root logger level to DEBUG
+
+    This is a minimal test to check that the standard CTSM logging is hooked up.
+    It probably should be extended to check the other logging flags too.
+    """
+    root_logger = logging.getLogger()
+    # Start at a level that --debug can't produce, so that a parser that doesn't apply the
+    # logging options is caught
+    root_logger.setLevel(START_LOGGING_LEVEL)
+    assert root_logger.level != EXPECTED_DEBUG_LOGGING_LEVEL
+    argv = to_argv({**minimal_args(parse_fn), DEBUG_OPT: None})
+
+    parse_fn(argv)
+
+    assert root_logger.level == EXPECTED_DEBUG_LOGGING_LEVEL
