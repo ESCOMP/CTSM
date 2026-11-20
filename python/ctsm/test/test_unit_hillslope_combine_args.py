@@ -101,6 +101,20 @@ OUTPUT_DIR_NOT_A_DIR_MESSAGE = "--output-dir exists but is not a directory"
 # A comma-separated list of chunks to give as --cndx
 GIVEN_CNDX = "1,3"
 
+# Options and names specific to combine_chunk_files
+OUTPUT_FILE_SHORT_OPT = "-o"
+# Names of nested directories, none of which exist yet, to be the parent of --output-file
+MISSING_OUTPUT_PARENT_PARTS = ("no_such_out_parent", "nested", "deeper")
+# Contents of an existing output file, to check that it is left alone
+EXISTING_OUTPUT_CONTENTS = "previous output"
+# Name of a directory in tmp_path to give as --output-file
+OUTPUT_FILE_DIR_NAME = "a_directory"
+# The start of combine_chunk_files's error messages about --output-file. The first two are followed
+# by ": " and the path.
+OUTPUT_FILE_EXISTS_MESSAGE = "Output file already exists"
+OUTPUT_FILE_IS_DIR_MESSAGE = "Output file is a directory"
+OUTPUT_FILE_EMPTY_MESSAGE = "--output-file must not be empty"
+
 
 def to_argv(args):
     """
@@ -372,3 +386,175 @@ class TestGridcellOptions:
         parsed = parse_fn(to_argv(args))
 
         assert parsed.cndx == [GIVEN_CNDX]
+
+
+def list_tree(root):
+    """Return the sorted paths, relative to root, of everything under root"""
+    return sorted(path.relative_to(root) for path in root.rglob("*"))
+
+
+class TestChunkOptions:
+    """Tests of the checks specific to combine_chunk_files: --output-file"""
+
+    def test_output_file_required(self, minimal_args, capsys):
+        """Check that omitting --output-file is an argparse error naming the option"""
+        parse_fn = combine_chunk_files.parse_arguments
+        args = minimal_args(parse_fn)
+        del args[OUTPUT_FILE_OPT]
+
+        with pytest.raises(SystemExit) as exc_info:
+            parse_fn(to_argv(args))
+
+        assert exc_info.value.code == ARGPARSE_ERROR_EXIT_CODE
+        stderr = capsys.readouterr().err
+        assert REQUIRED_MISSING_MESSAGE in stderr
+        assert OUTPUT_FILE_OPT in stderr
+
+    @pytest.mark.parametrize(
+        "spelling",
+        [
+            pytest.param(OUTPUT_FILE_SHORT_OPT, id="short"),
+            pytest.param(OUTPUT_FILE_OPT, id="long"),
+        ],
+    )
+    def test_output_file_short_and_long_forms(self, minimal_args, tmp_path, spelling):
+        """Check that both -o and --output-file give the output file"""
+        parse_fn = combine_chunk_files.parse_arguments
+        output_file = tmp_path / OUTPUT_FILE_NAME
+        args = minimal_args(parse_fn)
+        del args[OUTPUT_FILE_OPT]
+        args[spelling] = output_file
+        # Make sure that only the spelling under test is given
+        assert [opt for opt in (OUTPUT_FILE_SHORT_OPT, OUTPUT_FILE_OPT) if opt in args] == [
+            spelling
+        ]
+
+        parsed = parse_fn(to_argv(args))
+
+        assert parsed.output_file == str(output_file)
+
+    def test_output_file_exists_without_overwrite(self, minimal_args, tmp_path):
+        """Check that an existing --output-file without --overwrite is a FileExistsError"""
+        parse_fn = combine_chunk_files.parse_arguments
+        output_file = tmp_path / OUTPUT_FILE_NAME
+        output_file.write_text(EXISTING_OUTPUT_CONTENTS)
+        args = {**minimal_args(parse_fn), OUTPUT_FILE_OPT: output_file}
+        assert OVERWRITE_OPT not in args
+        expected = re.escape(f"{OUTPUT_FILE_EXISTS_MESSAGE}: {output_file}")
+
+        with pytest.raises(FileExistsError, match=expected):
+            parse_fn(to_argv(args))
+
+        assert output_file.read_text() == EXISTING_OUTPUT_CONTENTS
+
+    def test_output_file_exists_with_overwrite(self, minimal_args, tmp_path):
+        """Check that an existing --output-file with --overwrite parses and is left untouched"""
+        parse_fn = combine_chunk_files.parse_arguments
+        output_file = tmp_path / OUTPUT_FILE_NAME
+        output_file.write_text(EXISTING_OUTPUT_CONTENTS)
+        args = {**minimal_args(parse_fn), OUTPUT_FILE_OPT: output_file, OVERWRITE_OPT: None}
+
+        parsed = parse_fn(to_argv(args))
+
+        assert parsed.output_file == str(output_file)
+        assert parsed.overwrite is GIVEN_OVERWRITE
+        assert output_file.read_text() == EXISTING_OUTPUT_CONTENTS
+
+    def test_missing_output_parent_created(self, minimal_args, tmp_path):
+        """Check that a missing parent of --output-file, with several missing levels, is created"""
+        parse_fn = combine_chunk_files.parse_arguments
+        output_file = tmp_path.joinpath(*MISSING_OUTPUT_PARENT_PARTS, OUTPUT_FILE_NAME)
+        assert not output_file.parent.parent.exists()
+        args = {**minimal_args(parse_fn), OUTPUT_FILE_OPT: output_file}
+
+        parsed = parse_fn(to_argv(args))
+
+        assert output_file.parent.is_dir()
+        assert not output_file.exists()
+        assert parsed.output_file == str(output_file)
+
+    def test_bare_output_file_name_creates_nothing(self, minimal_args, tmp_path):
+        """Check that an --output-file with no directory part parses and creates nothing"""
+        parse_fn = combine_chunk_files.parse_arguments
+        args = {**minimal_args(parse_fn), OUTPUT_FILE_OPT: OUTPUT_FILE_NAME}
+        before = list_tree(tmp_path)
+
+        parsed = parse_fn(to_argv(args))
+
+        assert parsed.output_file == OUTPUT_FILE_NAME
+        assert list_tree(tmp_path) == before
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            # Each case is (missing option, name of the missing path, start of the error message)
+            pytest.param(
+                (INPUT_FILE_OPT, MISSING_INPUT_FILE_NAME, INPUT_FILE_NOT_FOUND_MESSAGE),
+                id="input_file",
+            ),
+            pytest.param(
+                (INPUT_DIR_OPT, MISSING_INPUT_DIR_NAME, INPUT_DIR_NOT_FOUND_MESSAGE),
+                id="input_dir",
+            ),
+        ],
+    )
+    def test_failed_parse_leaves_no_output_dir(self, minimal_args, tmp_path, case):
+        """Check that a parse that fails on a missing input doesn't create the output directory"""
+        missing_opt, missing_name, not_found_message = case
+        parse_fn = combine_chunk_files.parse_arguments
+        output_file = tmp_path.joinpath(*MISSING_OUTPUT_PARENT_PARTS, OUTPUT_FILE_NAME)
+        missing_input = tmp_path / missing_name
+        assert not missing_input.exists()
+        assert not output_file.parent.exists()
+        args = {
+            **minimal_args(parse_fn),
+            missing_opt: missing_input,
+            OUTPUT_FILE_OPT: output_file,
+        }
+        expected = re.escape(f"{not_found_message}: {missing_input}")
+
+        with pytest.raises(FileNotFoundError, match=expected):
+            parse_fn(to_argv(args))
+
+        assert not output_file.parent.exists()
+
+    @pytest.mark.parametrize(
+        "case",
+        [
+            # Each case is (dir_exists, trailing_separator, overwrite)
+            pytest.param((False, True, False), id="missing_with_trailing_separator"),
+            pytest.param((True, False, False), id="existing_dir"),
+            pytest.param((True, False, True), id="existing_dir_overwrite"),
+        ],
+    )
+    def test_output_file_is_directory(self, minimal_args, tmp_path, case):
+        """Check that an --output-file that is, or ends like, a directory is an IsADirectoryError"""
+        dir_exists, trailing_separator, overwrite = case
+        parse_fn = combine_chunk_files.parse_arguments
+        output_dir = tmp_path / OUTPUT_FILE_DIR_NAME
+        if dir_exists:
+            output_dir.mkdir()
+        output_file = str(output_dir) + (os.sep if trailing_separator else "")
+        args = {**minimal_args(parse_fn), OUTPUT_FILE_OPT: output_file}
+        if overwrite:
+            args[OVERWRITE_OPT] = None
+        expected = re.escape(f"{OUTPUT_FILE_IS_DIR_MESSAGE}: {output_file}")
+        before = list_tree(tmp_path)
+
+        with pytest.raises(IsADirectoryError, match=expected):
+            parse_fn(to_argv(args))
+
+        assert list_tree(tmp_path) == before
+        assert output_dir.exists() == dir_exists
+
+    def test_output_file_empty(self, minimal_args, tmp_path):
+        """Check that an empty --output-file is a ValueError and creates nothing"""
+        parse_fn = combine_chunk_files.parse_arguments
+        args = {**minimal_args(parse_fn), OUTPUT_FILE_OPT: ""}
+        expected = re.escape(OUTPUT_FILE_EMPTY_MESSAGE)
+        before = list_tree(tmp_path)
+
+        with pytest.raises(ValueError, match=expected):
+            parse_fn(to_argv(args))
+
+        assert list_tree(tmp_path) == before
