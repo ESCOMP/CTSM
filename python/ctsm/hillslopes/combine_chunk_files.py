@@ -99,6 +99,11 @@ def parse_arguments(argv):
         ctsm_logging.logger.error(msg)
         raise FileExistsError(msg)
 
+    # Create output file's parent directory now so that a bad path doesn't fail only at the end
+    output_dir = os.path.dirname(args.output_file)
+    if output_dir:
+        os.makedirs(output_dir, exist_ok=True)
+
     return args
 
 
