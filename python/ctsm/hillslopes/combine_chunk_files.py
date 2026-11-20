@@ -54,7 +54,13 @@ def parse_arguments(argv):
         help="Output file",
         required=True,
     )
-    optional_named.add_argument("--overwrite", help="overwrite", action="store_true", default=False)
+    optional_named.add_argument(
+        "--overwrite",
+        help="Overwrite --output-file if it already exists. "
+        "If not given, an existing output file is an error.",
+        action="store_true",
+        default=False,
+    )
 
     dem_source_default = "MERIT"
     optional_named.add_argument(
