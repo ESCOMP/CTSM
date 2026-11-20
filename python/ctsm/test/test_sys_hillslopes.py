@@ -30,8 +30,29 @@ from ctsm.hillslopes.synthetic_hillslope import main as synthetic_hillslope
 # file's name gives the gridcell's position.
 INPUT_DIR_NAME_WITH_J_I = "run_j_001_i_002"
 
+# Directory name containing neither "j_" nor "i_", for tests of index width
+INPUT_DIR_NAME_WIDE_INDICES = "wide_indices_gridcell_files"
+
+# Format of each j/i number in the renamed gridcell files: nine digits, zero-padded
+WIDE_INDEX_FORMAT = "{:09d}"
+
+# The test grid in testinputs/hillslopes/gridcell_files/ is 5x5: one file for each j and i in
+# range(GRID_SIZE)
+GRID_SIZE = 5
+
+# Format of each j/i number in the names of the files in testinputs/hillslopes/gridcell_files/:
+# three digits, zero-padded
+GRIDCELL_FILES_INDEX_FORMAT = "{:03d}"
+
 # Name of the directory that combine_gridcell_files tests write their output to
 CHUNKFILES_OUT_DIR_NAME = "chunk_files_out"
+
+
+def _j_i_suffix(j, i, index_format):
+    """
+    Returns the end of a gridcell file's name, which holds its j and i numbers
+    """
+    return f"_j_{index_format.format(j)}_i_{index_format.format(i)}.nc"
 
 
 class TestHillslopes(unittest.TestCase):
@@ -139,6 +160,32 @@ class TestHillslopes(unittest.TestCase):
         # Copy gridcell files to a directory whose name contains "j_" and "i_"
         input_dir = os.path.join(self._tempdir, INPUT_DIR_NAME_WITH_J_I)
         shutil.copytree(self._gridcell_files_dir, input_dir)
+
+        # Call script
+        outdir_chunkfiles = os.path.join(self._outdir, CHUNKFILES_OUT_DIR_NAME)
+        self._combine_gridcell_files(verbose=True, outdir=outdir_chunkfiles, input_dir=input_dir)
+
+        self._assert_chunk_files_match_comparison(outdir_chunkfiles)
+
+    @unittest.expectedFailure
+    def test_combine_gridcell_files_nine_digit_indices(self):
+        """
+        Tests that combine_gridcell_files reads j/i numbers wider than three digits.
+        """
+
+        # Copy gridcell files, renaming each so its j/i numbers are formatted with WIDE_INDEX_FORMAT
+        input_dir = os.path.join(self._tempdir, INPUT_DIR_NAME_WIDE_INDICES)
+        os.makedirs(input_dir)
+        for j in range(GRID_SIZE):
+            for i in range(GRID_SIZE):
+                old_suffix = _j_i_suffix(j, i, GRIDCELL_FILES_INDEX_FORMAT)
+                new_suffix = _j_i_suffix(j, i, WIDE_INDEX_FORMAT)
+                # Left-hand side makes this fail loudly if anything other than exactly 1 file found
+                (gridcell_file,) = glob.glob(
+                    os.path.join(self._gridcell_files_dir, "*" + old_suffix)
+                )
+                new_name = os.path.basename(gridcell_file)[: -len(old_suffix)] + new_suffix
+                shutil.copy(gridcell_file, os.path.join(input_dir, new_name))
 
         # Call script
         outdir_chunkfiles = os.path.join(self._outdir, CHUNKFILES_OUT_DIR_NAME)
