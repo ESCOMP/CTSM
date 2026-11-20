@@ -1,5 +1,8 @@
 """Unit tests for hillslope_utils module"""
 
+import argparse
+import re
+
 import numpy as np
 import pytest
 
@@ -12,6 +15,7 @@ from ctsm.hillslopes.hillslope_utils import (
     add_longxy_latixy_nc,
     add_variable_nc,
     create_variable,
+    get_chunks_to_process,
 )
 
 # Allow test names that pylint doesn't like; otherwise hard to make them
@@ -42,6 +46,25 @@ EXPECTED_LONGLAT_DATA_TYPE = np.float64
 # Deliberately not the expected type, so storing the input dtype would be caught. This is probably
 # not a load-bearing assumption, though, so if it needs to change that's probably fine.
 LONGLAT_INPUT_DATA_TYPE = np.float32
+
+# The file name prefixes used by the scripts that call get_chunks_to_process()
+CHUNK_PREFIX = "chunk"
+COMBINED_CHUNK_PREFIX = "combined_chunk"
+# A prefix that begins with CHUNK_PREFIX, so chunkier_NN... files must not count as
+# chunk_NN... files
+LONGER_CHUNK_PREFIX = "chunkier"
+# How the scripts format the chunk number in file names
+CHUNK_NUM_FORMAT = "{:02d}"
+# Chunk file name pieces after the chunk number. Different suffixes let several files share a chunk.
+CHUNK_FILE_SUFFIXES = ["a.nc", "b.nc"]
+# Files that must not be counted as chunk files for CHUNK_PREFIX
+NON_MATCHING_FILE_NAMES = [
+    f"{CHUNK_PREFIX}_ab.nc",  # non-digit where the chunk number should be
+    f"{CHUNK_PREFIX}_{CHUNK_NUM_FORMAT.format(1)}.txt",  # not a netCDF file
+    f"other_{CHUNK_NUM_FORMAT.format(1)}.nc",  # different prefix
+]
+# A chunk number that appears in the input directory's path but not in any file name
+PATH_ONLY_CHUNK = 99
 
 
 @pytest.fixture(name="nc_path")
@@ -208,3 +231,107 @@ class TestAddLongxyLatixyNc:
             ds_in.set_auto_mask(False)
             np.testing.assert_array_equal(ds_in[EXPECTED_LONGXY_NAME][:], lon2d)
             np.testing.assert_array_equal(ds_in[EXPECTED_LATIXY_NAME][:], lat2d)
+
+
+def make_chunk_files(directory, prefix, chunks, suffixes=None):
+    """
+    Create empty chunk files in a directory, named {prefix}_{chunk:02d}_{suffix}. The function only
+    looks at file names, so the files need no contents. A chunk number repeated in chunks makes
+    files only if suffixes differ, so use suffixes to give one chunk several files.
+
+    Args:
+        directory (pathlib.Path): Directory in which to make files. Created if needed.
+        prefix (str): File name prefix, e.g. CHUNK_PREFIX.
+        chunks (list of int): Chunk numbers to make files for.
+        suffixes (list of str): Name pieces after the chunk number, one file per chunk per suffix.
+            Defaults to CHUNK_FILE_SUFFIXES.
+    """
+    if suffixes is None:
+        suffixes = CHUNK_FILE_SUFFIXES
+    directory.mkdir(parents=True, exist_ok=True)
+    for chunk in chunks:
+        for suffix in suffixes:
+            file_name = f"{prefix}_{CHUNK_NUM_FORMAT.format(chunk)}_{suffix}"
+            (directory / file_name).touch()
+
+
+@pytest.fixture(name="chunk_dir")
+def fixture_chunk_dir(tmp_path):
+    """Path of a directory that doesn't exist yet, in which to make chunk files"""
+    return tmp_path / "chunk_files"
+
+
+class TestGetChunksToProcessAutoDetect:
+    """Tests of get_chunks_to_process() when chunks are found from the files on disk"""
+
+    @pytest.mark.parametrize("has_cndx_attr", [False, True])
+    def test_sorted_unique(self, chunk_dir, has_cndx_attr):
+        """
+        Check that chunks come back sorted and de-duplicated whether args has no cndx attribute or
+        has cndx=None. Chunks are given out of order and one has several files.
+        """
+        # 8 wraps to slot 0 of an 8-slot set table, so set iteration gives [8, 1], not sorted order.
+        # Small ints that don't wrap (e.g., 3 and 1) would come out sorted even without sorted().
+        chunks_made = [8, 1, 1]
+        make_chunk_files(chunk_dir, CHUNK_PREFIX, chunks_made)
+        args = argparse.Namespace(input_dir=str(chunk_dir))
+        if has_cndx_attr:
+            args.cndx = None
+        assert get_chunks_to_process(args, CHUNK_PREFIX) == sorted(set(chunks_made))
+
+    @pytest.mark.parametrize(
+        "prefix, other_prefix",
+        [
+            (CHUNK_PREFIX, COMBINED_CHUNK_PREFIX),
+            (COMBINED_CHUNK_PREFIX, CHUNK_PREFIX),
+            (CHUNK_PREFIX, LONGER_CHUNK_PREFIX),
+            (LONGER_CHUNK_PREFIX, CHUNK_PREFIX),
+        ],
+    )
+    def test_prefix_isolation(self, chunk_dir, prefix, other_prefix):
+        """
+        Check that only files with the given prefix count, whether the two prefixes overlap at the
+        end (chunk / combined_chunk) or at the start (chunk / chunkier)
+        """
+        chunks = [2, 4]
+        other_chunks = [5, 7]
+        make_chunk_files(chunk_dir, prefix, chunks)
+        make_chunk_files(chunk_dir, other_prefix, other_chunks)
+        args = argparse.Namespace(input_dir=str(chunk_dir), cndx=None)
+        assert get_chunks_to_process(args, prefix) == chunks
+
+    def test_non_matching_files_ignored(self, chunk_dir):
+        """
+        Check that files not named like chunk files are ignored when chunk files are also present
+        """
+        chunks = [6, 8]
+        make_chunk_files(chunk_dir, CHUNK_PREFIX, chunks)
+        for file_name in NON_MATCHING_FILE_NAMES:
+            (chunk_dir / file_name).touch()
+        args = argparse.Namespace(input_dir=str(chunk_dir), cndx=None)
+        assert get_chunks_to_process(args, CHUNK_PREFIX) == chunks
+
+    @pytest.mark.parametrize("make_non_matching", [False, True])
+    def test_no_files_error(self, chunk_dir, make_non_matching):
+        """
+        Check that FileNotFoundError naming the directory is raised if the directory is empty or has
+        only non-matching files
+        """
+        chunk_dir.mkdir()
+        if make_non_matching:
+            for file_name in NON_MATCHING_FILE_NAMES:
+                (chunk_dir / file_name).touch()
+        args = argparse.Namespace(input_dir=str(chunk_dir), cndx=None)
+        with pytest.raises(FileNotFoundError, match=re.escape(str(chunk_dir))):
+            get_chunks_to_process(args, CHUNK_PREFIX)
+
+    def test_chunk_in_dir_path_ignored(self, tmp_path):
+        """
+        Check that chunk numbers come only from file names, not from the input directory's path
+        """
+        chunks = [1, 3]
+        assert PATH_ONLY_CHUNK not in chunks
+        path_with_chunk = tmp_path / f"{CHUNK_PREFIX}_{PATH_ONLY_CHUNK}" / "files"
+        make_chunk_files(path_with_chunk, CHUNK_PREFIX, chunks)
+        args = argparse.Namespace(input_dir=str(path_with_chunk), cndx=None)
+        assert get_chunks_to_process(args, CHUNK_PREFIX) == chunks
