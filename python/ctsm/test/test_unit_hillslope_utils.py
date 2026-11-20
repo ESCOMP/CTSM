@@ -335,3 +335,77 @@ class TestGetChunksToProcessAutoDetect:
         make_chunk_files(path_with_chunk, CHUNK_PREFIX, chunks)
         args = argparse.Namespace(input_dir=str(path_with_chunk), cndx=None)
         assert get_chunks_to_process(args, CHUNK_PREFIX) == chunks
+
+
+class TestGetChunksToProcessCndx:
+    """Tests of get_chunks_to_process() when chunks are requested with cndx"""
+
+    @staticmethod
+    def make_args(chunk_dir, requested):
+        """Make args as argparse would for a cndx with nargs=1: a list of one comma-separated str"""
+        return argparse.Namespace(
+            input_dir=str(chunk_dir), cndx=[",".join(str(c) for c in requested)]
+        )
+
+    @pytest.mark.parametrize("requested", [[3], [1, 3]])
+    def test_requested_chunks_returned(self, chunk_dir, requested):
+        """
+        Check that a single requested chunk and a comma-separated list of chunks both come back as
+        ints, and that an unrequested chunk on disk is left out
+        """
+        unrequested = 5
+        assert unrequested not in requested
+        make_chunk_files(chunk_dir, CHUNK_PREFIX, requested + [unrequested])
+        args = self.make_args(chunk_dir, requested)
+        assert get_chunks_to_process(args, CHUNK_PREFIX) == requested
+
+    @pytest.mark.parametrize("missing", [0, 4])
+    def test_missing_chunk_error(self, chunk_dir, missing):
+        """
+        Check that FileNotFoundError naming the chunk is raised if a requested chunk has no files,
+        including chunk 0
+        """
+        on_disk = [1, 2]
+        assert missing not in on_disk
+        make_chunk_files(chunk_dir, CHUNK_PREFIX, on_disk)
+        args = self.make_args(chunk_dir, [missing])
+        with pytest.raises(FileNotFoundError, match=re.escape(f"not found on disk: {missing} ")):
+            get_chunks_to_process(args, CHUNK_PREFIX)
+
+    def test_one_missing_among_present_error(self, chunk_dir):
+        """
+        Check that FileNotFoundError naming only the missing chunk is raised if one requested chunk
+        has no files while the other requested chunks do
+        """
+        present = [1, 2, 3]
+        missing = 7
+        assert missing not in present
+        make_chunk_files(chunk_dir, CHUNK_PREFIX, present)
+        args = self.make_args(chunk_dir, present + [missing])
+        with pytest.raises(FileNotFoundError, match=re.escape(f"not found on disk: {missing} ")):
+            get_chunks_to_process(args, CHUNK_PREFIX)
+
+    def test_multiple_missing_listed_sorted_error(self, chunk_dir):
+        """
+        Check that FileNotFoundError lists all missing chunks, sorted and comma-separated, even
+        when they are requested out of order
+        """
+        present = [2, 3]
+        # 8 wraps to slot 0 of an 8-slot set table, so set iteration gives [8, 1], not sorted order
+        missing = [8, 1]
+        assert not set(missing) & set(present)
+        make_chunk_files(chunk_dir, CHUNK_PREFIX, present)
+        args = self.make_args(chunk_dir, [missing[0], present[0], missing[1]])
+        missing_text = ", ".join(str(c) for c in sorted(missing))
+        with pytest.raises(
+            FileNotFoundError, match=re.escape(f"not found on disk: {missing_text} ")
+        ):
+            get_chunks_to_process(args, CHUNK_PREFIX)
+
+    def test_non_integer_error(self, chunk_dir):
+        """Check that ValueError is raised if cndx has something that isn't an integer"""
+        make_chunk_files(chunk_dir, CHUNK_PREFIX, [1])
+        non_integer = "xyz"
+        args = argparse.Namespace(input_dir=str(chunk_dir), cndx=[non_integer])
+        with pytest.raises(ValueError, match=re.escape(repr(non_integer))):
+            get_chunks_to_process(args, CHUNK_PREFIX)
