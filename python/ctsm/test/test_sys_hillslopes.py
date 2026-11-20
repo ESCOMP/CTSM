@@ -26,6 +26,13 @@ from ctsm.hillslopes.synthetic_hillslope import main as synthetic_hillslope
 # readable
 # pylint: disable=invalid-name
 
+# Directory name containing "j_" and "i_". Gridcell-index parsing must ignore it, because only the
+# file's name gives the gridcell's position.
+INPUT_DIR_NAME_WITH_J_I = "run_j_001_i_002"
+
+# Name of the directory that combine_gridcell_files tests write their output to
+CHUNKFILES_OUT_DIR_NAME = "chunk_files_out"
+
 
 class TestHillslopes(unittest.TestCase):
     """System tests for CTSM-specific hillslope scripts"""
@@ -35,6 +42,8 @@ class TestHillslopes(unittest.TestCase):
         testinputs_path = os.path.join(path_to_ctsm_root(), "python", "ctsm", "test", "testinputs")
         testinputs_hills_path = os.path.join(testinputs_path, "hillslopes")
         self._testinputs_hills_path = testinputs_hills_path
+        self._gridcell_files_dir = os.path.join(testinputs_hills_path, "gridcell_files")
+        self._chunk_files_dir = os.path.join(testinputs_hills_path, "chunk_files")
 
         # Make /_tempdir for use by these tests.
         self._previous_dir = os.getcwd()
@@ -56,10 +65,13 @@ class TestHillslopes(unittest.TestCase):
         os.chdir(self._previous_dir)
         shutil.rmtree(self._tempdir, ignore_errors=True)
 
-    def _combine_gridcell_files(self, verbose, outdir):
+    def _combine_gridcell_files(self, verbose, outdir, input_dir=None):
         """
         Combines gridcell files into chunk files
         """
+
+        if input_dir is None:
+            input_dir = self._gridcell_files_dir
 
         # Set arguments
         sys.argv = [
@@ -67,7 +79,7 @@ class TestHillslopes(unittest.TestCase):
             "-i",
             self._fsurdat,
             "-d",
-            os.path.join(self._testinputs_hills_path, "gridcell_files"),
+            input_dir,
             "-o",
             outdir,
         ]
@@ -77,22 +89,18 @@ class TestHillslopes(unittest.TestCase):
         # Call script
         combine_gridcell_files()
 
-    def test_combine_gridcell_files(self):
+    def _assert_chunk_files_match_comparison(self, outdir_chunkfiles):
         """
-        Tests combine_gridcell_files
+        Asserts that outdir_chunkfiles has the same files, with the same contents, as the
+        comparison chunk_files directory
         """
-
-        # Call script
-        outdir_chunkfiles = os.path.join(self._outdir, "chunk_files_out")
-        self._combine_gridcell_files(verbose=True, outdir=outdir_chunkfiles)
 
         # Make sure every output file matches its counterpart in the comparison directory
-        comparison_dir = os.path.join(self._testinputs_hills_path, "chunk_files")
         output_files = glob.glob(os.path.join(outdir_chunkfiles, "*.nc"))
         output_files.sort()
         for output_file in output_files:
             comparison_file = os.path.join(
-                comparison_dir,
+                self._chunk_files_dir,
                 os.path.basename(output_file),
             )
             output_ds = xr.open_dataset(output_file)
@@ -100,7 +108,7 @@ class TestHillslopes(unittest.TestCase):
             xr.testing.assert_equal(output_ds, comparison_ds)
 
         # Make sure the output directory contains every expected file
-        comparison_files = glob.glob(os.path.join(comparison_dir, "*.nc"))
+        comparison_files = glob.glob(os.path.join(self._chunk_files_dir, "*.nc"))
         comparison_files.sort()
         for comparison_file in comparison_files:
             output_file = os.path.join(
@@ -109,6 +117,34 @@ class TestHillslopes(unittest.TestCase):
             )
             if not os.path.exists(output_file):
                 raise RuntimeError(f"Expected output file not found: '{output_file}'")
+
+    def test_combine_gridcell_files(self):
+        """
+        Tests combine_gridcell_files
+        """
+
+        # Call script
+        outdir_chunkfiles = os.path.join(self._outdir, CHUNKFILES_OUT_DIR_NAME)
+        self._combine_gridcell_files(verbose=True, outdir=outdir_chunkfiles)
+
+        self._assert_chunk_files_match_comparison(outdir_chunkfiles)
+
+    @unittest.expectedFailure
+    def test_combine_gridcell_files_input_dir_has_j_i(self):
+        """
+        Tests that combine_gridcell_files gets each gridcell file's j/i from its filename only,
+        not from "j_"/"i_" in the input directory's path
+        """
+
+        # Copy gridcell files to a directory whose name contains "j_" and "i_"
+        input_dir = os.path.join(self._tempdir, INPUT_DIR_NAME_WITH_J_I)
+        shutil.copytree(self._gridcell_files_dir, input_dir)
+
+        # Call script
+        outdir_chunkfiles = os.path.join(self._outdir, CHUNKFILES_OUT_DIR_NAME)
+        self._combine_gridcell_files(verbose=True, outdir=outdir_chunkfiles, input_dir=input_dir)
+
+        self._assert_chunk_files_match_comparison(outdir_chunkfiles)
 
     def test_combine_chunk_files(self):
         """
@@ -122,7 +158,7 @@ class TestHillslopes(unittest.TestCase):
             "-i",
             self._fsurdat,
             "-d",
-            os.path.join(self._testinputs_hills_path, "chunk_files"),
+            self._chunk_files_dir,
             "-o",
             output_file,
             "-v",
