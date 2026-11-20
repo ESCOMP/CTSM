@@ -1,6 +1,7 @@
 """Unit tests for the argument parsers of the hillslope combine scripts"""
 
 import logging
+import re
 
 import pytest
 
@@ -75,6 +76,14 @@ DEBUG_OPT = "--debug"
 EXPECTED_DEBUG_LOGGING_LEVEL = logging.DEBUG
 # A root logger level that no logging option produces, to start from
 START_LOGGING_LEVEL = logging.CRITICAL
+
+# Names of paths in tmp_path that don't exist, to give as the input file and input directory
+MISSING_INPUT_FILE_NAME = "no_such_surfdata.nc"
+MISSING_INPUT_DIR_NAME = "no_such_input_chunks"
+# What both parsers' error messages start with when the input file or input directory is missing.
+# Each is followed by ": " and the path.
+INPUT_FILE_NOT_FOUND_MESSAGE = "Input file not found"
+INPUT_DIR_NOT_FOUND_MESSAGE = "Input directory not found"
 
 
 def to_argv(args):
@@ -253,3 +262,35 @@ def test_logging_wiring_debug_sets_root_logger_level(parse_fn, minimal_args):
     parse_fn(argv)
 
     assert root_logger.level == EXPECTED_DEBUG_LOGGING_LEVEL
+
+
+@pytest.mark.parametrize("parse_fn", PARSERS)
+class TestSharedExistenceChecks:
+    """Tests of the checks, shared by both parsers, that the input file and directory exist"""
+
+    def test_input_file_missing(self, parse_fn, minimal_args, tmp_path):
+        """Check that a nonexistent --input-file is a FileNotFoundError naming the path"""
+        missing_path = tmp_path / MISSING_INPUT_FILE_NAME
+        assert not missing_path.exists()
+        args = {**minimal_args(parse_fn), INPUT_FILE_OPT: missing_path}
+        expected = re.escape(f"{INPUT_FILE_NOT_FOUND_MESSAGE}: {missing_path}")
+
+        with pytest.raises(FileNotFoundError, match=expected):
+            parse_fn(to_argv(args))
+
+    def test_input_dir_missing(self, parse_fn, minimal_args, tmp_path):
+        """Check that a nonexistent --input-dir is a FileNotFoundError naming the path"""
+        missing_path = tmp_path / MISSING_INPUT_DIR_NAME
+        assert not missing_path.exists()
+        args = {**minimal_args(parse_fn), INPUT_DIR_OPT: missing_path}
+        expected = re.escape(f"{INPUT_DIR_NOT_FOUND_MESSAGE}: {missing_path}")
+
+        with pytest.raises(FileNotFoundError, match=expected):
+            parse_fn(to_argv(args))
+
+    def test_existing_inputs_returned(self, parse_fn, minimal_args, input_file, input_dir):
+        """Check that if the input file and directory exist, parsing succeeds and returns them"""
+        args = parse_fn(to_argv(minimal_args(parse_fn)))
+
+        assert args.input_file == str(input_file)
+        assert args.input_dir == str(input_dir)
