@@ -72,8 +72,9 @@ def parse_arguments(argv):
     optional_named.add_argument(
         "--cndx",
         help=(
-            "Chunk(s) to process. If excluded will process all chunks (see --n-chunks). To "
-            + "include, specify either a single chunk or a comma-separated list of chunks."
+            "Chunk(s) to process. If excluded will process all chunks found in --input-dir. To "
+            + "include, specify either a single chunk or a comma-separated list of chunks; "
+            + "each requested chunk must have files in --input-dir."
         ),
         nargs=1,
         type=str,

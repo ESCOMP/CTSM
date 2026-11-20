@@ -92,26 +92,58 @@ def add_variable_nc(
     nc_var[:] = data
 
 
+def _find_chunks_on_disk(input_dir, prefix):
+    """
+    Find the chunk numbers for which files exist in a directory
+
+    Args:
+        input_dir (str): Directory to search.
+        prefix (str): File name prefix preceding the chunk number (e.g., "chunk").
+
+    Returns:
+        list of int: Sorted unique chunk numbers found.
+
+    Raises:
+        FileNotFoundError: If no matching files are found in input_dir.
+    """
+    file_list = glob.glob(os.path.join(input_dir, prefix + "_[0-9]*nc"))
+    if not file_list:
+        raise FileNotFoundError(f"No files found in '{input_dir}'")
+    chunks = set()
+    for file_path in file_list:
+        # The glob guarantees that the basename matches
+        match = re.match(rf"{re.escape(prefix)}_(\d+)", os.path.basename(file_path))
+        chunks.add(int(match.group(1)))
+    return sorted(chunks)
+
+
 def get_chunks_to_process(args, prefix):
     """
     Get list of chunks to process
+
+    Args:
+        args (argparse.Namespace): Parsed arguments. Must have input_dir. If it has a non-None
+            cndx (a one-element list containing a comma-separated string of chunk numbers), those
+            chunks are returned; otherwise all chunks found in input_dir are returned.
+        prefix (str): File name prefix preceding the chunk number (e.g., "chunk").
+
+    Returns:
+        list of int: Chunk numbers to process. If from cndx, order and duplicates are kept.
+
+    Raises:
+        FileNotFoundError: If no files are found in input_dir, or if any chunk requested in cndx
+            has no files there.
+        ValueError: If cndx contains something that is not an integer.
     """
+    chunks_on_disk = _find_chunks_on_disk(args.input_dir, prefix)
     if not hasattr(args, "cndx") or args.cndx is None:
-        # List of gridcell files
-        file_list = glob.glob(os.path.join(args.input_dir, prefix + "_[0-9]*nc"))
-        if not file_list:
-            raise FileNotFoundError(f"No files found in '{args.input_dir}'")
-        # Extract the chunk number from the file names
-        chunk_list = [re.search(r"chunk_\d+", x).group() for x in file_list]
-        chunk_list = [x.replace("chunk_", "") for x in chunk_list]
-        # Get the list of unique chunk numbers
-        chunks_to_process = [int(x) for x in list(set(chunk_list))]
-        chunks_to_process.sort()
-        if not chunks_to_process:
-            raise FileNotFoundError(f"No MATCHING chunk files found in '{args.input_dir}'")
-    else:
-        chunks_to_process = [int(cndx) for cndx in args.cndx[0].split(",")]
-        for cndx in chunks_to_process:
-            if cndx < 1 or cndx > args.n_chunks:
-                raise RuntimeError("All cndx must be 1-{:d}".format(args.n_chunks))
+        return chunks_on_disk
+
+    chunks_to_process = [int(cndx) for cndx in args.cndx[0].split(",")]
+    missing = sorted(set(chunks_to_process) - set(chunks_on_disk))
+    if missing:
+        raise FileNotFoundError(
+            f"Requested chunks not found on disk: {', '.join(str(x) for x in missing)} "
+            + f"(input_dir: '{args.input_dir}')"
+        )
     return chunks_to_process
