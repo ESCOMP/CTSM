@@ -6,6 +6,7 @@ import sys
 import os
 import argparse
 import glob
+import re
 import datetime
 
 # The below "pylint: disable" is because pylint complains that netCDF4 has no
@@ -186,6 +187,31 @@ def main():
         )
 
 
+def get_gridcell_indices(gfile):
+    """
+    Get the gridcell's j and i indices from the name of its file
+
+    Only the end of the file's basename is checked, so directory names and the rest of the
+    filename can't be mistaken for the indices. The name must have the form
+    <anything>_j_<digits>_i_<digits>.nc, with numbers of any width (e.g., _j_007_i_1234.nc).
+
+    Args:
+        gfile (str): Path to gridcell file
+
+    Returns:
+        tuple: (j, i) as ints
+
+    Raises:
+        ValueError: If the file's name doesn't end in _j_<digits>_i_<digits>.nc
+    """
+    match = re.search(r"_j_(\d+)_i_(\d+)\.nc$", os.path.basename(gfile))
+    if not match:
+        msg = f"Gridcell file name must end in _j_<digits>_i_<digits>.nc: {gfile}"
+        ctsm_logging.logger.error(msg)
+        raise ValueError(msg)
+    return int(match.group(1)), int(match.group(2))
+
+
 def write_to_file(
     *,
     outfile_path,
@@ -214,9 +240,7 @@ def write_to_file(
 
     # loop over gridcell files
     for gfile in gfiles:
-        y1, x1 = gfile.index("j_"), gfile.index("i_")  # pylint: disable=invalid-name
-        # TODO: Make this more robust!
-        j, i = int(gfile[y1 + 2 : y1 + 5]), int(gfile[x1 + 2 : x1 + 5])
+        j, i = get_gridcell_indices(gfile)
 
         hillslope_vars.read(gfile, add_bedrock, do_add_stream_channel_vars, incl_latlon=True)
 

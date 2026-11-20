@@ -150,7 +150,6 @@ class TestHillslopes(unittest.TestCase):
 
         self._assert_chunk_files_match_comparison(outdir_chunkfiles)
 
-    @unittest.expectedFailure
     def test_combine_gridcell_files_input_dir_has_j_i(self):
         """
         Tests that combine_gridcell_files gets each gridcell file's j/i from its filename only,
@@ -167,7 +166,6 @@ class TestHillslopes(unittest.TestCase):
 
         self._assert_chunk_files_match_comparison(outdir_chunkfiles)
 
-    @unittest.expectedFailure
     def test_combine_gridcell_files_nine_digit_indices(self):
         """
         Tests that combine_gridcell_files reads j/i numbers wider than three digits.
