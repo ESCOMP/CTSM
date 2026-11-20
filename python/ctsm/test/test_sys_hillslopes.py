@@ -20,6 +20,7 @@ from ctsm.path_utils import path_to_ctsm_root
 from ctsm import unit_testing
 from ctsm.hillslopes.combine_gridcell_files import main as combine_gridcell_files
 from ctsm.hillslopes.combine_chunk_files import main as combine_chunk_files
+from ctsm.hillslopes.synthetic_hillslope import main as synthetic_hillslope
 
 # Allow test names that pylint doesn't like; otherwise hard to make them
 # readable
@@ -138,6 +139,35 @@ class TestHillslopes(unittest.TestCase):
         )
         comparison_ds = xr.open_dataset(comparison_file)
         comparison_ds = comparison_ds.drop_vars("AREA")
+
+        # Compare
+        xr.testing.assert_equal(output_ds, comparison_ds)
+
+    def test_synthetic_hillslope(self):
+        """
+        Tests synthetic_hillslope with default settings
+        """
+
+        # Call script
+        output_file = os.path.join(self._outdir, "synthetic_hillslope_data.nc")
+        sys.argv = [
+            "synthetic_hillslope",
+            "-i",
+            self._fsurdat,
+            "-o",
+            output_file,
+        ]
+        synthetic_hillslope()
+
+        # Open output file
+        output_ds = xr.open_dataset(output_file)
+
+        # Open comparison file
+        comparison_file = os.path.join(
+            self._testinputs_hills_path,
+            "synthetic_hilldata_5x5_amazon_16pfts_CMIP6_2000_c261120.nc",
+        )
+        comparison_ds = xr.open_dataset(comparison_file)
 
         # Compare
         xr.testing.assert_equal(output_ds, comparison_ds)
