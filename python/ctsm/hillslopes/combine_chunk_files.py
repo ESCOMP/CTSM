@@ -100,6 +100,10 @@ def parse_arguments(argv):
         msg = f"Input directory not found: {args.input_dir}"
         ctsm_logging.logger.error(msg)
         raise FileNotFoundError(msg)
+    if args.output_file == "":
+        msg = "--output-file must not be empty"
+        ctsm_logging.logger.error(msg)
+        raise ValueError(msg)
     separators = (os.sep, os.altsep) if os.altsep else (os.sep,)
     if args.output_file.endswith(separators) or os.path.isdir(args.output_file):
         msg = f"Output file is a directory: {args.output_file}"
