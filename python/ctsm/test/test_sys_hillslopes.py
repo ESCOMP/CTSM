@@ -10,6 +10,7 @@ import tempfile
 import shutil
 import sys
 import glob
+import re
 
 import xarray as xr
 
@@ -57,6 +58,23 @@ PRECREATED_OUTPUT_NAME = "combined_chunk_01_HAND_4_col_hillslope_geo_params_Trap
 # Contents of that pre-created file. Not a netCDF file, so nothing could mistake it for script
 # output.
 PRECREATED_OUTPUT_CONTENT = b"sentinel content, not netCDF"
+
+# DEM source in the names of the files in testinputs/hillslopes/gridcell_files/. It's the default
+# of combine_gridcell_files's --dem-source, and the part of the name the script's file lookup uses
+# that follows the hillslope form.
+GRIDCELL_FILES_DEM_SOURCE = "MERIT"
+
+# DEM source that replaces GRIDCELL_FILES_DEM_SOURCE in the names of the renamed gridcell files in
+# tests of chunks with no matching files
+OTHER_DEM_SOURCE = "SRTM"
+
+# Part of the name, between the chunk number and the DEM source, that combine_gridcell_files builds
+# from its default --n-bins and --hillslope-form
+DEFAULT_TEMPLATE_BEFORE_DEM_SOURCE = "HAND_4_col_hillslope_geo_params_Trapezoidal"
+
+# Regex for the log message that combine_gridcell_files gives for a chunk it skips because no
+# gridcell files match; the group is the chunk number
+SKIP_MESSAGE_REGEX = r"Chunk (\d+): Skipping; no files found matching "
 
 
 def _j_i_suffix(j, i, index_format):
@@ -279,6 +297,62 @@ class TestHillslopes(unittest.TestCase):
 
         # Every output, including the pre-created file, is right, and none is missing
         self._assert_chunk_files_match_comparison(outdir_chunkfiles)
+
+    def test_combine_gridcell_files_no_matching_files(self):
+        """
+        Tests that combine_gridcell_files, for chunks found in the input directory but with no
+        gridcell files matching the name it builds for them, logs that it is skipping each chunk
+        and writes nothing. Guards against the script crashing, combining nothing into empty
+        output files, or skipping silently.
+        """
+
+        # Copy gridcell files, renaming each so it keeps its chunk_NN prefix and _j_..._i_....nc
+        # suffix but has OTHER_DEM_SOURCE instead of GRIDCELL_FILES_DEM_SOURCE between them
+        old_part = f"_{GRIDCELL_FILES_DEM_SOURCE}_j_"
+        new_part = f"_{OTHER_DEM_SOURCE}_j_"
+        input_dir = os.path.join(self._tempdir, "other_dem_source_gridcell_files")
+        os.makedirs(input_dir)
+        for gridcell_file in glob.glob(os.path.join(self._gridcell_files_dir, "*.nc")):
+            old_name = os.path.basename(gridcell_file)
+            self.assertIn(DEFAULT_TEMPLATE_BEFORE_DEM_SOURCE + old_part, old_name)
+            new_name = old_name.replace(old_part, new_part)
+            shutil.copy(gridcell_file, os.path.join(input_dir, new_name))
+
+        # The chunks the script should find are the ones in the renamed copies
+        expected_chunks = sorted(
+            {int(re.match(r"chunk_(\d+)_", name).group(1)) for name in os.listdir(input_dir)}
+        )
+        self.assertGreater(len(expected_chunks), 0)
+
+        # Call script with default arguments
+        outdir_chunkfiles = os.path.join(self._outdir, CHUNKFILES_OUT_DIR_NAME)
+        self._enable_logging_for_test()
+        with self.assertLogs(ctsm_logging.logger, level="INFO") as logs:
+            self._combine_gridcell_files(
+                verbose=True, outdir=outdir_chunkfiles, input_dir=input_dir
+            )
+        messages = [r.getMessage() for r in logs.records]
+
+        # Each chunk is skipped, with a message naming it and the pattern looked for
+        for chunk in expected_chunks:
+            pattern = os.path.join(
+                input_dir,
+                f"chunk_{chunk:02d}_{DEFAULT_TEMPLATE_BEFORE_DEM_SOURCE}_"
+                + f"{GRIDCELL_FILES_DEM_SOURCE}*.nc",
+            )
+            self.assertIn(f"Chunk {chunk}: Skipping; no files found matching {pattern}", messages)
+
+        # Only the expected chunks are skipped, each once
+        skipped_chunks = sorted(
+            int(match.group(1)) for m in messages if (match := re.match(SKIP_MESSAGE_REGEX, m))
+        )
+        self.assertEqual(skipped_chunks, expected_chunks)
+
+        # No chunk was combined, and no output file was written
+        self.assertFalse(
+            [m for m in messages if "combining" in m.lower() or "created" in m.lower()]
+        )
+        self.assertEqual(os.listdir(outdir_chunkfiles), [])
 
     def test_combine_chunk_files(self):
         """
