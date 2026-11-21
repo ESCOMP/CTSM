@@ -97,7 +97,7 @@ class TestHillslopes(unittest.TestCase):
         os.chdir(self._previous_dir)
         shutil.rmtree(self._tempdir, ignore_errors=True)
 
-    def _combine_gridcell_files(self, verbose, outdir, input_dir=None):
+    def _combine_gridcell_files(self, verbose, outdir, input_dir=None, extra_args=()):
         """
         Combines gridcell files into chunk files
         """
@@ -117,6 +117,7 @@ class TestHillslopes(unittest.TestCase):
         ]
         if verbose:
             sys.argv += ["-v"]
+        sys.argv += list(extra_args)
 
         # Call script
         combine_gridcell_files()
@@ -252,6 +253,32 @@ class TestHillslopes(unittest.TestCase):
         self._assert_chunk_files_match_comparison(
             outdir_chunkfiles, skip_names=[PRECREATED_OUTPUT_NAME]
         )
+
+    def test_combine_gridcell_files_existing_output_overwritten(self):
+        """
+        Tests that combine_gridcell_files, with --overwrite, warns about and replaces an output
+        file that already exists. Guards against the script skipping existing output despite
+        --overwrite, or overwriting it without a warning.
+        """
+
+        # Pre-create one chunk's output file
+        outdir_chunkfiles = os.path.join(self._outdir, CHUNKFILES_OUT_DIR_NAME)
+        precreated_file = self._precreate_output_file(outdir_chunkfiles)
+
+        # Call script
+        self._enable_logging_for_test()
+        with self.assertLogs(ctsm_logging.logger, level="WARNING") as logs:
+            self._combine_gridcell_files(
+                verbose=True, outdir=outdir_chunkfiles, extra_args=["--overwrite"]
+            )
+
+        # The warning names the pre-created file
+        self.assertIn(
+            f"{precreated_file} exists; overwriting", [r.getMessage() for r in logs.records]
+        )
+
+        # Every output, including the pre-created file, is right, and none is missing
+        self._assert_chunk_files_match_comparison(outdir_chunkfiles)
 
     def test_combine_chunk_files(self):
         """
