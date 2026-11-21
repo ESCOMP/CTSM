@@ -4,6 +4,7 @@
 
 import os
 
+import logging
 import unittest
 import tempfile
 import shutil
@@ -18,6 +19,7 @@ sys.path.insert(1, _CTSM_PYTHON)
 # pylint: disable=wrong-import-position
 from ctsm.path_utils import path_to_ctsm_root
 from ctsm import unit_testing
+from ctsm import ctsm_logging
 from ctsm.hillslopes.combine_gridcell_files import main as combine_gridcell_files
 from ctsm.hillslopes.combine_chunk_files import main as combine_chunk_files
 from ctsm.hillslopes.synthetic_hillslope import main as synthetic_hillslope
@@ -46,6 +48,15 @@ GRIDCELL_FILES_INDEX_FORMAT = "{:03d}"
 
 # Name of the directory that combine_gridcell_files tests write their output to
 CHUNKFILES_OUT_DIR_NAME = "chunk_files_out"
+
+# Name of the output file that tests of existing-output handling create before running
+# combine_gridcell_files. It's the name combine_gridcell_files builds for chunk 1 with default
+# arguments.
+PRECREATED_OUTPUT_NAME = "combined_chunk_01_HAND_4_col_hillslope_geo_params_Trapezoidal_MERIT.nc"
+
+# Contents of that pre-created file. Not a netCDF file, so nothing could mistake it for script
+# output.
+PRECREATED_OUTPUT_CONTENT = b"sentinel content, not netCDF"
 
 
 def _j_i_suffix(j, i, index_format):
@@ -110,7 +121,28 @@ class TestHillslopes(unittest.TestCase):
         # Call script
         combine_gridcell_files()
 
-    def _assert_chunk_files_match_comparison(self, outdir_chunkfiles):
+    def _enable_logging_for_test(self):
+        """
+        Re-enables logging for the current test. unit_testing.setup_for_tests() (used by
+        run_ctsm_py_tests and this file's __main__) globally disables logging, which would stop
+        assertLogs from capturing anything. The previous setting is restored after the test.
+        """
+        previous_disable_level = logging.root.manager.disable
+        logging.disable(logging.NOTSET)
+        self.addCleanup(logging.disable, previous_disable_level)
+
+    def _precreate_output_file(self, outdir_chunkfiles):
+        """
+        Creates, in outdir_chunkfiles, the output file that combine_gridcell_files would write for
+        chunk 1, containing PRECREATED_OUTPUT_CONTENT. Returns its path.
+        """
+        os.makedirs(outdir_chunkfiles, exist_ok=True)
+        precreated_file = os.path.join(outdir_chunkfiles, PRECREATED_OUTPUT_NAME)
+        with open(precreated_file, "wb") as f:
+            f.write(PRECREATED_OUTPUT_CONTENT)
+        return precreated_file
+
+    def _assert_chunk_files_match_comparison(self, outdir_chunkfiles, skip_names=()):
         """
         Asserts that outdir_chunkfiles has the same files, with the same contents, as the
         comparison chunk_files directory
@@ -120,6 +152,8 @@ class TestHillslopes(unittest.TestCase):
         output_files = glob.glob(os.path.join(outdir_chunkfiles, "*.nc"))
         output_files.sort()
         for output_file in output_files:
+            if os.path.basename(output_file) in skip_names:
+                continue
             comparison_file = os.path.join(
                 self._chunk_files_dir,
                 os.path.basename(output_file),
@@ -190,6 +224,34 @@ class TestHillslopes(unittest.TestCase):
         self._combine_gridcell_files(verbose=True, outdir=outdir_chunkfiles, input_dir=input_dir)
 
         self._assert_chunk_files_match_comparison(outdir_chunkfiles)
+
+    def test_combine_gridcell_files_existing_output_skipped(self):
+        """
+        Tests that combine_gridcell_files, without --overwrite, warns about and leaves alone an
+        output file that already exists, while still writing every other output. Guards against
+        the script overwriting (or crashing on) existing output, or silently skipping it.
+        """
+
+        # Pre-create one chunk's output file
+        outdir_chunkfiles = os.path.join(self._outdir, CHUNKFILES_OUT_DIR_NAME)
+        precreated_file = self._precreate_output_file(outdir_chunkfiles)
+
+        # Call script
+        self._enable_logging_for_test()
+        with self.assertLogs(ctsm_logging.logger, level="WARNING") as logs:
+            self._combine_gridcell_files(verbose=True, outdir=outdir_chunkfiles)
+
+        # The warning names the pre-created file
+        self.assertIn(f"{precreated_file} exists; skipping", [r.getMessage() for r in logs.records])
+
+        # The pre-created file is unchanged
+        with open(precreated_file, "rb") as f:
+            self.assertEqual(f.read(), PRECREATED_OUTPUT_CONTENT)
+
+        # Every other output is right, and none is missing
+        self._assert_chunk_files_match_comparison(
+            outdir_chunkfiles, skip_names=[PRECREATED_OUTPUT_NAME]
+        )
 
     def test_combine_chunk_files(self):
         """
