@@ -76,6 +76,34 @@ DEFAULT_TEMPLATE_BEFORE_DEM_SOURCE = "HAND_4_col_hillslope_geo_params_Trapezoida
 # gridcell files match; the group is the chunk number
 SKIP_MESSAGE_REGEX = r"Chunk (\d+): Skipping; no files found matching "
 
+# Name of the output file that combine_chunk_files tests write to
+CHUNK_COMBINE_OUTPUT_NAME = "hillslope_data.nc"
+
+# Name of the comparison file for combine_chunk_files output, in testinputs/hillslopes/
+CHUNK_COMBINE_COMPARISON_NAME = "hilldata_5x5_amazon_16pfts_Irrig_CMIP6_simyr2000_c171214.nc"
+
+# Mask variable in the test surface file, and the one that replaces it in the modified copy
+LANDFRAC_PFT_NAME = "LANDFRAC_PFT"
+PFTDATA_MASK_NAME = "PFTDATA_MASK"
+
+# Prefix of the chunk files' names, before the chunk number
+CHUNK_FILE_PREFIX = "combined_chunk"
+
+# Regex for a chunk file's name's start; the group is the chunk number
+CHUNK_FILE_NUMBER_REGEX = re.escape(CHUNK_FILE_PREFIX) + r"_(\d+)_"
+
+# Format of a chunk file's name, as combine_chunk_files builds it from its default arguments
+CHUNK_FILE_NAME_FORMAT = (
+    CHUNK_FILE_PREFIX + "_{chunk:02d}_" + DEFAULT_TEMPLATE_BEFORE_DEM_SOURCE + "_{dem_source}.nc"
+)
+
+# Start of the log message that combine_chunk_files gives for a chunk whose file doesn't match
+# the name it builds
+CHUNK_SKIP_MESSAGE_PREFIX = "Skipping; chunk file not found: "
+
+# The chunk whose file is renamed in the test of a single non-matching chunk
+RENAMED_CHUNK = 2
+
 
 def _j_i_suffix(j, i, index_format):
     """
@@ -354,38 +382,148 @@ class TestHillslopes(unittest.TestCase):
         )
         self.assertEqual(os.listdir(outdir_chunkfiles), [])
 
+    def _combine_chunk_files(self, output_file, input_dir=None, fsurdat=None):
+        """
+        Combines chunk files into one file
+        """
+
+        if input_dir is None:
+            input_dir = self._chunk_files_dir
+        if fsurdat is None:
+            fsurdat = self._fsurdat
+
+        # Set arguments
+        sys.argv = [
+            "combine_chunk_files",
+            "-i",
+            fsurdat,
+            "-d",
+            input_dir,
+            "-o",
+            output_file,
+            "-v",
+        ]
+
+        # Call script
+        combine_chunk_files()
+
+    def _assert_combined_chunks_match_comparison(self, output_file):
+        """
+        Asserts that output_file, from combine_chunk_files, matches the comparison file
+        """
+
+        # Open output file
+        output_ds = xr.open_dataset(output_file)
+
+        # Open comparison file
+        comparison_file = os.path.join(self._testinputs_hills_path, CHUNK_COMBINE_COMPARISON_NAME)
+        comparison_ds = xr.open_dataset(comparison_file)
+        comparison_ds = comparison_ds.drop_vars("AREA")
+
+        # Compare
+        xr.testing.assert_equal(output_ds, comparison_ds)
+
+    def _copy_chunk_files_with_other_dem_source(self, dest_dir, chunks_to_rename=None):
+        """
+        Copies the chunk files to dest_dir. Each one for a chunk in chunks_to_rename (all chunks,
+        if None) is renamed so it keeps its combined_chunk_NN prefix but has OTHER_DEM_SOURCE
+        instead of GRIDCELL_FILES_DEM_SOURCE, so the script finds it as a chunk but its name
+        doesn't match the template.
+        """
+        os.makedirs(dest_dir)
+        for chunk_file in glob.glob(os.path.join(self._chunk_files_dir, "*.nc")):
+            old_name = os.path.basename(chunk_file)
+            chunk = int(re.match(CHUNK_FILE_NUMBER_REGEX, old_name).group(1))
+            new_name = old_name
+            if chunks_to_rename is None or chunk in chunks_to_rename:
+                new_name = CHUNK_FILE_NAME_FORMAT.format(chunk=chunk, dem_source=OTHER_DEM_SOURCE)
+            shutil.copy(chunk_file, os.path.join(dest_dir, new_name))
+
     def test_combine_chunk_files(self):
         """
         Tests combine_chunk_files
         """
 
         # Call script
-        output_file = os.path.join(self._outdir, "hillslope_data.nc")
-        sys.argv = [
-            "combine_chunk_files",
-            "-i",
-            self._fsurdat,
-            "-d",
-            self._chunk_files_dir,
-            "-o",
-            output_file,
-            "-v",
-        ]
-        combine_chunk_files()
+        output_file = os.path.join(self._outdir, CHUNK_COMBINE_OUTPUT_NAME)
+        self._combine_chunk_files(output_file)
 
-        # Open output file
-        output_ds = xr.open_dataset(output_file)
+        self._assert_combined_chunks_match_comparison(output_file)
 
-        # Open comparison file
-        comparison_file = os.path.join(
-            self._testinputs_hills_path,
-            "hilldata_5x5_amazon_16pfts_Irrig_CMIP6_simyr2000_c171214.nc",
+    def test_combine_chunk_files_pftdata_mask(self):
+        """
+        Tests that combine_chunk_files gives the same output with a surface file that has
+        PFTDATA_MASK (already 0/1) in place of LANDFRAC_PFT. Guards against the script not
+        recognizing PFTDATA_MASK as a mask, or mishandling a mask it doesn't need to binarize.
+        """
+
+        # Copy the surface file, replacing LANDFRAC_PFT with the equivalent 0/1 PFTDATA_MASK
+        fsurdat_mask = os.path.join(self._tempdir, "surfdata_pftdata_mask.nc")
+        with xr.load_dataset(self._fsurdat) as ds:
+            landfrac_pft = ds[LANDFRAC_PFT_NAME]
+            ds[PFTDATA_MASK_NAME] = (landfrac_pft > 0).astype(landfrac_pft.dtype)
+            ds = ds.drop_vars(LANDFRAC_PFT_NAME)
+            ds.to_netcdf(fsurdat_mask)
+
+        # Call script
+        output_file = os.path.join(self._outdir, CHUNK_COMBINE_OUTPUT_NAME)
+        self._combine_chunk_files(output_file, fsurdat=fsurdat_mask)
+
+        self._assert_combined_chunks_match_comparison(output_file)
+
+    def test_combine_chunk_files_one_chunk_not_matching(self):
+        """
+        Tests that combine_chunk_files, for a chunk found in the input directory whose file name
+        doesn't match the name it builds, logs that it is skipping that chunk and still writes
+        its output. Guards against the script crashing on, or silently skipping, such a chunk.
+        """
+
+        # Copy chunk files, renaming one chunk's file
+        input_dir = os.path.join(self._tempdir, "one_other_dem_source_chunk_files")
+        self._copy_chunk_files_with_other_dem_source(input_dir, chunks_to_rename=[RENAMED_CHUNK])
+
+        # Call script
+        output_file = os.path.join(self._outdir, CHUNK_COMBINE_OUTPUT_NAME)
+        self._enable_logging_for_test()
+        with self.assertLogs(ctsm_logging.logger, level="INFO") as logs:
+            self._combine_chunk_files(output_file, input_dir=input_dir)
+        messages = [r.getMessage() for r in logs.records]
+
+        # The skipped chunk is the renamed one, and the message names the path looked for
+        expected_path = os.path.join(
+            input_dir,
+            CHUNK_FILE_NAME_FORMAT.format(
+                chunk=RENAMED_CHUNK, dem_source=GRIDCELL_FILES_DEM_SOURCE
+            ),
         )
-        comparison_ds = xr.open_dataset(comparison_file)
-        comparison_ds = comparison_ds.drop_vars("AREA")
+        self.assertEqual(
+            [m for m in messages if m.startswith(CHUNK_SKIP_MESSAGE_PREFIX)],
+            [CHUNK_SKIP_MESSAGE_PREFIX + expected_path],
+        )
 
-        # Compare
-        xr.testing.assert_equal(output_ds, comparison_ds)
+        # The run completed and wrote the output file
+        self.assertTrue(os.path.exists(output_file))
+
+    def test_combine_chunk_files_no_chunk_matching(self):
+        """
+        Tests that combine_chunk_files raises FileNotFoundError, naming the input directory, and
+        writes no output when chunk files are found but none has a name matching the one it
+        builds. Guards against the script writing output from no data, or failing obscurely.
+        """
+
+        # Copy chunk files, renaming all of them
+        input_dir = os.path.join(self._tempdir, "other_dem_source_chunk_files")
+        self._copy_chunk_files_with_other_dem_source(input_dir)
+
+        # Call script
+        output_file = os.path.join(self._outdir, CHUNK_COMBINE_OUTPUT_NAME)
+        with self.assertRaisesRegex(
+            FileNotFoundError, re.escape(f"No files found in '{input_dir}'")
+        ):
+            self._combine_chunk_files(output_file, input_dir=input_dir)
+
+        # No output file was written
+        self.assertFalse(os.path.exists(output_file))
 
     def test_synthetic_hillslope(self):
         """
