@@ -154,10 +154,11 @@ def get_mask_var(surface_ds):
     Get the variable to be used as a mask
     """
     mask_var = None
-    mask_var_options = ["PFTDATA_MASK", "LANDFRAC_PFT"]
+    mask_var_options = ["LANDFRAC_PFT", "PFTDATA_MASK"]
     for mask_var_option in mask_var_options:
         if mask_var_option in surface_ds.variables.keys():
             mask_var = mask_var_option
+            break
     if mask_var is None:
         msg = f"No variable found in sfcfile that looks like a mask ({mask_var_options})"
         ctsm_logging.logger.error(msg)
