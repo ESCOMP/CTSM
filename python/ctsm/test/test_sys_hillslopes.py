@@ -86,6 +86,18 @@ CHUNK_COMBINE_COMPARISON_NAME = "hilldata_5x5_amazon_16pfts_Irrig_CMIP6_simyr200
 LANDFRAC_PFT_NAME = "LANDFRAC_PFT"
 PFTDATA_MASK_NAME = "PFTDATA_MASK"
 
+# Gridcells, as (j, i) = (lsmlat, lsmlon) indices, that get LANDFRAC_PFT = 0 in the test of
+# land masking. Chosen so that no cell is the transpose of another cell, since a transposed mask
+# would then zero different cells.
+NON_LAND_CELLS = [(1, 3), (4, 0)]
+
+# Value HillslopeVars initializes every hillslope variable to, which gridcells it skips keep
+HILLSLOPE_VARS_INITIAL_VALUE = 0
+
+# Variables in the combine_chunk_files output that are not hillslope variables: they come from the
+# surface file, so masking doesn't affect them
+NON_HILLSLOPE_VARS = ["LONGXY", "LATIXY"]
+
 # Prefix of the chunk files' names, before the chunk number
 CHUNK_FILE_PREFIX = "combined_chunk"
 
@@ -407,20 +419,21 @@ class TestHillslopes(unittest.TestCase):
         # Call script
         combine_chunk_files()
 
+    def _open_combined_chunks_comparison(self):
+        """
+        Opens the comparison file for combine_chunk_files output, without AREA
+        """
+        comparison_file = os.path.join(self._testinputs_hills_path, CHUNK_COMBINE_COMPARISON_NAME)
+        comparison_ds = xr.open_dataset(comparison_file)
+        return comparison_ds.drop_vars("AREA")
+
     def _assert_combined_chunks_match_comparison(self, output_file):
         """
         Asserts that output_file, from combine_chunk_files, matches the comparison file
         """
 
-        # Open output file
         output_ds = xr.open_dataset(output_file)
-
-        # Open comparison file
-        comparison_file = os.path.join(self._testinputs_hills_path, CHUNK_COMBINE_COMPARISON_NAME)
-        comparison_ds = xr.open_dataset(comparison_file)
-        comparison_ds = comparison_ds.drop_vars("AREA")
-
-        # Compare
+        comparison_ds = self._open_combined_chunks_comparison()
         xr.testing.assert_equal(output_ds, comparison_ds)
 
     def _copy_chunk_files_with_other_dem_source(self, dest_dir, chunks_to_rename=None):
@@ -470,6 +483,43 @@ class TestHillslopes(unittest.TestCase):
         self._combine_chunk_files(output_file, fsurdat=fsurdat_mask)
 
         self._assert_combined_chunks_match_comparison(output_file)
+
+    def test_combine_chunk_files_non_land_cells(self):
+        """
+        Tests that combine_chunk_files skips gridcells where the surface file's LANDFRAC_PFT is 0:
+        they keep HILLSLOPE_VARS_INITIAL_VALUE in every hillslope variable, while the rest of the
+        output matches the comparison file. Guards against the land mask not being applied, or
+        being applied to the wrong cells (e.g., transposed).
+        """
+
+        # Copy the surface file, setting LANDFRAC_PFT to 0 in NON_LAND_CELLS
+        fsurdat_non_land = os.path.join(self._tempdir, "surfdata_non_land_cells.nc")
+        with xr.load_dataset(self._fsurdat) as ds:
+            for j, i in NON_LAND_CELLS:
+                ds[LANDFRAC_PFT_NAME].values[j, i] = 0
+            ds.to_netcdf(fsurdat_non_land)
+
+        # Call script
+        output_file = os.path.join(self._outdir, CHUNK_COMBINE_OUTPUT_NAME)
+        self._combine_chunk_files(output_file, fsurdat=fsurdat_non_land)
+
+        # Expected output: the comparison file, but with HILLSLOPE_VARS_INITIAL_VALUE in
+        # NON_LAND_CELLS in every hillslope variable
+        comparison_ds = self._open_combined_chunks_comparison()
+        non_land = xr.zeros_like(comparison_ds["LONGXY"], dtype=bool)
+        for j, i in NON_LAND_CELLS:
+            non_land.values[j, i] = True
+        expected_ds = comparison_ds.copy()
+        for var in comparison_ds.data_vars:
+            if var not in NON_HILLSLOPE_VARS:
+                expected_ds[var] = comparison_ds[var].where(~non_land, HILLSLOPE_VARS_INITIAL_VALUE)
+
+        # Zeroing the cells has to change the expected output, or the test can't catch anything
+        self.assertFalse(expected_ds.equals(comparison_ds))
+        for j, i in NON_LAND_CELLS:
+            self.assertNotEqual(comparison_ds["hillslope_elevation"][:, j, i].sum(), 0)
+
+        xr.testing.assert_equal(xr.open_dataset(output_file), expected_ds)
 
     def test_combine_chunk_files_one_chunk_not_matching(self):
         """
