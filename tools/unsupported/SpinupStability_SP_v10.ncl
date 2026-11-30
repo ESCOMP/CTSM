@@ -135,7 +135,7 @@ begin
       delete(tot)
     end if
     if (fates .eq. "True") then 
-      gpp              = month_to_annual(data[:]->FATES_GPP,1) * 1000
+      gpp              = month_to_annual(data[:]->FATES_GPP,1) * 1000  ; kg -> g
     else
       gpp              = month_to_annual(data[:]->FPSN,1)
     end if
