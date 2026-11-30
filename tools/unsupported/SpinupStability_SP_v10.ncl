@@ -111,7 +111,7 @@ begin
     fsh              = data[:]->FSH(year,:,:)
     lh               = data[:]->EFLX_LH_TOT(year,:,:)
     if (fates .eq. "True") then
-      gpp              = data[:]->FATES_GPP(year,:,:) * 1000
+      gpp              = data[:]->FATES_GPP(year,:,:) * 1000  ; kg -> g
     else
       gpp              = data[:]->FPSN(year,:,:)
     end if
