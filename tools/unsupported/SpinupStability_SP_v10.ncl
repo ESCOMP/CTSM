@@ -269,7 +269,7 @@ begin
   if (fates .eq. "True") then 
     gpp_pg = gpp_area*gtoPg*secinyr
   else
-    gpp_pg                = gpp_area*gtoPg*secinyr*umoleCO2tomoleCO2*moleCO2togCO2*gCO2togC ; umole CO2/s->Pg Carbon
+    gpp_pg = gpp_area*gtoPg*secinyr*umoleCO2tomoleCO2*moleCO2togCO2*gCO2togC ; umole CO2/s->Pg Carbon
   end if
   gpp_glob              = dim_sum_n(gpp_pg, (/1,2/))                                      ; sums over all latitudes
   gpp_glob!0            = "year"                                                
