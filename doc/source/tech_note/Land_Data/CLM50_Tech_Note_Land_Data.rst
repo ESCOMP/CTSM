@@ -184,7 +184,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - CISM2 Glacier land unit extent
      - 2012
      - 1 km
-     - Glacier extent is taken from the Randolph Glacier Inventory version 1.0 (RGIv1.0: Arendt et al. 2012). Greenland Ice Sheet provided by Frank Paul and Tobias Bolch (University of Zurich: Rastner et al. 2012). Antarctic Ice Sheet data provided by Andrew Bliss (University of Alaska) extracted from the Scientific Committee on Antarctic Research (SCAR) Antarctic Digital Database version 5.0.
+     - Glacier extent is taken from the Randolph Glacier Inventory version 1.0 (RGIv1.0: :ref:`Arendt et al. 2012 <Arendtetal2012>`). Greenland Ice Sheet provided by Frank Paul and Tobias Bolch (University of Zurich: :ref:`Rastner et al. 2012 <Rastneretal2012>`). Antarctic Ice Sheet data provided by Andrew Bliss (University of Alaska) extracted from the Scientific Committee on Antarctic Research (SCAR) Antarctic Digital Database version 5.0.
    * - Current Day Plant Functional Type (PFT)
      - MODIS IGBP Land Cover - MCD12Q1 Version 5.1
      - 2001 - 2011
@@ -199,7 +199,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - AVHRR Continuous Fields Tree Cover Project
      - 2000
      - 1 km
-     - Tree Morphology data of Defries et al. (2000b) is used to specify the VCF modified tree percentage into Needleleaf and Broadleaf types, as well as the Evergreen and Deciduous components.
+     - Tree Morphology data of :ref:`Defries et al. (2000b) <DeFriesetal2000>` is used to specify the VCF modified tree percentage into Needleleaf and Broadleaf types, as well as the Evergreen and Deciduous components.
    * -
      - EarthStat 2000, MIRCA 2000 and FAOSTAT products
      - 2005
@@ -209,7 +209,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - CRU 3.24.01 surface air temperature and precipitation
      - 2000 - 2015
      - 0.25°
-     - The PFT physiology and climate rules of Bonan et al (2002b), developed from Nemani and Running (1996), are used to split the tree, shrub and grass PFTs into tropical, temperate and boreal climate groupings.
+     - The PFT physiology and climate rules of :ref:`Bonan et al (2002b) <Bonanetal2002b>`, developed from :ref:`Nemani and Running (1996) <NemaniRunning1996>`, are used to split the tree, shrub and grass PFTs into tropical, temperate and boreal climate groupings.
    * -
      - MODIS 8 Day Leaf Area Index - MCD15A Version 5.0
      - 2003 - 2015
@@ -219,12 +219,12 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - MIRCA 2000
      - 2000
      - 0.0833°
-     - MIRCA 2000 present-day irrigated and rainfed crop areas dataset of Portmann et al. (2010) consist of global area mapping for all major food crops of the world, as well as fodder grass and other perennial, annual and fibre crops.
+     - MIRCA 2000 present-day irrigated and rainfed crop areas dataset of :ref:`Portmann et al. (2010) <Portmannetal2010>` consist of global area mapping for all major food crops of the world, as well as fodder grass and other perennial, annual and fibre crops.
    * -
      - EarthStat 2000
      - 2000
      - 0.0833°
-     - EarthStat data are generated for the year 2000, based on the work of Monfreida et al. (2008) and Ray et al. (2012).
+     - EarthStat data are generated for the year 2000, based on the work of :ref:`Monfreida et al. (2008) <Monfredaetal2008>` and :ref:`Ray et al. (2012) <Rayetal2012>`.
    * -
      - UN FAOSTAT
      - 1961 - 2016
@@ -244,42 +244,42 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - CISM2 Glacier elevation class
      - 2012
      - 1 km
-     - Current day distribution of the elevation classes is prescribed from ice sheets and Antarctic ice shelf masks combined with the GLOBE topography to generate the 10 ice-covered areas (Arendt et al. 2012, Rastner et al. 2012, Hastings et al. 1999).
+     - Current day distribution of the elevation classes is prescribed from ice sheets and Antarctic ice shelf masks combined with the GLOBE topography to generate the 10 ice-covered areas (:ref:`Arendt et al. 2012 <Arendtetal2012>`, :ref:`Rastner et al. 2012 <Rastneretal2012>`, :ref:`Hastings et al. 1999 <Hastingsetal1999>`).
    * - Lakes
      - Lake extent
      - 2000
      - 1 km
-     - Lake extent is taken from the Global Lake and Wetland Database (GLWD) of Lehner and Doll (2004)within 30-second grid cells globally.
+     - Lake extent is taken from the Global Lake and Wetland Database (GLWD) of :ref:`Lehner and Doll (2004) <LehnerDoll2004>` within 30-second grid cells globally.
    * -
      - Lake depth
      - 2010
      - 1 km
-     - Mean lake depth for each grid cell is calculated based on the global gridded data sets of Kourzeneva (2012).
+     - Mean lake depth for each grid cell is calculated based on the global gridded data sets of :ref:`Kourzeneva (2012) <Kourzenevaetal2012>`.
    * - Urban
      - Urban density class extent
      - 2005
      - 0.05°
-     - Present day global urban density class extent is mapped from from the LandScan 2004 population density dataset following from Jackson et al. (2010) for the four classes of tall building district (TBD), as well as high, medium, and low density (HD, MD, LD) urban developments. Low density not used in CLM5.
+     - Present day global urban density class extent is mapped from from the LandScan 2004 population density dataset following from :ref:`Jackson et al. (2010) <Jacksonetal2010>` for the four classes of tall building district (TBD), as well as high, medium, and low density (HD, MD, LD) urban developments. Low density not used in CLM5.
    * -
      - Urban region
      - 2005
      - 0.05°
-     - The urbane density classes are mapped for 33 distinct regions across the globe as described by Jackson et al. (2010).
+     - The urbane density classes are mapped for 33 distinct regions across the globe as described by :ref:`Jackson et al. (2010) <Jacksonetal2010>`.
    * -
      - Urban properties
      - 2005
      - Region
-     - The density classes have average building properties provided for 33 distinct regions across the globe as described by Jackson et al. (2010).
+     - The density classes have average building properties provided for 33 distinct regions across the globe as described by :ref:`Jackson et al. (2010) <Jacksonetal2010>`.
    * - Soils
      - Soil Depth
      - 2015
      - 0.0833°
-     - Spatially explicit soil thickness data from Pelletier et al., (2016) as described in Brunke et al. (2016) and Swenson and Lawrence, (2015).
+     - Spatially explicit soil thickness data from :ref:`Pelletier et al., (2016) <Pelletieretal2016>` as described in :ref:`Brunke et al. (2016) <Brunkeetal2016>` and :ref:`Swenson and Lawrence, (2015) <SwensonLawrence2015>`.
    * -
      - Soil Organic Matter
      - 2005
      - 0.0833°
-     - Majority of the globe from the ISRIC-WISE (Batjes, 2006) mapping, with high latitudes mapping from the 0.25° version of the Northern Circumpolar Soil Carbon Database (Hugelius et al. 2013).
+     - Majority of the globe from the ISRIC-WISE (:ref:`Batjes, 2006 <Batjes2006>`) mapping, with high latitudes mapping from the 0.25° version of the Northern Circumpolar Soil Carbon Database (:ref:`Hugelius et al. 2013 <Hugeliusetal2013>`).
    * -
      - Soil Mineral Composition
      - 2000
@@ -289,37 +289,37 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Elevation
      - 1996
      - Various Res Lat - Lon pts
-     - Average Elevation calculated from HYDRO1K dataset (Verdin and Greenlee 1996) from USGS.
+     - Average Elevation calculated from HYDRO1K dataset (:ref:`Verdin and Greenlee 1996 <VerdinGreenlee1996>`) from USGS.
    * -
      - Slope
      - 1996
      - Various Res Lat - Lon pts
-     - Average Slope calculated from HYDRO1K dataset (Verdin and Greenlee 1996) from USGS.
+     - Average Slope calculated from HYDRO1K dataset (:ref:`Verdin and Greenlee 1996 <VerdinGreenlee1996>`) from USGS.
    * -
      - Fmax
      - 1996
      - 0.125°
-     - Fmax value is a scalar showing the maximum fraction of inundation. The 1-km compound topographic indices (CTIs) based on the HYDRO1K dataset (Verdin and Greenlee 1996).
+     - Fmax value is a scalar showing the maximum fraction of inundation. The 1-km compound topographic indices (CTIs) based on the HYDRO1K dataset (:ref:`Verdin and Greenlee 1996 <VerdinGreenlee1996>`).
    * - Rivers
      - MOSART River Network
      - 2000
      - 0.5°
-     - Dominant River Tracing (DRT) algorithm from Wu et al. (2011) and Wu et al. (2012) using the baseline high-resolution hydrography dataset is the 1 km resolution HydroSHEDS data of Lehner and Doll (2004) and Lehner et al. (2008).
+     - Dominant River Tracing (DRT) algorithm from :ref:`Wu et al. (2011) <Wuetal2011>` and :ref:`Wu et al. (2012) <Wuetal2012>` using the baseline high-resolution hydrography dataset is the 1 km resolution HydroSHEDS data of :ref:`Lehner and Doll (2004) <LehnerDoll2004>` and :ref:`Lehner et al. (2008) <Lehneretal2008>`.
    * -
      - MOSART Channel Slope
      - 2000
      - 0.5°
-     - Dominant River Tracing (DRT) algorithm from Wu et al. (2011) and Wu et al. (2012).
+     - Dominant River Tracing (DRT) algorithm from :ref:`Wu et al. (2011) <Wuetal2011>` and :ref:`Wu et al. (2012) <Wuetal2012>`.
    * -
      - MOSART Channel Roughness
      - 2000
      - 0.5°
-     - Dominant River Tracing (DRT) algorithm from Wu et al. (2011) and Wu et al. (2012).
+     - Dominant River Tracing (DRT) algorithm from :ref:`Wu et al. (2011) <Wuetal2011>` and :ref:`Wu et al. (2012) <Wuetal2012>`.
    * - PFT Leaf and Stem Area Index Values
      - Current Day Plant and Crop Functional Types (PFTs and CFTs)
      - 2005
      - 1 km
-     - Data compiled as described above. The PFT Monthly LAI and SAI values are generated following updated methods from Lawrence and Chase (2007).
+     - Data compiled as described above. The PFT Monthly LAI and SAI values are generated following updated methods from :ref:`Lawrence and Chase (2007) <LawrenceChase2007>`.
    * -
      - MODIS 8 Day Leaf Area Index - MCD15A Version 5.0
      - 2003 - 2015
@@ -334,7 +334,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Current Day Plant and Crop Functional Types (PFTs and CFTs)
      - 2005
      - 1 km
-     - Data compiled as described above. The new PFT Canopy Height values are generated following updated methods from Lawrence and Chase (2007).
+     - Data compiled as described above. The new PFT Canopy Height values are generated following updated methods from :ref:`Lawrence and Chase (2007) <LawrenceChase2007>`.
    * -
      - ICESAT canopy height
      - 2003 - 2015
@@ -344,7 +344,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Current Day Plant and Crop Functional Types (PFTs and CFTs)
      - 2005
      - 1 km
-     - Data compiled as described above. The Soil Color values are generated following updated methods from Lawrence and Chase (2007).
+     - Data compiled as described above. The Soil Color values are generated following updated methods from :ref:`Lawrence and Chase (2007) <LawrenceChase2007>`.
    * -
      - MODIS 8 Day Albedo - MCD43A2 Version 5.1
      - 2003 - 2015
@@ -369,27 +369,27 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Population
      - 1850 - 2100
      - 0.5°
-     - Annual global population density maps from the Database of the Global Environment version 3.1 (HYDEv3.1) (Klein Goldewijk 2011), the Gridded Population of the World version 3 dataset (GPWv3) (CIESIN, 2005), and CMIP6 Shared Socio-Economic Projection (SSP) global population maps for are used for the period 2015 – 2100.
+     - Annual global population density maps from the Database of the Global Environment version 3.1 (HYDEv3.1) (:ref:`Klein Goldewijk 2011 <KleinGoldewijketal2011>`), the Gridded Population of the World version 3 dataset (GPWv3) (:ref:`CIESIN, 2005 <CIESIN2005>`), and CMIP6 Shared Socio-Economic Projection (SSP) global population maps for are used for the period 2015 – 2100.
    * -
      - Gross Domestic Product
      - 2000
      - 0.5°
-     - GDP data for IPCC-SRES and derived from country-level World Bank's World Development Indicators (WDI) measured in constant 1995 US dollars (World Bank, 2004) and the UN Statistics Database (UNSTAT, 2005). Projection (SSP) global population maps for are used for the period 2015 – 2100.
+     - GDP data for IPCC-SRES and derived from country-level World Bank's World Development Indicators (WDI) measured in constant 1995 US dollars (:ref:`World Bank, 2004 <WorldBank2004>`) and the UN Statistics Database (:ref:`UNSTAT, 2005 <UNSTAT2005>`). Projection (SSP) global population maps for are used for the period 2015 – 2100.
    * -
      - Peatland Area
      - 2000
      - 0.5°
-     - The global peatland data was generated from data in Indonesia and Malaysian Borneo from Olson et al. (2001), data in Canada from Tarnocai et al. (2011), and bog, fen and mire data in boreal regions (north of 45N) outside Canada provided by the Global Lakes and Wetlands Database (GLWD) of Lehner and Döll (2004).
+     - The global peatland data was generated from data in Indonesia and Malaysian Borneo from :ref:`Olson et al. (2001) <Olsonetal2001>`, data in Canada from :ref:`Tarnocai et al. (2011) <Tarnocaietal2011>`, and bog, fen and mire data in boreal regions (north of 45N) outside Canada provided by the Global Lakes and Wetlands Database (GLWD) of :ref:`Lehner and Döll (2004) <LehnerDoll2004>`.
    * - Volatile Organic Compounds
      - Isoprene Emission Factors
      - 2005
      - 0.5°
-     - Isoprene emission factors are globally mapped for PFT groups at the 0.5°x0.5° resolution. These global maps are taken from the data of Guenther et al. (2012).
+     - Isoprene emission factors are globally mapped for PFT groups at the 0.5°x0.5° resolution. These global maps are taken from the data of :ref:`Guenther et al. (2012) <Guentheretal2012>`.
    * - Methane
      - Monthly Inundated Factors
      - 1993 - 2000
      - 0.25°
-     - The Three Inundation Factors (Fi) from Prigent et al. (2007): are Maximum Inundation Factor (F0), the seasonal Surface Runoff Factor (P3), and the Water Table Depth Factor (ZWT0).
+     - The Three Inundation Factors (Fi) from :ref:`Prigent et al. (2007) <Prigentetal2007>`: are Maximum Inundation Factor (F0), the seasonal Surface Runoff Factor (P3), and the Water Table Depth Factor (ZWT0).
    * - Transient Plant Functional Types
      - Current Day Plant Functional Types (PFTs)
      - 2005
@@ -399,7 +399,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Historical Land Use Harmonization Time Series States
      - 850 - 2015
      - 0.25°
-     - LUH2 historical reconstruction from 850 to 2015 is predominantly based on the History of the Global Environment database (HYDE 3.2), with land use derived from historical population densities as detailed in Klein Goldewijk et al. (2017). For the modern period the mapping is steered towards satellite information using the land cover data of the UNFAO agricultural land use (FAO 2020a), the FAO Global Forest Resources Assessment for 2000 (FAO 2000), and Landsat forest change detection from Hansen et al. (2013), as described in Hurtt et al. (2020).
+     - LUH2 historical reconstruction from 850 to 2015 is predominantly based on the History of the Global Environment database (HYDE 3.2), with land use derived from historical population densities as detailed in :ref:`Klein Goldewijk et al. (2017) <KleinGoldewijketal2017>`. For the modern period the mapping is steered towards satellite information using the land cover data of the UNFAO agricultural land use (:ref:`FAO 2020a <FAO2020a>`), the FAO Global Forest Resources Assessment for 2000 (:ref:`FAO 2000 <FAO2000>`), and Landsat forest change detection from :ref:`Hansen et al. (2013) <Hansenetal2013>`, as described in :ref:`Hurtt et al. (2020) <Hurttetal2020>`.
    * -
      - Transient Holocene Land Use Harmonization
      - 6000bce - 850ce
@@ -409,7 +409,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Transient Share Socio-economic Pathway (SSP) Land Use Harmonization
      - 2015 - 2300
      - 0.25°
-     - CMIP6 range of future SSPs generated by ScenarioMIP as evolutions of the SSP narratives and their associated challenges for mitigation and adaptation (Riahi et al. 2017) and (O'Neill et al. 2016). The IAMs responsible produce time series of land use for each of the SSPs as described in Popp et al. (2017) harmonized to a common starting point in 2015 as described in Hurtt et al. (2020).
+     - CMIP6 range of future SSPs generated by ScenarioMIP as evolutions of the SSP narratives and their associated challenges for mitigation and adaptation (:ref:`Riahi et al. 2017 <Riahietal2017>`) and (:ref:`O'Neill et al. 2016 <ONeilletal2016>`). The IAMs responsible produce time series of land use for each of the SSPs as described in :ref:`Popp et al. (2017) <Poppetal2017>` harmonized to a common starting point in 2015 as described in :ref:`Hurtt et al. (2020) <Hurttetal2020>`.
    * - Transient Crop Functional Types
      - Current Day Crop Functional Types (CFTs)
      - 1961 - 2016
@@ -419,7 +419,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Transient Holocene, Historical and SSP Land Use Harmonization Time Series States
      - 6000bce - 850ce
      - 0.25°
-     - LUH2 transient holocene, historical reconstruction and SSP scenarios for annual crop types as described above and in detail in Hurtt et al. (2020).
+     - LUH2 transient holocene, historical reconstruction and SSP scenarios for annual crop types as described above and in detail in :ref:`Hurtt et al. (2020) <Hurttetal2020>`.
    * - Shifting Cultivation
      - Transient Plant and Crop Functional Types
      - 6000bce - 2300
@@ -434,7 +434,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Land Use Harmonization Time Series Management
      - 6000bce - 2300
      - 0.25°
-     - LUH2 annual Crop Type Irrigation described in Hurtt et al. (2020).
+     - LUH2 annual Crop Type Irrigation described in :ref:`Hurtt et al. (2020) <Hurttetal2020>`.
    * - Transient CFT Fertilizer
      - Current Day Crop Functional Types (CFTs)
      - 6000bce - 2300
@@ -444,7 +444,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - Land Use Harmonization Time Series Management
      - 6000bce - 2300
      - 0.25°
-     - LUH2 annual Crop Type Fertilizer described in Hurtt et al. (2020).
+     - LUH2 annual Crop Type Fertilizer described in :ref:`Hurtt et al. (2020) <Hurttetal2020>`.
 
 .. figure:: figures/figure_1_3.png
    :name: fig-1-3
