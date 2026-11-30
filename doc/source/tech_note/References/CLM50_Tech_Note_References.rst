@@ -755,9 +755,9 @@ Houlton, B., Marklein, A. & Bai, E. Representation of nitrogen in climate change
 
 Huang, M., and Liang, X. 2006. On the assessment of the impact of reducing parameters and identification of parameter uncertainties for a hydrologic model with applications to ungauged basins. J. Hydrol. 320:37-61.
 
-.. _Hugeliusetal2012:
+.. _Hugeliusetal2013:
 
-Hugelius, G., C. Tarnocai, G. Broll, J.G. Canadell, P. Kuhry, adn D.K. Swanson, 2012. The Northern Circumpolar Soil Carbon Database: spatially distributed datasets of soil coverage and soil carbon storage in the northern permafrost regions. Earth Syst. Sci. Data Discuss., 5, 707-733 (available online at (https://essd.copernicus.org/articles/5/3/2013/essd-5-3-2013.html).
+Hugelius, G., Tarnocai, C., Broll, G., Canadell, J.G., Kuhry, P., and Swanson, D.K. 2013. The Northern Circumpolar Soil Carbon Database: spatially distributed datasets of soil coverage and soil carbon storage in the northern permafrost regions. Earth Syst. Sci. Data, 5, 3–13. DOI: 10.5194/essd-5-3-2013.
 
 .. _HuntRunning1992:
 
@@ -1645,7 +1645,7 @@ Sakakibara, Y. 1996. A numerical study of the effect of urban geometry upon the 
 
 .. _Schaafetal2002:
 
-Schaaf, C.B., Gao, F., Strahler, A.H., Lucht, W., Li, X., Tsang, T., Strugnell, N.C., Zhang, X., Jin, Y., and Muller, J.-P. 2002. First operational BRDF, albedo nadir reflectance products from MODIS. Remote Sens. Environ. 83:135-148.
+Schaaf, C.B., Gao, F., Strahler, A.H., Lucht, W., Li, X., Tsang, T., Strugnell, N.C., Zhang, X., Jin, Y., Muller, J.-P., et al., 2002. First operational BRDF, albedo nadir reflectance products from MODIS. Remote Sens. Environ. 83:135-148.
 
 .. _Schlesinger1997:
 
