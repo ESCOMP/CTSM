@@ -159,6 +159,10 @@ Birch, L., Schwalm, C.R., Natali, S., Lombardozzi, D., Keppel-Aleks, G., Watts, 
 
 Bohren, C. F., and Huffman, D. R. 1983. Absorption and scattering of light by small particles. John Wiley & Sons, New York, NY.
 
+.. _Bonan1995:
+
+Bonan, G. B. 1995. Land–atmosphere CO2 exchange simulated by a land surface process model coupled to an atmospheric general circulation model. J. Geophys. Res., **100D**, 2817–2831.
+
 .. _Bonan1996:
 
 Bonan, G.B. 1996. A land surface model (LSM version 1.0) for ecological, hydrological, and atmospheric studies: Technical description and user's guide. NCAR Technical Note NCAR/TN-417+STR, National Center for Atmospheric Research, Boulder, CO, 150 pp.
@@ -218,6 +222,10 @@ Brown J., Ferrians O. J. Jr, Heginbottom J. A. and Melnikov E. S. 1997.  Circum-
 .. _brown2000:
 
 Brown, M. 2000. Urban parameterizations for mesoscale meteorological models. pp. 193-255. In: Z. Boybeyi (editor) Mesoscale Atmospheric Dispersion. WIT Press, Southampton, Boston.
+
+.. _Broxtonetal2014:
+
+Broxton, P. D., X. Zeng, D. Sulla-Menashe, and P. A. Troch, 2014. A Global Land Cover Climatology Using MODIS Data. Journal of Applied Meteorology and Climatology, 53,6, 1593-1605. doi:10.1175/JAMC-D-13-0270.1
 
 .. _Brun1989:
 
@@ -307,6 +315,10 @@ Clauser, C., and Huenges, E. 1995. Thermal conductivity of rocks and minerals. p
 
 Cleveland, C.C., Townsend, A.R., Schimel, D.S., Fisher, H., Howarth, R.W., Hedin, L.O., Perakis, S.S., Latty, E.F., Von Fischer, J.C., Elseroad, A., and Wasson, M.F. 1999. Global patterns of terrestrial biological nitrogen (N2) fixation in natural ecosystems. Global Biogeochem. Cycles 13:623-645.
 
+.. _Cogley1991:
+
+Cogley, J.G. 1991. GGHYDRO – Global Hydrographic Data Release 2.0. Trent Climate Note 91-1, Dept. Geography, Trent University, Peterborough, Ontario.
+
 .. _Collatzetal1991:
 
 Collatz, G.J., Ball, J.T., Grivet, C., and Berry, J.A. 1991. Physiological and environmental regulation of stomatal conductance, photosynthesis, and transpiration: A model that includes a laminar boundary layer. Agric. For. Meteor. 54:107-136.
@@ -391,9 +403,17 @@ Dang, C., Zender, C. S., & Flanner, M. G. (2019). Intercomparison and improvemen
 
 Darmenova, K., Sokolik, I.N., Shao, Y., Marticorena, B. and Bergametti, G., 2009. Development of a physically based dust emission module within the Weather Research and Forecasting (WRF) model: Assessment of dust emission parameterizations and input parameters for source regions in Central and East Asia. Journal of Geophysical Research: Atmospheres, 114(D14). DOI:10.1029/2008JD011236.
 
-.. _DeFriesetal2000:
+.. _DeFriesetal1999:
 
-DeFries, R.S., Hansen, M.C., Townshend, J.R.G., Janetos, A.C., and Loveland, T.R. 2000. A new global 1-km dataset of percentage tree cover derived from remote sensing. Global Change Biol. 6:247-254.
+DeFries, R. S., Townshend, J. R. G., and Hansen, M. C. 1999. Continuous fields of vegetation characteristics at the global scale at 1-km resolution. *J. Geophys. Res.,* **104D,** 16 911–16 923.
+
+.. _DeFriesetal2000a:
+
+DeFries, R. S, Hansen, M. C., and Townshend, J. R. G. 2000a. Global continuous fields of vegetation characteristics: A linear mixture model applied to multi-year 8 km AVHRR data. Int. J. Remote Sens., **21,** 1389–1414.
+
+.. _DeFriesetal2000b:
+
+DeFries, R.S., Hansen, M.C., Townshend, J.R.G., Janetos, A.C., and Loveland, T.R. 2000b. A new global 1-km dataset of percentage tree cover derived from remote sensing. Global Change Biol. 6:247-254.
 
 .. _DegensSparling1996:
 
@@ -471,6 +491,10 @@ Emmons, L.K., Schwantes, R. H., Orlando, J. J., Tyndall, G., Kinnison, D., Lamar
 
 Entekhabi, D., and Eagleson, P.S. 1989. Land surface hydrology parameterization for atmospheric general circulation models including subgrid scale spatial variability. J. Climate 2:816-831.
 
+.. _Eyringetal2016:
+
+Eyring, V., Bony, S., Meehl, G. A., Senior, C. A., Stevens, B., Stouffer, R. J., and Taylor, K. E. 2016. Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. Geoscientific Model Development. 9(5). DOI: 10.5194/gmd-9-1937-2016.
+
 .. _FangStefan1996:
 
 Fang, X. and Stefan, H.G., 1996. Long-term lake water temperature and ice cover simulations/measurements. Cold Regions Science and Technology 24:289-304.
@@ -478,6 +502,30 @@ Fang, X. and Stefan, H.G., 1996. Long-term lake water temperature and ice cover 
 .. _Fangetal2026:
 
 Fang, B., Zhao, L., Oleson, K., Zhang, K., Lawrence, P., Sacks, B., Cao, C., He, C., Huang, Q., Liu, Z., and Lee, X. 2026. Representing dynamic urban land change in the Community Earth System Model (CESM). JAMES, in revision.
+
+.. _FAO2000:
+
+FAO, 2000. Global Forest Resources Assessment 2000 – Main Report. FAO Forestry Paper 140, Food and Agriculture Organization of the United Nations, Rome, Italy
+
+.. _FAO2020a:
+
+FAO, 2020a. Land Use data, FAOSTAT Database, Food and Agriculture Organization of the United Nations, Rome, Italy, available at: http://www.fao.org/faostat/en/#data/RL (last access: 28 July 2016).
+
+.. _FAO2020b:
+
+FAO, 2020b. Fertilizer data, FAOSTAT Database, Food and Agriculture Organization of the United Nations, Rome, Italy, available at: http://www.fao.org/faostat/en/#data/RL (last access: 28 July 2016).
+
+.. _FAO2020c:
+
+FAO, 2020c. Forestry data, FAOSTAT Database, Food and Agriculture Organization of the United Nations, Rome, Italy, available at: http://www.fao.org/faostat/en/#data/RL (last access: 28 July 2016).
+
+.. _FAOUNESCO1974:
+
+FAO/UNESCO, 1974. Soil Map of the World. FAO, Paris, France.
+
+.. _FAOSTAT2016:
+
+FAOSTAT, 2016. Food and Agriculture Organization (FAO) of the United Nations FAOSTAT Statistical Databases. [Available online at http:// http://www.fao.org/faostat].
 
 .. _Farouki1981:
 
@@ -559,6 +607,10 @@ Foley, J.A., et al. 2005. Global consequences of land use. Science 309:570-574.
 
 Foster, A.C., Hawkins, L.R., Kennedy, D., Bonan, G.B., Fisher, R.A., Needham, J.F, Knox, R.G., Koven, C.D., Wieder, W.R., Dagon, K., and Lawrence, D.M. 2026. Contrasting parametric sensitivities in two global vegetation models using parameter perturbation ensembles. Journal of Advances in Modeling Earth Systems. 18, e2025MS005590. DOI:10.1029/2025MS005590.
 
+.. _Frickoetal2017:
+
+Fricko, O., Havlik, P., Rogelj, J., Klimont, Z., Gusti, M., Johnson, N., Kolp, P., Strubegger, M., Valin, H., Amann, M., Ermolieva, T., Forsell, N., Herrero, M., Heyes, C., Kindermann, G., Krey, V., McCollum, D. L., Obersteiner, M., Pachauri, S., Rao, S., Schmid, E., Schoepp, W., and Riahi, K. 2017. The marker quantification of the Shared Socioeconomic Pathway 2: A middle-of-the-road scenario for the 21st century. Global Environmental Change. DOI: 10.1016/j.gloenvcha.2016.06.004.
+
 .. _Friedl,etal2002:
 
 Friedl, M.A., McIver, D.K., Hodges, J.C.F., Zhang, X.Y., Muchoney, D., Strahler, A.H., Woodcock, C.E., Gopal, S., Schneider, A., Cooper, A., Baccini, A., Gao, F., and Schaaf, C. 2002. Global land cover mapping from MODIS: algorithms and early results. Remote Sens. Environ. 83:287-302.
@@ -570,6 +622,10 @@ Frolking, S., et al. 2001. Modeling Northern Peatland Decomposition and Peat Acc
 .. _fu2003:
 
 Fu, C. 2003. Potential impacts of human-induced land cover change in East Asia monsoon. Glob. Planet. Change 37:219-229. DOI:10.1016/S0921-8181(02)00207-2.
+
+.. _Fujimorietal2017:
+
+Fujimori, S., Hasegawa, T., Masui, T., Takahashi, K., Herran, D. S., Dai, H., Hijioka, Y., and Kainuma, M. 2017. SSP3: AIM implementation of Shared Socioeconomic Pathways. Global Environmental Change. 2017. DOI: 10.1016/j.gloenvcha.2016.06.009.
 
 .. _fyllas2014:
 
@@ -679,9 +735,17 @@ Hack, J.J., Caron, J.M., Yeager, S.G., Oleson, K.W., Holland, M.M., Truesdale, J
 
 Hansen, M., DeFries, R.S., Townshend, J.R.G., Carroll, M., Dimiceli, C., and Sohlberg, R.A. 2003. Global percent tree cover at a spatial resolution of 500 meters: first results of the MODIS vegetation continuous fields algorithm. Earth Interactions 7:1-15.
 
+.. _Hansenetal2013:
+
+Hansen, M.C., Potapov, P.V., Moore, R., Hancher, M., Turubanova, S.A., Tyukavina, A., Thau, D., Stehman, S.V., Goetz, S.J., Loveland, T.R., Kommareddy, A., Egorov, A., Chini, L., Justice, C.O., and Townshend, J.R.G. 2013. High-Resolution Global Maps of 21st-Century Forest Cover Change, Science, 342, 850-853. DOI: 10.1126/science.1244693.
+
 .. _harmanetal2004:
 
 Harman, I.N., Best, M.J., and Belcher, S.E. 2004. Radiative exchange in an urban street canyon. Bound.-Layer Meteor. 110:301-316.
+
+.. _Harrisetal2014:
+
+Harris, I., Jones, P.D., Osborn, T.J., and Lister, D.H. 2014. Updated high-resolution grids of monthly climatic observations – the CRU TS3.10 Dataset. Int. Journal of Climatology, 34,3. DOI: 10.1002/joc.3711.
 
 .. _Hastingsetal1999:
 
@@ -710,6 +774,10 @@ Heald, C.L., Henze, D.K., Horowitz, L.W., Feddema, J., Lamarque, J.-F., Guenther
 .. _Healdetal2009:
 
 Heald, C.L., Wilkinson, M.J., Monson, R.K., Alo, C.A., Wang, G.L., and Guenther, A. 2009. Response of isoprene emission to ambient CO\ :sub:`2` changes and implications for global budgets. Global Change Biol. 15:1127-1140. DOI:10.1111/j.1365-2486.2008.01802.x
+
+.. _Heinimannetal2017:
+
+Heinimann, A., Mertz, 0., Frolking, S., Egelund Christensen, A., Hurni, K., Sedano, F., Chini, L.P., Sahajpal, R., Hansen, M., and Hurtt, G. 2017. A global view of shifting cultivation: Recent, current, and future extent. PLOS One. 12. DOI: 10.1371/journal.pone.0184479.
 
 .. _Henderson-Sellers1985:
 
@@ -743,6 +811,10 @@ Hou, Z., Huang, M., Leung, L.R., Lin, G., and Ricciuto, D.M. 2012. Sensitivity o
 
 Houghton, J.T., Ding, Y., Griggs, D.J., Noguer, M., van der Linden, P.J., Dai, X., Maskell, K., and Johnson, C.A. (editors) 2001. Climate Change 2001: The Scientific Basis. Cambridge University Press, 881 pp.
 
+.. _HoughtonHackler2000:
+
+Houghton, R.A., and Hackler, J.L. 2000. Changes in terrestrial carbon storage in the United States. 1. The roles of agriculture and forestry. Global Ecology and Biology. 9, 125-144. DOI: 10.1046/J.1365-2699.2000.00166.X.
+
 .. _Houltonetal2008:
 
 Houlton, B.Z., Wang, Y.P., Vitousek, P.M. and Field, C.B., 2008. A unifying framework for dinitrogen fixation in the terrestrial biosphere. Nature, 454(7202), p.327.
@@ -755,9 +827,9 @@ Houlton, B., Marklein, A. & Bai, E. Representation of nitrogen in climate change
 
 Huang, M., and Liang, X. 2006. On the assessment of the impact of reducing parameters and identification of parameter uncertainties for a hydrologic model with applications to ungauged basins. J. Hydrol. 320:37-61.
 
-.. _Hugeliusetal2012:
+.. _Hugeliusetal2013:
 
-Hugelius, G., C. Tarnocai, G. Broll, J.G. Canadell, P. Kuhry, adn D.K. Swanson, 2012. The Northern Circumpolar Soil Carbon Database: spatially distributed datasets of soil coverage and soil carbon storage in the northern permafrost regions. Earth Syst. Sci. Data Discuss., 5, 707-733 (available online at (https://essd.copernicus.org/articles/5/3/2013/essd-5-3-2013.html).
+Hugelius, G., Tarnocai, C., Broll, G., Canadell, J.G., Kuhry, P., and Swanson, D.K. 2013. The Northern Circumpolar Soil Carbon Database: spatially distributed datasets of soil coverage and soil carbon storage in the northern permafrost regions. Earth Syst. Sci. Data, 5, 3–13. DOI: 10.5194/essd-5-3-2013.
 
 .. _HuntRunning1992:
 
@@ -779,6 +851,10 @@ Hurtt, G.C., Frolking, S., Fearon, M.G., Moore, B., Shevliakova, E., Malyshev, S
 
 Hurtt, G.C., et al. 2011. Harmonization of land-use scenarios for the period 1500-2100: 600 years of global gridded annual land-use transitions, wood harvest, and resulting secondary lands. Climatic Change 109:117-161. DOI:10.1007/s10584-011-0153-2.
 
+.. _Hurttetal2020:
+
+Hurtt, G.C., Chini, L.P., Sahajpal, R., Frolking, S., Bodirsky, B.L., Calvin, K., Doelman, C., Fisk, J.P., Fujimori, S., Klein Goldeweijk, K., Hasegawa, T., Havlik, P., Heinimann, A., Humpenöder, F., Jungclaus, J., Kaplan, J.O., Kennedy, J., Krisztin, T., Lawrence, D., Lawrence, P., Ma, L., Mertz, O., Pongratz, J., Popp, A., Poulter, B., Riahi, K., Shevliakova, E., Stehfest, E., Thornton, P., Tubiello, F.N., van Vuuren, D.P., and Zhang, X. 2020. Harmonization of global land use change and management for the period 850–2100 (LUH2) for CMIP6. Geosci. Model Dev., 13, 5425–5464. DOI: 10.5194/gmd-13-5425-2020.
+
 .. _ichinoseetal1999:
 
 Ichinose, T., Shimodozono, K., Hanaki, K. 1999. Impact of anthropogenic heat on urban climate in Tokyo. Atmos. Environ. 33:3897-3909.
@@ -786,6 +862,10 @@ Ichinose, T., Shimodozono, K., Hanaki, K. 1999. Impact of anthropogenic heat on 
 .. _Idso1981:
 
 Idso, S.B. 1981. A set of equations for full spectrum and 8- to 14-\ :math:`\mu` \ m and 10.5- to 12.5-\ :math:`\mu` \ m thermal radiation from cloudless skies. Water Resour. Res. 17:295-304.
+
+.. _IFA2014:
+
+IFA 2014: Statistics, International Fertilizer Association, IFA Database, available at https://www.ifastat.org, last access: 21 January 2015.
 
 .. _IiyamaHasegawa2005:
 
@@ -815,9 +895,21 @@ Johnson, G.T., Oke, T.R., Lyons, T.J., Steyn, D.G., Watson, I.D., and Voogt, J.A
 
 Jordan, R. 1991. A One-dimensional Temperature Model for a Snow Cover: Technical Documentation for SNTHERM.89. U.S. Army Cold Regions Research and Engineering Laboratory, Special Report 91-16.
 
+.. _Kageyamaetal2018:
+
+Kageyama, M., Braconnot, P., Harrison, S. P., Haywood, A. M., Jungclaus, J. H., Otto-Bliesner, B. L., Peterschmitt, J.-Y., Abe-Ouchi, A., Albani, S., Bartlein, P. J., Brierley, C., Crucifix, M., Dolan, A., Fernandez-Donado, L., Fischer, H., Hopcroft, P. O., Ivanovic, R. F., Lambert, F., Lunt, D. J., Mahowald, N. M., Peltier, W. R., Phipps, S. J., Roche, D. M., Schmidt, G. A., Tarasov, L., Valdes, P. J., Zhang, Q., and Zhou, T. 2018. The PMIP4 contribution to CMIP6 – Part 1: Overview and over-arching analysis plan, Geosci. Model Dev., 11, 1033–1057, DOI:10.5194/gmd-11-1033-2018, 2018
+
+.. _Kalnayetal1996:
+
+Kalnay, E., Kanamitsu, M., Kistler, R., Collins, W., Deaven, D., Gandin, L., Iredell, M., Saha, S., White, G., Woollen, J., Zhu, Y., Chelliah, M., Ebisuzaki, W., Higgins, W., Janowiak, J., Mo, K.C., Ropelewski, C., Wang, J., Leetmaa, A., Reynolds, R., Jenne, R., and Joseph, D., 1996. The NCEP/NCAR 40-Year Reannalysis Project. Bull. Am. Met. Soc. 77,3. DOI: 10.1175/1520-0477(1996)077<0437:TNYRP>2.0.CO;2
+
 .. _kalnayandcai2003:
 
 Kalnay, E., and Cai, M. 2003. Impact of urbanization and land-use change on climate. Nature 423:528-531.
+
+.. _Kaplanetal2017:
+
+Kaplan, J.O., Krumhardt, K.M., Gaillard, M.-J., Sugita, S., Trondman, A.-K., Fyfe, R., Marquer, L., Mazier, F., and Nielsen, A.B. 2017. Constraining the Deforestation History of Europe: Evaluation of Historical Land Use Scenarios with Pollen-Based Land Cover Reconstructions. Land. 6, 91. DOI: 10.3390/land6040091.
 
 .. _KattgeKnorr2007:
 
@@ -839,6 +931,10 @@ Keller, M., Palace, M., Asner, G.P., Pereira, R., Jr. and Silva, J.N.M., 2004. C
 
 Kellner, E., Baird, A.J., Oosterwoud, M., Harrison, K. and Waddington, J.M., 2006. Effect of temperature and atmospheric pressure on methane (CH4) ebullition from near-surface peats. Geophys. Res. Lett. 33. DOI:10.1029/2006GL027509.
 
+.. _Kennedyetal2019:
+
+Kennedy, D., Swenson, S., Oleson, K., Lawrence, D.M., Fisher, R., `Carlos Lola da Costa <https://agupubs.onlinelibrary.wiley.com/action/doSearch?ContribAuthorStored=Lola+da+Costa%2C+Antonio+Carlos>`__, A., and Gentine, P. 2019.  Implementing Plant Hydraulics in the Community Land Model, Version 5. J. Adv. Model. Earth Sys. 11,2:485-513. DOI:10.1029/2018MS001500
+
 .. _Khatiwala2024:
 
 Khatiwala, S., 2024. Efficient spin-up of Earth System Models using sequence acceleration. Science Advances 10, eadn2839.
@@ -846,6 +942,14 @@ Khatiwala, S., 2024. Efficient spin-up of Earth System Models using sequence acc
 .. _Kimballetal1997:
 
 Kimball, J.S., Thornton, P.E., White, M.A. and Running, S.W. 1997. Simulating forest productivity and surface-atmosphere exchange in the BOREAS study region. Tree Physiology 17:589-599.
+
+.. _KleinGoldewijketal2011:
+
+Klein Goldewijk, K., Beusen, A., van Drecht, G., and de Vos, M. 2011. The HYDE 3.1 spatially explicit database of human induced land use change over the past 12,000 years. Global Ecology and Biogeography. 20:73-86. DOI:10.1111/j.1466-8238.2010.00587.x
+
+.. _KleinGoldewijketal2017:
+
+Klein Goldewijk, K., Beusen, A., Doelman, J., and Stehfest, E. 2017. Anthropogenic land use estimates for the Holocene – HYDE 3.2. Earth System Science Data. 9, 927-953. DOI: 10.5194/essd-9-927-2017
 
 .. _Kohyamaetal2001:
 
@@ -903,6 +1007,10 @@ Koven, C.D., G. Hugelius, D.M. Lawrence, and W.R. Wieder, 2017: Higher climatolo
 
 Koven, C. D., Knox, R. G., Fisher, R. A., Chambers, J. Q., Christoffersen, B. O., Davies, S. J., Detto, M., Dietze, M. C., Faybishenko, B., Holm, J., Huang, M., Kovenock, M., Kueppers, L. M., Lemieux, G., Massoud, E., McDowell, N. G., Muller-Landau, H. C., Needham, J. F., Norby, R. J., Powell, T., Rogers, A., Serbin, S. P., Shuman, J. K., Swann, A. L. S., Varadharajan, C., Walker, A. P., Wright, S. J., and Xu, C. 2020. Benchmarking and parameter sensitivity of physiological and vegetation dynamics using the Functionally Assembled Terrestrial Ecosystem Simulator (FATES) at Barro Colorado Island, Panama, Biogeosciences, 17, 3017–3044, DOI:10.5194/bg-17-3017-2020.
 
+.. _Kriegleretal2017:
+
+Kriegler, E., Bauer, N., Popp, A., Humpenöder, F., Leimbach, M., Strefler, J., Baumstark, L., Bodirsky, B. L., Hilaire, J., Klein, D., Mouratiadou, I., Weindl, I., Bertram, C., Dietrich, J.-P., Luderer, G., Pehl, M., Pietzcker, R., Piontek, F., Lotze-Campen, H., Biewald, A., Bonsch, M., Giannousakis, A., Kreidenweis, U., Müller, C., Rolinski, S., Schultes, A., Schwanitz, J., Stevanovic, M., Calvin, K., Emmerling, J., Fujimori, S., and Edenhofer, O. 2017. Fossil-fueled development (SSP5): An energy and resource intensive scenario for the 21st century Glob. Environ. Change 42 297–315. DOI:10.1016/j.gloenvcha.2016.05.015
+
 .. _kucharik1998:
 
 Kucharik, C.J., J.M. Norman, and S.T. Gower, 1998. Measurements of branch area and adjusting leaf area index indirect measurements. Agricultural and Forest Meteorology 91.1, pp. 69-88.
@@ -938,6 +1046,10 @@ Lamarque, J.-F., et al. 2010. Historical (1850-2000) gridded anthropogenic and b
 .. _Lamarqueetal2012:
 
 Lamarque, J.-F., Emmons, L. K., Hess, P. G., Kinnison, D. E., Tilmes, S., Vitt, F., Heald, C. L., Holland, E. A., Lauritzen, P. H., Neu, J., Orlando, J. J., Rasch, P. J., and Tyndall, G. K.  2012.CAM-chem: description and evaluation of interactive atmospheric chemistry in the Community Earth System Model, Geosci. Model Dev., 5, 369–411, https://doi.org/10.5194/gmd-5-369-2012.
+
+.. _Landrumetal2013:
+
+Landrum, L., Otto-Bliesner, B.L., Wahl, E.R., Conley, A., Lawrence, P.J., Rosenbloom, N., and Teng, H. 2013. Last Millennium Climate and Its Variability in CCSM4. J. Climate 26,4: 1085–1111. DOI:`10.1175/JCLI-D-11-00326.1 <https://doi.org/10.1175/JCLI-D-11-00326.1>`__
 
 .. _landsberg1981:
 
@@ -975,6 +1087,14 @@ Lawrence, D.M., K.W. Oleson, M.G. Flanner, P.E. Thornton, S.C. Swenson, P.J. Law
 
 Lawrence, D.M., Hurtt, G.C., Arneth, A., Brovkin, V., Calvin, K.V., Jones, A.D., Jones, C.D., Lawrence, P.J., de Noblet-Ducoudré, N., Pongratz, J., Seneviratne, S.I., and Shevliakova, E. 2016. The Land Use Model Intercomparison Project (LUMIP) contribution to CMIP6: rationale and experimental design. Geosci. Model Dev. 9:2973-2998. DOI:10.5194/gmd-9-2973-2016.
 
+.. _Lawrenceetal2018a:
+
+Lawrence, D.M., et al. 2018. Technical description of version 5.0 of the Community Land Model (CLM). NCAR Technical Note, National Center for Atmospheric Research, Boulder, CO, 329 pp.
+
+.. _Lawrenceetal2019:
+
+Lawrence, D.M, et al. 2019. The Community Land Model Version 5: Description of New Features, Benchmarking, and Impact of Forcing Uncertainty. J. Adv. Model. Earth Sys. 3. DOI:10.1029/2011MS000045.
+
 .. _Lawrence2005:
 
 Lawrence, M.G. 2005. The relationship between relative humidity and the dewpoint temperature in moist air. Bull. Amer. Meteorol. Soc. 86:225-234. DOI:10.1175/BAMS-86-2-225.
@@ -990,6 +1110,10 @@ Lawrence, P.J., and Chase, T.N. 2010. Investigating the climate impacts of globa
 .. _Lawrenceetal2012:
 
 Lawrence, P.J., et al. 2012. Simulating the biogeochemical and biogeophysical impacts of transient land cover change and wood harvest in the Community Climate System Model (CCSM4) from 1850 to 2100. J. Climate 25:3071-3095. DOI:10.1175/JCLI-D-11-00256.1.
+
+.. _Lawrenceetal2018b:
+
+Lawrence, P.J., Lawrence, D.M., and Hurtt, G.C. 2018. Attributing the Carbon Cycle Impacts of CMIP5 Historical and Future Land Use and Land Cover Change in the Community Earth System Model (CESM1). J. Geophys. Res. Biogeo., 123:5. DOI:10.1029/2017JG004348
 
 .. _Leeetal2014:
 
@@ -1063,9 +1187,9 @@ Li, F., Zeng, X.-D., and Levis, S. 2012a. A process-based fire parameterization 
 
 Li, F., Zeng, X. D., and Levis, S. 2012b. Corrigendum to "A process-based fire parameterization of intermediate complexity in a Dynamic Global Vegetation Model" published in Biogeosciences, 9, 2761–2780, 2012". Biogeosciences 9: 4771-4772.
 
-.. _Lietal2013a:
+.. _Lietal2013:
 
-Li, F., Levis, S., and Ward, D. S. 2013a. Quantifying the role of fire in the Earth system – Part 1: Improved global fire modeling in the Community Earth System Model (CESM1). Biogeosciences 10:2293-2314.
+Li, F., Levis, S., and Ward, D. S. 2013. Quantifying the role of fire in the Earth system – Part 1: Improved global fire modeling in the Community Earth System Model (CESM1). Biogeosciences 10:2293-2314.
 
 .. _LiLawrence2017:
 
@@ -1083,9 +1207,9 @@ Li, F. et al. 2024. Quantifying the role of fire in the Earth system: Improved g
 
 Li, H., Huang, M., Wigmosta, M.S., Ke, Y., Coleman, A.M., Leung, L.R., Wang, A., and Ricciuto, D.M. 2011. Evaluating runoff simulations from the Community Land Model 4.0 using observations from flux towers and a mountainous watershed. J. Geophys. Res. 116:D24120. DOI:10.1029/2011JD016276.
 
-.. _Lietal2013b:
+.. _Lietal2014:
 
-Li, H.-Y., Huang, M., Tesfa, T., Ke, Y., Sun, Y., Liu, Y., and Leung, L. R. 2013b. A subbasin-based framework to represent land surface processes in an Earth System Model, Geosci. Model Dev. Discuss. 6:2699-2730. DOI:10.5194/gmdd-6-2699-2013.
+Li, H.-Y., Huang, M., Tesfa, T., Ke, Y., Sun, Y., Liu, Y., and Leung, L. R. 2014. A subbasin-based framework to represent land surface processes in an Earth System Model. Geosci. Model Dev. 7, 947–963. DOI: 10.5194/gmd-7-947-2014.
 
 .. _Lietal2015a:
 
@@ -1115,6 +1239,10 @@ Liao, C., Lu X., Huang Y., Tao F., Lawrence D.M, Koven C.D., Oleson K.W., Wieder
 
 Lichstein, J.W. and S.W. Pacala, 2011. Local diversity in heterogeneous landscapes: quantitative assessment with a height-structured forest metacommunity model`. Theoretical Ecology 4.2, pp. 269-281.
 
+.. _LipscombSacks2012:
+
+Lipscomb, W., and Sacks, W. 2012. The CESM land ice model documentation and user's guide. 46 pp. [Available online at http://www.cesm.ucar.edu/models/cesm1.1/cism/].
+
 .. _lischke2006:
 
 Lischke, H. et al., 2006. TreeMig: a forest-landscape model for simulating spatio-temporal patterns from stand to landscape scale. Ecological Modelling 199.4, pp. 409-420. 41
@@ -1134,6 +1262,10 @@ Lobell, D.B., Bala, G., and Duffy, P.B. 2006. Biogeophysical impacts of cropland
 .. _Lombardozzietal2015:
 
 Lombardozzi, D.L., Bonan, G.B., Smith, N.G., Dukes, J.S. 2015. Temperature acclimation of photosynthesis and respiration: A key uncertainty in the carbon cycle-climate feedback. Geophys. Res. Lett. 42:8624-8631.
+
+.. _Lombardozzietal2019:
+
+Lombardozzi, D.L., Lu, Y., Lawrence, P.J., Lawrence, D.M., Swenson, S., Oleson, K.W., Wieder, W.R., and Ainsworth, E.A. 2019. Simulating Agriculture in the Community Land Model Version 5. J. Geophys. Res. Biogeo., 125, DOI: 10.1029/2019JG005529
 
 .. _Lovelandetal2000:
 
@@ -1270,6 +1402,10 @@ Mitchell, T.D., and Jones, P.D. 2005. An improved method of constructing a datab
 .. _Moldrupetal2003:
 
 Moldrup, P. et al. 2003. Modeling diffusion and reaction in soils: X. A unifying model for solute and gas diffusivity in unsaturated soil. Soil Science 168:321-337.
+
+.. _Monfredaetal2008:
+
+Monfreda, C., Ramankutty, N., and Foley, J.A. 2008. Farming the planet: 2. Geographic distribution of crop areas, yields, physiological types, and net primary production in the year 2000, Global Biogeochem. Cycles, 22, GB1022, doi:10.1029/2007GB002947.
 
 .. _mc_2001:
 
@@ -1423,6 +1559,14 @@ Olson, D.M., Dinerstein, E., Wikramanayake, E.D., Burgess, N.D., Powell, G.V.N.,
 
 Olson, J.S., 1963. Energy storage and the balance of producers and decomposers in ecological systems. Ecology 44:322-331.
 
+.. _Olsonetal1983:
+
+Olson, J.S., Watts, J.A., and Allison, L.J., 1983. Carbon in live vegetation of major world Ecosystems, Rep. ORNL-5862, Oak Ridge Natl. Lab., Oak Ridge, Tenn.
+
+.. _ONeilletal2016:
+
+O'Neill, B. C., Tebaldi, C., van Vuuren, D. P., Eyring, V., Friedlingstein, P., Hurtt, G., Knutti, R., Kriegler, E., Lamarque, J.-F., Lowe, J., Meehl, G. A., Moss, R., Riahi, K., and Sanderson, B. M. 2016. The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6, Geosci. Model Dev., 9, 3461–3482, DOI:10.5194/gmd-9-3461-2016
+
 .. _OrchardCook1983:
 
 Orchard, V.A. and Cook, F.J., 1983. Relationship between soil respiration and soil moisture. Soil Biology and Biochemistry, 15: 447-453.
@@ -1491,6 +1635,10 @@ Petrescu, A.M.R. et al. 2010. Modeling regional to global CH4 emissions of borea
 
 Pfeiffer, M., A. Spessa, and J.O. Kaplan, 2013. A model for global biomass burning in preindustrial time: LPJ-LMfire (v1. 0). Geoscientific Model Development 6.3, pp. 643-685.
 
+.. _Pfisteretal2008:
+
+Pfister, G.G., Emmons, L.K., Hess, P.G., Lamarque, J.-F., Orlando, J.J., Walters, S., Guenther, A., Palmer, I., and Lawrence, P.J. 2008. Contribution of isoprene to chemical budgets: A model tracer study with the NCAR CTM MOZART-4. J. Geophys. Res. Atmos., 113:D5, DOI: 10.1029/2007JD008948
+
 .. _Philip1957:
 
 Philip, J.R. 1957. Evaporation, and moisture and heat fields in the soil. J. Meteor. 14:354-366.
@@ -1526,6 +1674,10 @@ Pollmer, W.G., Eberhard, D., Klein, D., and Dhillon, B.S. 1979. Genetic control 
 .. _Pomeroyetal1998:
 
 Pomeroy, J. W., D. M. Gray, K. R. Shook, B. Toth, R. L. H. Essery, A. Pietroniro, and N. Hedstrom. 1998. An evaluation of snow accumulation and ablation processes for land surface modelling. Hydrol. Process. 12:2339–2367.
+
+.. _Poppetal2017:
+
+Popp, A., Calvin, K., Fujimori, S., Havlik, P., Humpenöder, F., Stehfest, E., Bodirsky, B. L., Dietrich, J. P., Doelmann, J. C., Gusti, M., Hasegawa, T., Kyle, P., Obersteiner, M., Tabeau, A., Takahashi, K., Valin, H., Waldhoff, S., Weindl, I., Wise, M., Kriegler, E., Lotze-Campen, H., Fricko, O., Riahi, K., and van Vuuren, D. P. 2017. Land-use futures in the shared socio-economic pathways, Glob. Environ. Change, 42, 331–345, DOI:10.1016/j.gloenvcha.2016.10.002.
 
 .. _Portmannetal2010:
 
@@ -1563,6 +1715,10 @@ Qian, T et al.,  2006. Simulation of global land surface conditions from 1948 to
 
 Ramankutty, N., and Foley, J. A., 1998. Characterizing patterns of global land use: An analysis of global croplands data. Global Biogeochemical Cycles, 12, 667-685.
 
+.. _RamankuttyFoley1999:
+
+Ramankutty, N., and Foley, J.A. 1999. Estimating historical changes in global land cover: Croplands from 1700 to 1992, Global Biogeochem. Cycles, 13(4), 997– 1027.
+
 .. _Ramankuttyetal2008:
 
 Ramankutty, N., Evan, A., Monfreda, C., and Foley, J.A. 2008. Farming the Planet. Part 1: The Geographic Distribution of Global Agricultural Lands in the Year 2000. Global Biogeochem. Cycles. 22:GB1003. DOI:10.1029/2007GB002952.
@@ -1579,9 +1735,21 @@ Rastetter, E.B., Ryan, M.G., Shaver, G.R., Melillo, J.M., Nadelhoffer, K.J., Hob
 
 Rastner, P., Bolch, T., Mölg, N., Machguth, H., and Paul, F., 2012. The first complete glacier inventory for the whole of Greenland, The Cryosphere Discuss., 6, 2399-2436, 10.5194/tcd-6-2399-2012.
 
+.. _Rayetal2012:
+
+Ray, D K., Ramankutty, N., Mueller, N.D., West, P.C., and Foley, J.A. 2012. Recent patterns of crop yield growth and stagnation. Nature Communications, 3, 1293. DOI: 10.1038/ncomms2296.
+
 .. _RGIConsortium2017:
 
 RGI Consortium, 2017. Randolph Glacier Inventory - A Dataset of Global Glacier Outlines, Version 6. Boulder, Colorado USA. NSIDC: National Snow and Ice Data Center. doi: https://doi.org/10.7265/4m1f-gd79.
+
+.. _Riahietal2007:
+
+Riahi, K., Grübler, A. and Nakicenovic, N. 2007. Scenarios of long-term socio-economic and environmental development under climate stabilization. Technol. Forecasting Soc. Change 74, 887–935. DOI:10.1016/j.techfore.2006.05.026.
+
+.. _Riahietal2017:
+
+Riahi, K., van Vuuren, D. P., Kriegler, E., Edmonds, J., O'Neill, B. C., Fujimori, S., et al. 2017. The Shared Socioeconomic Pathways and their energy, land use, and greenhouse gas emissions implications: An overview. Global Environmental Change, 42, 153-168, DOI: 10.1016/j.gloenvcha.2016.05.009.
 
 .. _Rileyetal2011a:
 
@@ -1653,7 +1821,7 @@ Sakakibara, Y. 1996. A numerical study of the effect of urban geometry upon the 
 
 .. _Schaafetal2002:
 
-Schaaf, C.B., Gao, F., Strahler, A.H., Lucht, W., Li, X., Tsang, T., Strugnell, N.C., Zhang, X., Jin, Y., and Muller, J.-P. 2002. First operational BRDF, albedo nadir reflectance products from MODIS. Remote Sens. Environ. 83:135-148.
+Schaaf, C.B., Gao, F., Strahler, A.H., Lucht, W., Li, X., Tsang, T., Strugnell, N.C., Zhang, X., Jin, Y., Muller, J.-P., et al., 2002. First operational BRDF, albedo nadir reflectance products from MODIS. Remote Sens. Environ. 83:135-148.
 
 .. _Schlesinger1997:
 
@@ -1747,6 +1915,10 @@ Sivak, M. 2013. Air conditioning versus heating: climate control is more energy 
 
 Smerald, A., Rahimi, J., & Scheer, C., 2023. A global dataset for the production and usage of cereal residues in the period 1997–2021. Scientific Data, 10(1), 685. doi: 10.1038/s41597-023-02587-0
 
+.. _Smil2001:
+
+Smil, V., 2001. Enriching the Earth: Fritz Haber, Carl Bosch, and the Transformation of World Food Production. MIT Press.
+
 .. _smith2007:
 
 Smith, A.M. and M. Stitt, 2007. Coordination of carbon supply and plant growth. Plant, cell & environment 30.9, pp. 1126-1149.
@@ -1798,6 +1970,10 @@ Sprugel, D.G., Ryan, M.G., Brooks, J.R., Vogt, K.A., and Martin, T.A. 1995. Resp
 .. _StaufferAharony1994:
 
 Stauffer, D., and Aharony, A. 1994. Introduction to Percolation Theory. Taylor and Francis, London.
+
+.. _Stehfestetal2014:
+
+Stehfest, E., van Vuuren, D., Kram, T., Bouwman, L., Alkemade, R., Bakkenes, M., Biemans, H., Bouwman, A., den Elzen, M., Janse, J., Lucas, P., van Minnen, J., Müller, C., and Prins, A. 2014. Integrated Assessment of Global Environmental Change with IMAGE 3.0. Model description and policy applications, The Hague.
 
 .. _Stilletal2003:
 
@@ -2071,6 +2247,10 @@ White, M.A., Thornton, P.E., and Running, S.W. 1997. A continental phenology mod
 
 White, M.A., Thornton, P.E., Running, S.W., and Nemani, R.R. 2000. Parameterization and sensitivity analysis of the Biome-BGC terrestrial ecosystem model: net primary production controls. Earth Interactions 4:1-85.
 
+.. _Whittaker1970:
+
+Whittaker, R. H. 1970. Communities and ecosystems. Communities and ecosystems.
+
 .. _Wiederetal2014:
 
 Wieder, W., Grandy, A., Kallenbach, C., Bonan, G., 2014. Integrating microbial physiology and physio-chemical principles in soils with the MIcrobial-MIneral Carbon Stabilization (MIMICS) model. Biogeosciences 11, 3899-3917.
@@ -2095,9 +2275,21 @@ Wieder, W.R., Butterfield, Z., Lindsay, K., Lombardozzi, D.L., Keppel-Aleks, G. 
 
 Williams, M., Rastetter, E.B., Fernandes, D.N., Goulden, M.L., Wofsy, S.C., Shaver, G.R., Melillo, J.M., Munger, J.W., Fan, S.M. and Nadelhoffer, K.J. 1996. Modelling the soil-plant-atmosphere continuum in a Quercus–Acer stand at Harvard Forest: the regulation of stomatal conductance by light, nitrogen and soil/plant hydraulic properties. Plant, Cell & Environment, 19: 911–927. doi:10.1111/j.1365-3040.1996.tb00456.x
 
+.. _WillmottMatsuura2000:
+
+Willmott, C. J., and Matsuura, K. 2000. Terrestrial air temperature and precipitation: Monthly and annual climatologies. [Available online at http://climate.geog.udel.edu/;climate.]
+
+.. _Wilson1984:
+
+Wilson, M. F. 1984. The construction and use of land surface information in a general circulation climate model. Unpublished Ph.D. thesis, University of Liverpool, United Kingdom, 346 pp.
+
 .. _WiscombeWarren1980:
 
 Wiscombe, W.J., and Warren, S.G. 1980. A model for the spectral albedo of snow. I. Pure snow. J. Atmos. Sci. 37:2712-2733.
+
+.. _Wiseetal2014:
+
+Wise, M., Calvin, K., Kyle, P., Luckow, P., and Edmonds, J. 2014. Economic and Physical Modeling of Land Use in GCAM 3.0 and an Application to Agricultural Productivity, Land, and Terrestrial Carbon. Climate Change Economics 5(2). DOI:10.1142/S2010007814500031.
 
 .. _Woodetal1992:
 
@@ -2190,3 +2382,7 @@ Zhuang, Q., et al. 2004. Methane fluxes between terrestrial ecosystems and the a
 .. _Zilitinkevich1970:
 
 Zilitinkevich, S.S. 1970. Dynamics of the Atmospheric Boundary Layer. Leningrad Gidrometeor.
+
+.. _ZonSparhawk1923:
+
+Zon, R., and Sparhawk, W.N. 1923. Forest Resources of the World. Volume I. McGraw-Hill. NY. 493 pp.
