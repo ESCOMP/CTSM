@@ -35,7 +35,7 @@ Following a period of extensive evaluation and code development the Common Land 
 
 Vertical heterogeneity in soil texture was implemented for soil temperature and hydrology. A river routing model to prescribe the movement of the fresh water runoff to oceans also was added to the model configuration. Further changes were made in a post release version of the model (CLM2.1) to represent carbon and nitrogen cycling in the model. This involved changing data structures from spatially independent sub-grid patches to one that recognizes three hierarchical scales within a model grid cell: land unit, snow/soil column, and PFT.
 
-The CLM2 surface data were generated from a range of satellite products as described by :ref:`Zeng et al. (2002) <Zengetal2002>` and :ref:`Bonan et al. (2002) <Bonanetal2002b>`. The land unit and vegetation maps were derived from the 1-km International Geosphere–Biosphere Program Data and Information System (IGBP DISCover) dataset (:ref:`Loveland et al. 2000 <Lovelandetal2000>`) and the 1-km University of Maryland tree cover dataset (:ref:`DeFries et al. 1999 <DeFriesetal1999>`, :ref:`2000a <DeFriesetal2000a>`, :ref:`b <DeFriesetal2000>`). The vegetation data were generated at 0.5° as maps of the abundance of the seven primary PFTs of needleleaf evergreen or deciduous tree, broadleaf evergreen or deciduous tree, shrub, grass, crop. Temperature and precipitation maps from :ref:`Willmott and Matsuura (2000) <WillmottMatsuura2000>` were used to distinguish arctic, boreal, temperate, and tropical plants, C3 and C4 grasses, and evergreen and deciduous shrubs. Monthly leaf area index for each PFT in each 0.5°x0.5° grid cell was obtained from 1-km Advanced Very High Resolution Radiometer (AVHRR) red and near-infrared reflectances for April 1992–March 1993 (Myneni et al. 1997, :ref:`Bonan et al. 2002 <Bonanetal2002b>`). Stem area index, canopy top height, and canopy bottom height were based on the LSM values prescribed for each PFT (:ref:`Bonan et al. 2002 <Bonanetal2002b>`).
+The CLM2 surface data were generated from a range of satellite products as described by :ref:`Zeng et al. (2002) <Zengetal2002>` and :ref:`Bonan et al. (2002) <Bonanetal2002b>`. The land unit and vegetation maps were derived from the 1-km International Geosphere–Biosphere Program Data and Information System (IGBP DISCover) dataset (:ref:`Loveland et al. 2000 <Lovelandetal2000>`) and the 1-km University of Maryland tree cover dataset (:ref:`DeFries et al. 1999 <DeFriesetal1999>`, :ref:`2000a <DeFriesetal2000a>`, :ref:`b <DeFriesetal2000b>`). The vegetation data were generated at 0.5° as maps of the abundance of the seven primary PFTs of needleleaf evergreen or deciduous tree, broadleaf evergreen or deciduous tree, shrub, grass, crop. Temperature and precipitation maps from :ref:`Willmott and Matsuura (2000) <WillmottMatsuura2000>` were used to distinguish arctic, boreal, temperate, and tropical plants, C3 and C4 grasses, and evergreen and deciduous shrubs. Monthly leaf area index for each PFT in each 0.5°x0.5° grid cell was obtained from 1-km Advanced Very High Resolution Radiometer (AVHRR) red and near-infrared reflectances for April 1992–March 1993 (Myneni et al. 1997, :ref:`Bonan et al. 2002 <Bonanetal2002b>`). Stem area index, canopy top height, and canopy bottom height were based on the LSM values prescribed for each PFT (:ref:`Bonan et al. 2002 <Bonanetal2002b>`).
 
 Physiological parameters for the 16 PFTs were obtained from the 12 LSM PFTs (:ref:`Bonan 1996 <Bonan1996>`) so that while the list of PFTs expanded, no new physiologies were introduced. Soil sand, clay and silt texture were updated from the International Geosphere-Biosphere Programme (IGBP) soil dataset (Global Soil Data Task 2000). Soil color mapping however remained the same as the Common Land Model following the methods of :ref:`Dickinson et al. (1993) <Dickinsonetal1993>` and :ref:`Zeng et al. (2002) <Zengetal2002>`. Percent lake and wetlands were derived from the 1.0°x1.0° data of :ref:`Cogley (1991) <Cogley1991>` for perennial freshwater lakes and swamps/marshes. The river transport network data was developed with water flow direction for each 0.5°x0.5° grid cell determined as one of eight compass points (north, northeast, east, southeast, south, southwest, west, and northwest) based on the steepest downhill slope determined from the TerrainBase 5 minute Global DTM (digital terrain model) and the CIA World Data Bank II as described in :ref:`Graham et al. (1999) <Grahametal1999>`.
 
@@ -87,7 +87,7 @@ The next version of the model CLM4.5, was released to the community in June 2013
 
 Major modifications involved updates to canopy processes including a revised canopy radiation scheme and canopy scaling of leaf processes, co-limitations on photosynthesis, revisions to photosynthetic parameters (:ref:`Bonan et al. 2011 <Bonanetal2011>`), temperature acclimation of photosynthesis, and improved stability of the iterative solution in the photosynthesis and stomatal conductance model (:ref:`Sun et al. 2012 <Sunetal2012>`). To address the low soil carbon simulated in CLM4, the CLM4.5 model had an updated vertically resolved soil biogeochemistry scheme with base decomposition rates modified by soil temperature, water, and oxygen limitations, which included vertical mixing of soil carbon and nitrogen due to bioturbation, cryoturbation, and diffusion (:ref:`Koven et al. 2013 <Kovenetal2013>`). The litter and soil carbon and nitrogen pool structure as well as nitrification and denitrification were modified based on the Century model, with biological fixation revised to distribute fixation more realistically over the year.
 
-The fire model was replaced with a model that included representations of natural and anthropogenic triggers and suppression as well as agricultural, deforestation, and peat fires (:ref:`Li et al. 2012a <Lietal2012a>`, :ref:`b <Lietal2012b>`, :ref:`Li et al. 2013a <Lietal2013a>`). The crop model that had been developed as extensions to the CLM3.5 and CLM4 models (:ref:`Levis et al. 2009 <Levisetal2009>`, :ref:`2012 <Levisetal2012>`), was included as a supported option in CLM4.5, with corn, temperate cereals (spring wheat), and soybean explicitly modeled (:ref:`Levis et al. 2016 <Levisetal2016>`). The crop model was also extended to include interactive fertilization, organ pools (:ref:`Drewniak et al. 2013 <Drewniaketal2013>`), and irrigation (:ref:`Sacks et al. 2009 <Sacksetal2009>`).
+The fire model was replaced with a model that included representations of natural and anthropogenic triggers and suppression as well as agricultural, deforestation, and peat fires (:ref:`Li et al. 2012a <Lietal2012a>`, :ref:`b <Lietal2012b>`, :ref:`Li et al. 2013 <Lietal2013>`). The crop model that had been developed as extensions to the CLM3.5 and CLM4 models (:ref:`Levis et al. 2009 <Levisetal2009>`, :ref:`2012 <Levisetal2012>`), was included as a supported option in CLM4.5, with corn, temperate cereals (spring wheat), and soybean explicitly modeled (:ref:`Levis et al. 2016 <Levisetal2016>`). The crop model was also extended to include interactive fertilization, organ pools (:ref:`Drewniak et al. 2013 <Drewniaketal2013>`), and irrigation (:ref:`Sacks et al. 2009 <Sacksetal2009>`).
 
 Finally the model had updated frozen hydrology and snow representations (:ref:`Swenson et al. 2012 <Swensonetal2012>`, :ref:`Swenson and Lawrence 2012 <SwensonLawrence2012>`, :ref:`2014 <SwensonLawrence2014>`, :ref:`2015 <SwensonLawrence2015>`), a completely revised and more realistic lake model (:ref:`Subin et al. 2012a <Subinetal2012a>`,b), variable river flow velocities based on mean grid cell slope, and the ability to explicitly model ice sheets when coupled to the Glimmer-CISM model of :ref:`Lipscomb and Sacks (2012) <LipscombSacks2012>`. An explicit surface water store was also added, replacing the wetland land unit and permitting prognostic wetland distribution modeling. The CLMU urban canyon model was updated to simulate multiple urban density classes on the land unit, rather than the single dominant urban density class as done in CLM4. The biogenic volatile organic compounds model was updated to MEGAN2.1, to include speciated monoterpenes, sesquiterpenes, oxygenated VOC as well as isoprene (:ref:`Guenther et al. 2012 <Guentheretal2012>`). The model also was extended to include a methane production, oxidation, and emissions model (:ref:`Riley et al. 2011 <Rileyetal2011a>`).
 
@@ -134,7 +134,7 @@ The hydrology updates of CLM5 include the introduction of a dry surface layer-ba
 
 A plant hydraulic stress routine is introduced in CLM5 that explicitly models water transport through the vegetation according to a simple hydraulic framework (:ref:`Kennedy et al., 2019 <Kennedyetal2019>`). The water supply equations are used to solve for vegetation water potential forced by transpiration demand and a set of layer-by-layer soil water potentials. Stomatal conductance, therefore, is a function of prognostic leaf water potential. Water stress is calculated as the ratio of attenuated stomatal conductance to maximum stomatal conductance. An emergent feature of the plant hydraulics is soil hydraulic redistribution. In CLM5, maximum stomatal conductance is obtained from the Medlyn conductance model (:ref:`Medlyn et al., 2011 <Medlynetal2011>`), rather than the Ball-Berry stomatal conductance model that was utilized in CLM4.5 and prior versions of the model. The Medlyn stomatal conductance model is preferred mainly for its more realistic behavior at low humidity levels (:ref:`Rogers et al., 2017 <Rogersetal2017>`). The stress deciduous vegetation phenology trigger is augmented with an antecedent precipitation requirement (:ref:`Dahlin et al. 2015 <Dahlinetal2015>`).
 
-Rooting profiles were used inconsistently in CLM4.5 with :ref:`Zeng (2001) <Zeng2001>` profiles used for water and :ref:`Jackson et al. (1996) <Jacksonetal1996>` profiles used for carbon inputs. For CLM5, the :ref:`Jackson et al. (1996) <Jacksonetal1996>` rooting profiles are used for both water and carbon. Roots are deepened for the broadleaf evergreen tropical tree and broadleaf deciduous tropical tree types. Finally, an adaptive time-stepping solution to the Richard's equation is introduced, which improves the accuracy and stability of the numerical soil water solution. The River Transport Model (RTM) is replaced with the Model for Scale Adaptive River Transport (MOSART) (:ref:`Li et al. 2013b <Lietal2013b>`) in which surface runoff is routed across hillslopes and then discharged along with subsurface runoff into a tributary subnetwork before entering the main channel.
+Rooting profiles were used inconsistently in CLM4.5 with :ref:`Zeng (2001) <Zeng2001>` profiles used for water and :ref:`Jackson et al. (1996) <Jacksonetal1996>` profiles used for carbon inputs. For CLM5, the :ref:`Jackson et al. (1996) <Jacksonetal1996>` rooting profiles are used for both water and carbon. Roots are deepened for the broadleaf evergreen tropical tree and broadleaf deciduous tropical tree types. Finally, an adaptive time-stepping solution to the Richard's equation is introduced, which improves the accuracy and stability of the numerical soil water solution. The River Transport Model (RTM) is replaced with the Model for Scale Adaptive River Transport (MOSART) (:ref:`Li et al. 2014 <Lietal2014>`) in which surface runoff is routed across hillslopes and then discharged along with subsurface runoff into a tributary subnetwork before entering the main channel.
 
 Included with the release of CLM5 is a functionally supported version of the Functionally-Assembled Terrestrial Ecosystem Simulator (FATES) (:ref:`Fisher et al., 2015 <Fisheretal2015>`). A major motivation of FATES is to allow the prediction of biome boundaries directly from plant physiological traits via their competitive interactions. FATES is a cohort model of vegetation competition and co-existence, allowing a representation of the biosphere, which accounts for the division of the land surface into successional stages, and for competition for light between height-structured cohorts of representative trees of various plant functional types. FATES is not active by default in CLM5. The classical dynamic global vegetation model (CLM-DGVM) that has been available within CLM4 and CLM4.5 remains available, though it is largely untested.
 
@@ -199,7 +199,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
      - AVHRR Continuous Fields Tree Cover Project
      - 2000
      - 1 km
-     - Tree Morphology data of :ref:`Defries et al. (2000b) <DeFriesetal2000>` is used to specify the VCF modified tree percentage into Needleleaf and Broadleaf types, as well as the Evergreen and Deciduous components.
+     - Tree Morphology data of :ref:`DeFries et al. (2000b) <DeFriesetal2000b>` is used to specify the VCF modified tree percentage into Needleleaf and Broadleaf types, as well as the Evergreen and Deciduous components.
    * -
      - EarthStat 2000, MIRCA 2000 and FAOSTAT products
      - 2005
@@ -1157,7 +1157,7 @@ The largest changes in average tree composition were in Deciduous Needleleaf For
 AVHRR Tree Morphology Data
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The third stage in the current day land surface mapping of :ref:`Lawrence and Chase (2007) <LawrenceChase2007>` is to combine the MODIS VCF percentages of trees, non-tree, and bare ground mapping with tree morphology from the AVHRR Continuous Fields Tree Cover Project data of :ref:`Defries et al. (2000b) <DeFriesetal2000>`. The tree morphology data is used to specify the tree percentage into Needleleaf and Broadleaf types, as well as the Evergreen and Deciduous components. For the CLM5 current day land cover mapping we used the corrected VCF data in the place of the MODIS VCF product, and only used the AVHRR morphology data where the tree morphology was not explicit prescribed in the MODIS IGBP land cover class. In this manner, all trees in Evergreen Needleleaf Forest, Evergreen Broadleaf Forest, Deciduous Needleleaf Forest, and Deciduous Broadleaf Forest were allocated the corresponding tree morphology of the land cover class. Only land cover classes outside of these classes were allocated the AVHRR components.
+The third stage in the current day land surface mapping of :ref:`Lawrence and Chase (2007) <LawrenceChase2007>` is to combine the MODIS VCF percentages of trees, non-tree, and bare ground mapping with tree morphology from the AVHRR Continuous Fields Tree Cover Project data of :ref:`DeFries et al. (2000b) <DeFriesetal2000b>`. The tree morphology data is used to specify the tree percentage into Needleleaf and Broadleaf types, as well as the Evergreen and Deciduous components. For the CLM5 current day land cover mapping we used the corrected VCF data in the place of the MODIS VCF product, and only used the AVHRR morphology data where the tree morphology was not explicit prescribed in the MODIS IGBP land cover class. In this manner, all trees in Evergreen Needleleaf Forest, Evergreen Broadleaf Forest, Deciduous Needleleaf Forest, and Deciduous Broadleaf Forest were allocated the corresponding tree morphology of the land cover class. Only land cover classes outside of these classes were allocated the AVHRR components.
 
 The resulting global maps from combining the corrected VCF, MODIS IGBP land cover, and AVHRR tree morphology data are shown in Figure :numref:`{number} <fig-igbp-vcf-avhrr-mapping-evergreen>` and Figure :numref:`{number} <fig-igbp-vcf-avhrr-mapping-deciduous>`. The combined impact on the composition of Evergreen, Deciduous, Needleleaf and Broadleaf tree types, as well as non-tree and bare ground percentages are listed by IGBP land cover type in Table :numref:`{number} <table-modis-igbp-vcf-correction>`, and shown in Figure :numref:`{number}b <fig-igbp-corrected-vcf-composition>`. The global mapping shows that the new tree morphology mapping corresponds very well with the MODIS land cover mapping of Figure :numref:`{number} <fig-modis-igbp-land-cover>`.
 
@@ -3614,7 +3614,7 @@ The maximum saturated fraction (fmax) that describes topographic characteristics
 River Transport MOSART
 ^^^^^^^^^^^^^^^^^^^^^^
 
-CLM5 uses the Model for Scale Adaptive River Transport (MOSART) (:ref:`Li et al. 2013b <Lietal2013b>`) to transport surface runoff is routed across hillslopes and then discharged along with subsurface runoff into a tributary subnetwork before entering the main channel. The MOSART model is supported by a comprehensive, global hydrography dataset at 0.5° resolution. The topographic parameters (such as flow direction, channel length, topographic and channel slopes, etc.) were derived using the Dominant River Tracing (DRT) algorithm from :ref:`Wu et al. (2011) <Wuetal2011>` and :ref:`Wu et al. (2012) <Wuetal2012>` using the baseline high-resolution hydrography dataset is the 1 km resolution HydroSHEDS data of :ref:`Lehner and Doll (2004) <LehnerDoll2004>` and :ref:`Lehner et al. (2008) <Lehneretal2008>`. The CLM5 MOSART River Network, Channel Slope, and Channel Roughness are mapped globally in Figure :numref:`{number} <fig-mosart-river-data>`.
+CLM5 uses the Model for Scale Adaptive River Transport (MOSART) (:ref:`Li et al. 2014 <Lietal2014>`) to transport surface runoff is routed across hillslopes and then discharged along with subsurface runoff into a tributary subnetwork before entering the main channel. The MOSART model is supported by a comprehensive, global hydrography dataset at 0.5° resolution. The topographic parameters (such as flow direction, channel length, topographic and channel slopes, etc.) were derived using the Dominant River Tracing (DRT) algorithm from :ref:`Wu et al. (2011) <Wuetal2011>` and :ref:`Wu et al. (2012) <Wuetal2012>` using the baseline high-resolution hydrography dataset is the 1 km resolution HydroSHEDS data of :ref:`Lehner and Doll (2004) <LehnerDoll2004>` and :ref:`Lehner et al. (2008) <Lehneretal2008>`. The CLM5 MOSART River Network, Channel Slope, and Channel Roughness are mapped globally in Figure :numref:`{number} <fig-mosart-river-data>`.
 
 .. _land-data-modis-satellite-phenology-leaf-and-stem-area-index:
 
@@ -5381,7 +5381,7 @@ For the very bright deserts of the Sahara and the Arabian Peninsula soil color a
 Fire Model Population, GDP, Peatland, and Ag Burning Month
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The CLM5 Fire Model has new representations of fire that include triggers and suppression of wildfire from natural and anthropogenic sources, as well as new representations for agricultural, deforestation, and peat fires (:ref:`Li et al. 2012a <Lietal2012a>`, :ref:`b <Lietal2012b>`, :ref:`Li et al. 2013a <Lietal2013a>`). To support this functionality CLM5 prescribes global maps of annual population density, gross domestic production, peatland area fraction, and peak month of agricultural burning, to represent the human influence on fire from ignition and suppression (Figure :numref:`{number} <fig-icesat-canopy-height-needleleaf>` and Figure :numref:`{number} <fig-modis-albedo-soil-color>`).
+The CLM5 Fire Model has new representations of fire that include triggers and suppression of wildfire from natural and anthropogenic sources, as well as new representations for agricultural, deforestation, and peat fires (:ref:`Li et al. 2012a <Lietal2012a>`, :ref:`b <Lietal2012b>`, :ref:`Li et al. 2013 <Lietal2013>`). To support this functionality CLM5 prescribes global maps of annual population density, gross domestic production, peatland area fraction, and peak month of agricultural burning, to represent the human influence on fire from ignition and suppression (Figure :numref:`{number} <fig-icesat-canopy-height-needleleaf>` and Figure :numref:`{number} <fig-modis-albedo-soil-color>`).
 
 The global population density at 0.5°x0.5° resolution was developed annually for the 1850-2100 time period from decadal population density data for 1850–1980 from the Database of the Global Environment version 3.1 (HYDEv3.1) (:ref:`Klein Goldewijk 2011 <KleinGoldewijketal2011>`) and population density data for 1990, 1995, 2000, and 2005 from the Gridded Population of the World version 3 dataset (GPWv3) (:ref:`CIESIN, 2005 <CIESIN2005>`). Additional CMIP6 Shared Socio-Economic Projection (SSP) global population maps for are used for the period 2015 – 2100. The global maps of population in 1850, 2014, and for 2100 under SSP3 are shown in Figure :numref:`{number} <fig-icesat-canopy-height-needleleaf>`. The SSP3 population map represents the highest population growth and increase in density of the five CMIP6 baseline scenarios.
 
@@ -11408,405 +11408,3 @@ CLM5 MkSurfData Tool
 ^^^^^^^^^^^^^^^^^^^^
 
 DEPRECATED
-
-
-References
-----------
-
-Ali, A.A., Xu, C., Rogers, A., Fisher, R.A., Wullschleger, S.D., Massoud, E., Vrugt, J.A ., Muss, J.D., McDowell, N., and Fisher, J. 2016. A global scale mechanistic model of photosynthetic capacity (LUNA V1. 0). Geosci. Mod. Dev. 9:587-606. DOI: 10.5194/gmd-9-587-2016.
-
-Arendt, A., et al. 2012. Randolph Glacier Inventory: A Dataset of Global Glacier Outlines Version: 1.0, Global Land Ice Measurements from Space, Boulder Colorado, USA. Digital Media.
-
-Badger, A.M., and Dirmeyer, P.A., 2015. Climate response to Amazon forest replacement by heterogeneous crop cover. Hydrol. Earth. Syst. Sci. 19:4547- 4557. DOI: 10.5194/hess-19-4547-2015
-
-Batjes, N.H., 2006. ISRIC-WISE derived soil properties on a 5 by 5 arc-minutes global grid. Report 2006/02 (available through: http://www.isric.org)
-
-.. _Bonan1995:
-
-Bonan, G. B. 1995. Land–atmosphere CO2 exchange simulated by a land surface process model coupled to an atmospheric general circulation model. J. Geophys. Res., **100D**, 2817–2831.
-
-Bonan, G.B. 1996. A land surface model (LSM version 1.0) for ecological, hydrological, and atmospheric studies: Technical description and user's guide. NCAR Technical Note NCAR/TN-417+STR, National Center for Atmospheric Research, Boulder, CO, 150 pp.
-
-Bonan, G.B. 1998. The land surface climatology of the NCAR Land Surface Model coupled to the NCAR Community Climate Model. J. Climate 11:1307-1326.
-
-Bonan, G.B., Oleson, K.W., Vertenstein, M., Levis, S., Zeng, X., Dai, Y., Dickinson, R.E., and Yang, Z.-L. 2002a. The land surface climatology of the Community Land Model coupled to the NCAR Community Climate Model. J. Climate 15: 3123-3149.
-
-Bonan, G.B., Levis, S., Kergoat, L., and Oleson, K.W. 2002b. Landscapes as patches of plant functional types: An integrating concept for climate and ecosystem models. Global Biogeochem. Cycles 16: 5.1-5.23.
-
-Bonan, G.B., Lawrence P.J., Oleson K.W., Levis S., Jung M., Reichstein M., Lawrence, D.M., and Swenson, S.C. 2011. Improving canopy processes in the Community Land Model (CLM4) using global flux fields empirically inferred from FLUXNET data. J. Geophys. Res. 116, G02014. DOI:10.1029/2010JG001593.
-
-.. _Broxtonetal2014:
-
-Broxton, P. D., X. Zeng, D. Sulla-Menashe, and P. A. Troch, 2014. A Global Land Cover Climatology Using MODIS Data. Journal of Applied Meteorology and Climatology, 53,6, 1593-1605. doi:10.1175/JAMC-D-13-0270.1
-
-Brunke, M. A., P. Broxton, J. Pelletier, D. Gochis, P. Hazenberg, D. M. Lawrence, L. R. Leung, G.-Y. Niu, P. A. Troch, and X. Zeng, 2016. Implementing and Evaluating Variable Soil Thickness in the Community Land Model, Version 4.5 (CLM4.5). J. Clim. 29:3441-3461.
-
-Brzostek, E. R., J. B. Fisher, and R. P. Phillips, 2014. Modeling the carbon cost of plant nitrogen acquisition: Mycorrhizal trade-offs and multipath resistance uptake improve predictions of retranslocation. J. Geophys. Res. Biogeosci., 119, 1684–1697, doi:10.1002/2014JG002660.
-
-Buzan, J.R., Oleson, K., and Huber, M. 2015: Implementation and comparison of a suite of heat stress metrics within the Community Land Model version 4.5, Geosci. Model Dev., 8, 151-170, doi:10.5194/gmd-8-151-2015.
-
-CIESIN: Gridded population of the world version 3 (GPWv3), 2005. Population density grids, Technical report, Socioeconomic Data and Applications Center (SEDAC), Columbia University, Palisades, New York, USA.
-
-Cleveland, C.C., Townsend, A.R., Schimel, D.S., Fisher, H., Howarth, R.W., Hedin, L.O., Perakis, S.S., Latty, E.F., Von Fischer, J.C., Elseroad, A., and Wasson, M.F. 1999. Global patterns of terrestrial biological nitrogen (N2) fixation in natural ecosystems. Global Biogeochem. Cycles 13:623-645. DOI: `10.1029/1999GB900014 <https://doi.org/10.1029/1999GB900014>`__.
-
-.. _Cogley1991:
-
-Cogley, J.G. 1991. GGHYDRO – Global Hydrographic Data Release 2.0. Trent Climate Note 91-1, Dept. Geography, Trent University, Peterborough, Ontario.
-
-Dahlin, K., Fisher, R., and Lawrence, P. 2015. Environmental drivers of drought deciduous phenology in the Community Land Model. Biogeosciences, 12,16:5061-5074. DOI: 10.5194/bg-12-5061-2015
-
-Dai, Y., and Zeng, Q. 1997. A land surface model (IAP94) for climate studies. Part I: formulation and validation in off-line experiments. Adv. Atmos. Sci. 14:433-460.
-
-Dai, Y., et al. 2001. Common Land Model: Technical documentation and user's guide [Available online at http://climate.eas.gatech.edu/dai/clmdoc.pdf].
-
-Dai, Y., Zeng, X., Dickinson, R.E., Baker, I., Bonan, G.B., Bosilovich, M.G., Denning, A.S., Dirmeyer, P.A., Houser, P.R., Niu, G., Oleson, K.W., Schlosser, C.A., and Yang, Z.-L. 2003. The Common Land Model. Bull. Amer. Meteor. Soc. 84:1013-1023.
-
-Dahlin, K. M., Fisher, R.A., and Lawrence, P.J. 2015. Environmental drivers of drought deciduous phenology in the Community Land Model. Biogeosciences 12(16): 5061-5074, doi:5010.5194/bg-5012-5061-2015.
-
-.. _DeFriesetal1999:
-
-DeFries, R. S., Townshend, J. R. G., and Hansen, M. C. 1999. Continuous fields of vegetation characteristics at the global scale at 1-km resolution. *J. Geophys. Res.,* **104D,** 16 911–16 923.
-
-.. _DeFriesetal2000a:
-
-DeFries, R. S, Hansen, M. C., and Townshend, J. R. G. 2000a. Global continuous fields of vegetation characteristics: A linear mixture model applied to multi-year 8 km AVHRR data. Int. J. Remote Sens., **21,** 1389–1414.
-
-DeFries, R. S, Townshend, J. R. G., Hansen, M. C., Janetos, A. C., and Loveland, T. R. 2000b. A new global 1-km dataset of percentage tree cover derived from remote sensing. Global Change Biol., **6,** 247–254.
-
-Dickinson, R.E., Henderson-Sellers, A., and Kennedy, P.J. 1993. Biosphere-Atmosphere Transfer Scheme (BATS) version 1e as coupled to the NCAR Community Climate Model. NCAR Technical Note NCAR/TN-387+STR. National Center for Atmospheric Research, Boulder, CO.
-
-Dobson, J.E., Bright, E.A., Coleman, P.R., Durfee, R.C., and Worley, B.A. 2000. LandScan: A global population database for estimating populations at risk. Photogramm. Eng. Rem. Sens. 66:849-857.
-
-Dorman, J.L., and Sellers, P.J. 1989. A global climatology of albedo, roughness length and stomatal resistance for atmospheric general circulation models as represented by the simple biosphere model (SiB). J. Appl. Meteor. 28:833-855.
-
-Drewniak, B., Song, J., Prell, J., Kotamarthi, V.R., and Jacob, R. 2013. Modeling agriculture in the Community Land Model. Geosci. Model Dev. 6:495-515. DOI:10.5194/gmd-6-495-2013.
-
-.. _Eyringetal2016:
-
-Eyring, V., Bony, S., Meehl, G. A., Senior, C. A., Stevens, B., Stouffer, R. J., and Taylor, K. E. 2016. Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. Geoscientific Model Development. 9(5). DOI: 10.5194/gmd-9-1937-2016.
-
-.. _FAO2000:
-
-FAO, 2000. Global Forest Resources Assessment 2000 – Main Report. FAO Forestry Paper 140, Food and Agriculture Organization of the United Nations, Rome, Italy
-
-.. _FAO2020a:
-
-FAO, 2020a. Land Use data, FAOSTAT Database, Food and Agriculture Organization of the United Nations, Rome, Italy, available at: http://www.fao.org/faostat/en/#data/RL (last access: 28 July 2016).
-
-.. _FAO2020b:
-
-FAO, 2020b. Fertilizer data, FAOSTAT Database, Food and Agriculture Organization of the United Nations, Rome, Italy, available at: http://www.fao.org/faostat/en/#data/RL (last access: 28 July 2016).
-
-.. _FAO2020c:
-
-FAO, 2020c. Forestry data, FAOSTAT Database, Food and Agriculture Organization of the United Nations, Rome, Italy, available at: http://www.fao.org/faostat/en/#data/RL (last access: 28 July 2016).
-
-.. _FAOSTAT2016:
-
-FAOSTAT, 2016. Food and Agriculture Organization (FAO) of the United Nations FAOSTAT Statistical Databases. [Available online at http:// http://www.fao.org/faostat].
-
-.. _FAOUNESCO1974:
-
-FAO/UNESCO, 1974. Soil Map of the World. FAO, Paris, France.
-
-Fisher, J. B., S. Sitch, Y. Malhi, R. A. Fisher, C. Huntingford, and S.-Y. Tan, 2010. Carbon cost of plant nitrogen acquisition: A mechanistic, globally applicable model of plant nitrogen uptake, retranslocation, and fixation. Global Biogeochem. Cycles, 24, GB1014, doi:10.1029/2009GB003621.
-
-Fisher, R. A., Muszala, S., Verteinstein, M., Lawrence, P., Xu, C., McDowell, N. G., Knox, R. G., Koven, C., Holm, J., Rogers, B. M., Spessa, A., Lawrence, D., and Bonan, G. 2015. Taking off the training wheels: the properties of a dynamic vegetation model without climate envelopes, CLM4.5(ED). Geosci. Model Dev., 8: 3593-3619, DOI:10.5194/gmd-8-3593-2015.
-
-.. _Frickoetal2017:
-
-Fricko, O., Havlik, P., Rogelj, J., Klimont, Z., Gusti, M., Johnson, N., Kolp, P., Strubegger, M., Valin, H., Amann, M., Ermolieva, T., Forsell, N., Herrero, M., Heyes, C., Kindermann, G., Krey, V., McCollum, D. L., Obersteiner, M., Pachauri, S., Rao, S., Schmid, E., Schoepp, W., and Riahi, K. 2017. The marker quantification of the Shared Socioeconomic Pathway 2: A middle-of-the-road scenario for the 21st century. Global Environmental Change. DOI: 10.1016/j.gloenvcha.2016.06.004.
-
-Friedl, M.A., McIver, D.K., Hodges, J.C.F., Zhang, X.Y., Muchoney, D., Strahler, A.H., Woodcock, C.E., Gopal, S., Schneider, A., Cooper, A., Baccini, A., Gao, F., and Schaaf, C. 2002. Global land cover mapping from MODIS: Algorithms and early results, Remote Sens. Environ., 83, 287– 302.
-
-.. _Fujimorietal2017:
-
-Fujimori, S., Hasegawa, T., Masui, T., Takahashi, K., Herran, D. S., Dai, H., Hijioka, Y., and Kainuma, M. 2017. SSP3: AIM implementation of Shared Socioeconomic Pathways. Global Environmental Change. 2017. DOI: 10.1016/j.gloenvcha.2016.06.009.
-
-Ghimire, B., Riley, W.J., Koven, C.D., Mu, M., and Randerson, J.T. 2016: Representing leaf and root physiological traits in CLM improves global carbon and nitrogen cycling predictions. J. Adv. Mod. Earth Sys. 8: 598-613. DOI: 10.1002/2015MS000538.
-
-Graham, S.T., Famiglietti, J.S., Maidment, D.R. 1999. Five-minute, 1/2°, and 1° data sets of continental watersheds and river networks for use in regional and global hydrologic and climate system modeling studies. Water Resour. Res. 35:583-587.
-
-Guenther, A. B., Jiang, X., Heald, C. L., Sakulyanontvittaya, T., Duhl, T., Emmons, L. K., & Wang, X., 2012. The Model of Emissions of Gases and Aerosols from Nature version 2.1 (MEGAN2.1): an extended and updated framework for modeling biogenic emissions, Geosci. Model Dev., 5, 1471–1492. DOI: 10.5194/gmd-5-1471-2012.
-
-Hansen, M.C., DeFries, R.S., Townshend, J.R.G., Dimiceli, C., Carroll, M., and Sohlberg R. 2003. Global percent tree cover at a spatial resolution of 500 meters: First results of the MODIS vegetation continuous fields algorithm, Earth Interact., 7(10), 1 – 15.
-
-.. _Hansenetal2013:
-
-Hansen, M.C., Potapov, P.V., Moore, R., Hancher, M., Turubanova, S.A., Tyukavina, A., Thau, D., Stehman, S.V., Goetz, S.J., Loveland, T.R., Kommareddy, A., Egorov, A., Chini, L., Justice, C.O., and Townshend, J.R.G. 2013. High-Resolution Global Maps of 21st-Century Forest Cover Change, Science, 342, 850-853. DOI: 10.1126/science.1244693.
-
-.. _Harrisetal2014:
-
-Harris, I., Jones, P.D., Osborn, T.J., and Lister, D.H. 2014. Updated high-resolution grids of monthly climatic observations – the CRU TS3.10 Dataset. Int. Journal of Climatology, 34,3. DOI: 10.1002/joc.3711.
-
-Hastings, D.A., Dunbar, P.K., Elphingstone, G.M., Bootz, M., Murakami, H., Maruyama, H., Masaharu, H., Holland, P., Payne, J., Bryant, N.A., Logan, T.L., Muller, J.-P., Schreier, G., and MacDonald, J.S., eds., 1999. The Global Land One-kilometer Base Elevation (GLOBE) Digital Elevation Model, Version 1.0. National Oceanic and Atmospheric Administration, National Geophysical Data Center, 325 Broadway, Boulder, Colorado 80305-3328, U.S.A.
-
-.. _Heinimannetal2017:
-
-Heinimann, A., Mertz, 0., Frolking, S., Egelund Christensen, A., Hurni, K., Sedano, F., Chini, L.P., Sahajpal, R., Hansen, M., and Hurtt, G. 2017. A global view of shifting cultivation: Recent, current, and future extent. PLOS One. 12. DOI: 10.1371/journal.pone.0184479.
-
-.. _HoughtonHackler2000:
-
-Houghton, R.A., and Hackler, J.L. 2000. Changes in terrestrial carbon storage in the United States. 1. The roles of agriculture and forestry. Global Ecology and Biology. 9, 125-144. DOI: 10.1046/J.1365-2699.2000.00166.X.
-
-Hurtt, G.C., Frolking, S., Fearon, M.G., Moore, B., Shevliakova, E., Malyshev, S., Pacala, S.W., and Houghton, R.A. 2006. The underpinnings of land-use history: three centuries of global gridded land-use transitions, wood-harvest activity, and resulting secondary lands. Global Change Biol. 12:1208-1229.
-
-Hurtt, G.C., Chini, L.P., Frolking, S., Betts, R.A., Feddema, J., Fischer, G., Fisk, J.P., Hibbard, K., Houghton, R.A., Janetos, A., Jones, C.D., Kindermann, G., Kinoshita, T., Klein Goldeweijk, K., Riahi, K., Shevliakova, E., Smith, S., Stehfest, E., Thomson, A., Thornton, P., van Vuuren, D.P., and Wang, Y.P. 2011. Harmonization of land-use scenarios for the period 1500-2100: 600 years of global gridded annual land-use transitions, wood harvest, and resulting secondary lands. Climatic Change 109:117-161. DOI:10.1007/s10584-011-0153-2.
-
-.. _Hurttetal2020:
-
-Hurtt, G.C., Chini, L.P., Sahajpal, R., Frolking, S., Bodirsky, B.L., Calvin, K., Doelman, C., Fisk, J.P., Fujimori, S., Klein Goldeweijk, K., Hasegawa, T., Havlik, P., Heinimann, A., Humpenöder, F., Jungclaus, J., Kaplan, J.O., Kennedy, J., Krisztin, T., Lawrence, D., Lawrence, P., Ma, L., Mertz, O., Pongratz, J., Popp, A., Poulter, B., Riahi, K., Shevliakova, E., Stehfest, E., Thornton, P., Tubiello, F.N., van Vuuren, D.P., and Zhang, X. 2020. Harmonization of global land use change and management for the period 850–2100 (LUH2) for CMIP6. Geosci. Model Dev., 13, 5425–5464. DOI: 10.5194/gmd-13-5425-2020.
-
-.. _IFA2014:
-
-IFA 2014: Statistics, International Fertilizer Association, IFA Database, available at https://www.ifastat.org, last access: 21 January 2015.
-
-Jackson, R.B., Canadell, J., Ehleringer, J.R, Mooney, H.A., Sala, O.E., and Schulze, E.D. 1996. A global analysis of root distributions for terrestrial biomes. Oecologia 108:389–411. DOI:10.1007/BF00333714.
-
-Jackson, T.L., Feddema, J.J., Oleson, K.W., Bonan, G.B., and Bauer, J.T. 2010. Parameterization of urban characteristics for global climate modeling. Annals of the Association of American Geographers 4: 848-865. DOI:10.1080/00045608.2010.497328.
-
-.. _Kageyamaetal2018:
-
-Kageyama, M., Braconnot, P., Harrison, S. P., Haywood, A. M., Jungclaus, J. H., Otto-Bliesner, B. L., Peterschmitt, J.-Y., Abe-Ouchi, A., Albani, S., Bartlein, P. J., Brierley, C., Crucifix, M., Dolan, A., Fernandez-Donado, L., Fischer, H., Hopcroft, P. O., Ivanovic, R. F., Lambert, F., Lunt, D. J., Mahowald, N. M., Peltier, W. R., Phipps, S. J., Roche, D. M., Schmidt, G. A., Tarasov, L., Valdes, P. J., Zhang, Q., and Zhou, T. 2018. The PMIP4 contribution to CMIP6 – Part 1: Overview and over-arching analysis plan, Geosci. Model Dev., 11, 1033–1057, DOI:10.5194/gmd-11-1033-2018, 2018
-
-.. _Kalnayetal1996:
-
-Kalnay, E., Kanamitsu, M., Kistler, R., Collins, W., Deaven, D., Gandin, L., Iredell, M., Saha, S., White, G., Woollen, J., Zhu, Y., Chelliah, M., Ebisuzaki, W., Higgins, W., Janowiak, J., Mo, K.C., Ropelewski, C., Wang, J., Leetmaa, A., Reynolds, R., Jenne, R., and Joseph, D., 1996. The NCEP/NCAR 40-Year Reannalysis Project. Bull. Am. Met. Soc. 77,3. DOI: 10.1175/1520-0477(1996)077<0437:TNYRP>2.0.CO;2
-
-.. _Kaplanetal2017:
-
-Kaplan, J.O., Krumhardt, K.M., Gaillard, M.-J., Sugita, S., Trondman, A.-K., Fyfe, R., Marquer, L., Mazier, F., and Nielsen, A.B. 2017. Constraining the Deforestation History of Europe: Evaluation of Historical Land Use Scenarios with Pollen-Based Land Cover Reconstructions. Land. 6, 91. DOI: 10.3390/land6040091.
-
-.. _Kennedyetal2019:
-
-Kennedy, D., Swenson, S., Oleson, K., Lawrence, D.M., Fisher, R., `Carlos Lola da Costa <https://agupubs.onlinelibrary.wiley.com/action/doSearch?ContribAuthorStored=Lola+da+Costa%2C+Antonio+Carlos>`__, A., and Gentine, P. 2019.  Implementing Plant Hydraulics in the Community Land Model, Version 5. J. Adv. Model. Earth Sys. 11,2:485-513. DOI:10.1029/2018MS001500
-
-.. _KleinGoldewijketal2011:
-
-Klein Goldewijk, K., Beusen, A., van Drecht, G., and de Vos, M. 2011. The HYDE 3.1 spatially explicit database of human induced land use change over the past 12,000 years. Global Ecology and Biogeography. 20:73-86. DOI:10.1111/j.1466-8238.2010.00587.x
-
-.. _KleinGoldewijketal2017:
-
-Klein Goldewijk, K., Beusen, A., Doelman, J., and Stehfest, E. 2017. Anthropogenic land use estimates for the Holocene – HYDE 3.2. Earth System Science Data. 9, 927-953. DOI: 10.5194/essd-9-927-2017
-
-Kourzeneva, E., Asensio, H., Martin, E. and Faroux, S., 2012. Global gridded dataset of lake coverage and lake depth for use in numerical weather prediction and climate modelling. Tellus A 64.
-
-Koven, C.D. et al. 2013. The effect of vertically-resolved soil biogeochemistry and alternate soil C and N models on C dynamics of CLM4. Biogeosciences 10, 7109–7131 DOI: 10.5194/bg-10-7109-2013.
-
-Koven, C.D., G. Hugelius, D.M. Lawrence, and W.R. Wieder, 2017: Higher climatological temperature sensitivity of soil carbon in cold than warm climates. Nature Clim. Change, 7, DOI:10.1038/nclimate3421.
-
-.. _Kriegleretal2017:
-
-Kriegler, E., Bauer, N., Popp, A., Humpenöder, F., Leimbach, M., Strefler, J., Baumstark, L., Bodirsky, B. L., Hilaire, J., Klein, D., Mouratiadou, I., Weindl, I., Bertram, C., Dietrich, J.-P., Luderer, G., Pehl, M., Pietzcker, R., Piontek, F., Lotze-Campen, H., Biewald, A., Bonsch, M., Giannousakis, A., Kreidenweis, U., Müller, C., Rolinski, S., Schultes, A., Schwanitz, J., Stevanovic, M., Calvin, K., Emmerling, J., Fujimori, S., and Edenhofer, O. 2017. Fossil-fueled development (SSP5): An energy and resource intensive scenario for the 21st century Glob. Environ. Change 42 297–315. DOI:10.1016/j.gloenvcha.2016.05.015
-
-.. _Landrumetal2013:
-
-Landrum, L., Otto-Bliesner, B.L., Wahl, E.R., Conley, A., Lawrence, P.J., Rosenbloom, N., and Teng, H. 2013. Last Millennium Climate and Its Variability in CCSM4. J. Climate 26,4: 1085–1111. DOI:`10.1175/JCLI-D-11-00326.1 <https://doi.org/10.1175/JCLI-D-11-00326.1>`__
-
-Lawrence, D.M., and Slater, A.G. 2008. Incorporating organic soil into a global climate model. Clim. Dyn. 30. DOI:10.1007/s00382-007-0278-1.
-
-Lawrence, D.M., Oleson, K.W., Flanner, M.G., Thornton, P.E., Swenson, S.C., Lawrence, P.J., Zeng, X., Yang, Z.-L., Levis, S., Sakaguchi, K., Bonan, G.B., and Slater, A.G. 2011. Parameterization improvements and functional and structural advances in version 4 of the Community Land Model. J. Adv. Model. Earth Sys. 3. DOI:10.1029/2011MS000045.
-
-.. _Lawrenceetal2019:
-
-Lawrence, D.M, et al. 2019. The Community Land Model Version 5: Description of New Features, Benchmarking, and Impact of Forcing Uncertainty. J. Adv. Model. Earth Sys. 3. DOI:10.1029/2011MS000045.
-
-.. _Lawrenceetal2018a:
-
-Lawrence, D.M., et al. 2018. Technical description of version 5.0 of the Community Land Model (CLM). NCAR Technical Note, National Center for Atmospheric Research, Boulder, CO, 329 pp.
-
-Lawrence, P.J., and Chase, T.N. 2010. Investigating the climate impacts of global land cover change in the Community Climate System Model. Int. J. Climatol. 30:2066-2087. DOI:10.1002/joc.2061.
-
-Lawrence, P.J., Feddema, J.J., Bonan, G.B., Meehl, G.A., O'Neill, B.C., Oleson, K.W., Levis, S., Lawrence, D.M., Kluzek, E., Lindsay, K., and Thornton, P.E. 2012. Simulating the biogeochemical and biogeophysical impacts of transient land cover change and wood harvest in the Community Climate System Model (CCSM4) from 1850 to 2100. J. Climate 25:3071-3095. DOI:10.1175/JCLI-D-11-00256.1
-
-.. _Lawrenceetal2018b:
-
-Lawrence, P.J., Lawrence, D.M., and Hurtt, G.C. 2018. Attributing the Carbon Cycle Impacts of CMIP5 Historical and Future Land Use and Land Cover Change in the Community Earth System Model (CESM1). J. Geophys. Res. Biogeo., 123:5. DOI:10.1029/2017JG004348
-
-Lehner, B. and Döll, P., 2004. Development and validation of a global database of lakes, reservoirs and wetlands, J. Hydrol., 296, 1–22. DOI:10.1016/j.jhydrol.2004.03.028.
-
-Lehner, B., Verdin, K. and Jarvis, A., 2008. New global hydrograhy derived from spaceborne elevation data. Eos Trans., AGU, 89, 93 – 94. DOI:10.1029/2008EO100001.
-
-Levis, S., Thornton, P., Bonan, G., and Kucharik, C. 2009. Modeling land use and land management with the Community Land Model. iLeaps newsletter, No. 7.
-
-Levis, S., Bonan, G., Kluzek, E., Thornton, P., Jones, A., Sacks, W., and Kucharik, C. 2012. Interactive crop management in the Community Earth System Model (CESM1): Seasonal influences on land-atmosphere fluxes. J. Climate 25: 4839-4859. DOI:10.1175/JCLI-D-11-00446.1.
-
-Levis S, Badger A, Drewniak B, Nevison C, Ren, X. 2016. CLMcrop yields and water requirements: avoided impacts by choosing RCP 4.5 over 8.5, Climatic Change, doi:10.1007/s10584-016-1654-9
-
-Li, F., Zeng, X.-D., and Levis, S. 2012a. A process-based fire parameterization of intermediate complexity in a Dynamic Global Vegetation Model. Biogeosciences 9:2761-2780.
-
-Li, F., Zeng, X. D., and Levis, S. 2012b. Corrigendum to "A process-based fire parameterization of intermediate complexity in a Dynamic Global Vegetation Model" published in Biogeosciences, 9, 2761–2780, 2012. Biogeosciences 9: 4771-4772.
-
-Li, F., Levis, S., and Ward, D. S. 2013a. Quantifying the role of fire in the Earth system – Part 1: Improved global fire modeling in the Community Earth System Model (CESM1). Biogeosciences 10:2293-2314.
-
-Li, F., and Lawrence, D. 2017. Role of fire in the global land water budget during the 20th century through changing ecosystems. J. Clim. 30,6: 1894-1908. DOI:`10.1175/JCLI-D-16-0460.1 <https://doi.org/10.1175/JCLI-D-16-0460.1>`__
-
-Li, H.-Y., Huang, M., Tesfa, T., Ke, Y., Sun, Y., Liu, Y., and Leung, L. R. 2013b. A subbasin-based framework to represent land surface processes in an Earth System Model, Geosci. Model Dev. Discuss. 6:2699-2730. DOI:10.5194/gmdd-6-2699-2013.
-
-.. _Lietal2014:
-
-Li, H.-Y., Huang, M., Tesfa, T., Ke, Y., Sun, Y., Liu, Y., and Leung, L. R. 2014. A subbasin-based framework to represent land surface processes in an Earth System Model. Geosci. Model Dev. 7, 947–963. DOI: 10.5194/gmd-7-947-2014.
-
-.. _LipscombSacks2012:
-
-Lipscomb, W., and Sacks, W. 2012. The CESM land ice model documentation and user's guide. 46 pp. [Available online at http://www.cesm.ucar.edu/models/cesm1.1/cism/].
-
-.. _Lombardozzietal2019:
-
-Lombardozzi, D.L., Lu, Y., Lawrence, P.J., Lawrence, D.M., Swenson, S., Oleson, K.W., Wieder, W.R., and Ainsworth, E.A. 2019. Simulating Agriculture in the Community Land Model Version 5. J. Geophys. Res. Biogeo., 125, DOI: 10.1029/2019JG005529
-
-Loveland, T.R., Reed, B. C., Brown, J.F., Ohlen, D.O., Zhu, Z., Yang, L., and Merchant, J.W. 2000. Development of a global land cover characteristics database and IGBP DISCover from 1 km AVHRR data. Int. J. Remote Sens., **21,** 1303–1330.
-
-Medlyn, B.E., Duursma, R.A., Eamus, D., Ellsworth, D.S., Prentice, I.C., Barton, C.V.M., Crous, K.Y., De Angelis, P., Freeman, M., and Wingate, L. 2011. Reconciling the optimal and empirical approaches to modelling stomatal conductance. Global Change Biology, 17: 2134–2144. DOI:10.1111/j.1365-2486.2010.02375.x
-
-.. _Monfredaetal2008:
-
-Monfreda, C., Ramankutty, N., and Foley, J.A. 2008. Farming the planet: 2. Geographic distribution of crop areas, yields, physiological types, and net primary production in the year 2000, Global Biogeochem. Cycles, 22, GB1022, doi:10.1029/2007GB002947.
-
-Negron-Juarez, R. Koven, C.D., Riley, W.J., Knox, R.G., Chambers, J.Q. 2015. Observed allocations of productivity and biomass, and turnover times in tropical forests are not accurately represented in CMIP5 Earth system models. Environmental Research Letters 10:064017. DOI:10.1088/1748-9326/10/6/064017.
-
-Nemani, R., and Running, S. W. 1996. Implementation of a hierarchical global vegetation classification in ecosystem function models. J. Veg. Sci., 7, 337– 346. DOI: doi.org/10.2307/3236277
-
-Niu, G.-Y., Yang, Z.-L., Dickinson, R.E., and Gulden, L.E. 2005. A simple TOPMODEL-based runoff parameterization (SIMTOP) for use in global climate models. J. Geophys. Res. 110:D21106. DOI: 10.1029/2005JD006111.
-
-Niu, G.-Y., and Yang, Z.-L. 2006. Effects of frozen soil on snowmelt runoff and soil water storage at a continental scale. J. Hydrometeor. 7:937-952.
-
-Niu, G.-Y., Yang, Z.-L., Dickinson, R.E., Gulden, L.E., and Su, H. 2007. Development of a simple groundwater model for use in climate models and evaluation with Gravity Recovery and Climate Experiment data. J. Geophys. Res. 112:D07103. DOI:10.1029/2006JD007522.
-
-Oke, T.R., 1987. Boundary Layer Climates (2nd edition). London, Routledge, 435 pp.
-
-.. _Olsonetal1983:
-
-Olson, J.S., Watts, J.A., and Allison, L.J., 1983. Carbon in live vegetation of major world Ecosystems, Rep. ORNL-5862, Oak Ridge Natl. Lab., Oak Ridge, Tenn.
-
-Olson, D.M., Dinerstein, E., Wikramanayake, E.D., Burgess, N.D., Powell, G.V.N., Underwood, E.C., D'Amico, J.A., Itoua, I., Strand, H. E., Morrison, J. C., Loucks, C. J., Allnutt, T. F., Ricketts, T. H., Kura, Y., Lamoreux, J. F., Wettengel, W. W., Heda, P., and Kassem, K. R., 2001. Terrestrial ecoregions of the world a new map of life on earth, Bioscience, 51, 933–938.
-
-Oleson, K.W., and Bonan, G.B., 2000. The effects of remotely-sensed plant functional type and leaf area index on simulations of boreal forest surface fluxes by the NCAR land surface model. J. Hydrometeor. 1:431-446.
-
-Oleson, K.W., Niu, G.-Y., Yang, Z.-L., Lawrence, D.M., Thornton, P.E., Lawrence, P.J., Stöckli, R., Dickinson, R.E., Bonan, G.B., Levis, S., Dai, A., and Qian, T. 2008. Improvements to the Community Land Model and their impact on the hydrological cycle. J. Geophys. Res. 113:G01021. DOI:10.1029/2007JG000563
-
-Oleson, K.W., et al. 2010a. Technical description of version 4.0 of the Community Land model (CLM). NCAR Technical Note NCAR/TN-478+STR, National Center for Atmospheric Research, Boulder, CO, 257 pp.
-
-Oleson, K.W., Bonan, G.B., Feddema, J., Vertenstein, M., and Kluzek, E. 2010b. Technical description of an urban parameterization for the Community Land Model (CLMU). NCAR Technical Note NCAR/TN-480+STR, National Center for Atmospheric Research, Boulder, CO, 169 pp.
-
-Oleson, K.W., et al. 2013. Technical description of version 4.5 of the Community Land Model (CLM). NCAR Technical Note NCAR/TN-503+STR, National Center for Atmospheric Research, Boulder, CO, 420 pp.
-
-.. _ONeilletal2016:
-
-O'Neill, B. C., Tebaldi, C., van Vuuren, D. P., Eyring, V., Friedlingstein, P., Hurtt, G., Knutti, R., Kriegler, E., Lamarque, J.-F., Lowe, J., Meehl, G. A., Moss, R., Riahi, K., and Sanderson, B. M. 2016. The Scenario Model Intercomparison Project (ScenarioMIP) for CMIP6, Geosci. Model Dev., 9, 3461–3482, DOI:10.5194/gmd-9-3461-2016
-
-Pelletier, J. D., Broxton, P.D., Hazenberg, P., Zeng, X., Troch, P.A., Niu, G.Y., Williams, Z., Brunke, M.A., and Gochis, D. 2016. A gridded global data set of soil, intact regolith, and sedimentary deposit thicknesses for regional and global land surface modeling. J. Adv. Mod. Earth Sys. 8,1:41-65. DOI:`10.1002/2015MS000526 <https://doi.org/10.1002/2015MS000526>`__.
-
-.. _Pfisteretal2008:
-
-Pfister, G.G., Emmons, L.K., Hess, P.G., Lamarque, J.-F., Orlando, J.J., Walters, S., Guenther, A., Palmer, I., and Lawrence, P.J. 2008. Contribution of isoprene to chemical budgets: A model tracer study with the NCAR CTM MOZART-4. J. Geophys. Res. Atmos., 113:D5, DOI: 10.1029/2007JD008948
-
-.. _Poppetal2017:
-
-Popp, A., Calvin, K., Fujimori, S., Havlik, P., Humpenöder, F., Stehfest, E., Bodirsky, B. L., Dietrich, J. P., Doelmann, J. C., Gusti, M., Hasegawa, T., Kyle, P., Obersteiner, M., Tabeau, A., Takahashi, K., Valin, H., Waldhoff, S., Weindl, I., Wise, M., Kriegler, E., Lotze-Campen, H., Fricko, O., Riahi, K., and van Vuuren, D. P. 2017. Land-use futures in the shared socio-economic pathways, Glob. Environ. Change, 42, 331–345, DOI:10.1016/j.gloenvcha.2016.10.002.
-
-Portmann, F.T., Siebert, S., and Döll, P. 2010. MIRCA2000 - Global monthly irrigated and rainfed crop areas around the year 2000: A new high-resolution data set for agricultural and hydrological modeling. Global Biogeochem. Cycles. 24, GB1011. DOI:10.1029/2008GB003435.
-
-.. _RamankuttyFoley1999:
-
-Ramankutty, N., and Foley, J.A. 1999. Estimating historical changes in global land cover: Croplands from 1700 to 1992, Global Biogeochem. Cycles, 13(4), 997– 1027.
-
-Rastner, P., Bolch, T., Mölg, N., Machguth, H., and Paul, F., 2012. The first complete glacier inventory for the whole of Greenland, The Cryosphere, 6, 1483–1495, DOI: 10.5194/tc-6-1483-2012.
-
-.. _Rayetal2012:
-
-Ray, D K., Ramankutty, N., Mueller, N.D., West, P.C., and Foley, J.A. 2012. Recent patterns of crop yield growth and stagnation. Nature Communications, 3, 1293. DOI: 10.1038/ncomms2296.
-
-.. _Riahietal2007:
-
-Riahi, K., Grübler, A. and Nakicenovic, N. 2007. Scenarios of long-term socio-economic and environmental development under climate stabilization. Technol. Forecasting Soc. Change 74, 887–935. DOI:10.1016/j.techfore.2006.05.026.
-
-.. _Riahietal2017:
-
-Riahi, K., van Vuuren, D. P., Kriegler, E., Edmonds, J., O'Neill, B. C., Fujimori, S., et al. 2017. The Shared Socioeconomic Pathways and their energy, land use, and greenhouse gas emissions implications: An overview. Global Environmental Change, 42, 153-168, DOI: 10.1016/j.gloenvcha.2016.05.009.
-
-Riley, W. J., Z. M. Subin, D. M. Lawrence, S. C. Swenson, M. S. Torn, L. Meng, N. Mahowald, and P. Hess, 2011. Barriers to predicting global terrestrial methane fluxes: Analyses using a methane biogeochemistry model integrated in CESM. Biogeosciences, 8, 1925–1953. DOI:10.5194/bg-8-1925-2011.
-
-Rogers, A., Medlyn, B.E., Dukes, J.S., Bonan, G., Caemmerer, S., Dietze, M.C., Kattge, J., Leakey, A.D., Mercado, L.M., and Niinemets, U. 2017. A roadmap for improving the representation of photosynthesis in Earth system models. New Phytologist, 213,1:22-42. DOI:`10.1111/nph.14283 <https://doi.org/10.1111/nph.14283>`__
-
-Sacks, W. J., Cook, B. I., Buenning, N., Levis, S., and Helkowski, J. H. 2009. Effects of global irrigation on the near-surface climate. Climate Dyn., 33, 159–175. DOI:10.1007/s00382-008-0445-z.
-
-Shi, M., Fisher, J.B., Brzostek, E.R., and Phillips, R.P., 2016: Carbon cost of plant nitrogen acquisition: global carbon cycle impact from an improved plant nitrogen cycle in the Community Land Model. Glob. Change Biol., 22:1299-1314. DOI: 10.1111/gcb.13131.
-
-Siebert, S., Döll, P., Hoogeveen, J., Faures, J.M., Frenken, K., Feick, S., 2005. Development and validation of the global map of irrigation areas. Hydrol Earth Syst Sc 9:535–547
-
-Simard, M., Pinto, N., Fisher, J.B., and Baccini, A., 2011. Mapping forest canopy height globally with spaceborne lidar. J. Geophys. Res. 116:G04021. DOI:10.1029/2011JG001708
-
-Sitch, S., B. Smith, I.C. Prentice, A. Arneth, A. Bondeau, W. Cramer, J.O. Kaplan, S. Levis, W. Lucht, M.T. Sykes, K. Thonicke, and S. Venevsky, 2003. Evaluation of ecosystem dynamics, plant geography and terrestrial carbon cycling in the LPJ dynamic global vegetation model. Global Change Biol., 9, 161– 185.
-
-.. _Smil2001:
-
-Smil, V., 2001. Enriching the Earth: Fritz Haber, Carl Bosch, and the Transformation of World Food Production. MIT Press.
-
-.. _Stehfestetal2014:
-
-Stehfest, E., van Vuuren, D., Kram, T., Bouwman, L., Alkemade, R., Bakkenes, M., Biemans, H., Bouwman, A., den Elzen, M., Janse, J., Lucas, P., van Minnen, J., Müller, C., and Prins, A. 2014. Integrated Assessment of Global Environmental Change with IMAGE 3.0. Model description and policy applications, The Hague.
-
-Still, C.J., Berry, J.A., Collatz, G.J., and DeFries, R.S. 2003. Global distribution of C3 and C4 vegetation: Carbon cycle implications, Global Biogeochem. Cycles, 17(1), 1006, doi:10.1029/2001GB001807.
-
-Subin, Z.M., Riley, W.J. and Mironov, D. 2012a. Improved lake model for climate simulations, J. Adv. Model. Earth Syst., 4, M02001. DOI:10.1029/2011MS000072.
-
-Subin, Z.M., Murphy, L.N., Li, F., Bonfils, C. and Riley,W.J., 2012b. Boreal lakes moderate seasonal and diurnal temperature variation and perturb atmospheric circulation: analyses in the Community Earth System Model 1 (CESM1). Tellus A, North America, 64.
-
-Sun, Y., Gu, L., and Dickinson, R. E. 2012. A numerical issue in calculating the coupled carbon and water fluxes in a climate model, J. Geophys. Res., 117, D22103. DOI:10.1029/2012JD018059.
-
-Swenson, S.C., Lawrence, D.M., and Lee, H. 2012. Improved Simulation of the Terrestrial Hydrological Cycle in Permafrost Regions by the Community Land Model. JAMES, 4, M08002. DOI:10.1029/2012MS000165.
-
-Swenson, S.C. and Lawrence, D.M. 2012. A New Fractional Snow Covered Area Parameterization for the Community Land Model and its Effect on the Surface Energy Balance. JGR, 117, D21107. DOI:10.1029/2012JD018178.
-
-Swenson, S.C., and D. M. Lawrence. 2014. Assessing a dry surface layer-based soil resistance parameterization for the Community Land Model using GRACE and FLUXNET-MTE data. JGR, 119, 10, 299–10,312, DOI:10.1002/2014JD022314.
-
-Swenson, S.C., and D. M. Lawrence. 2015. A GRACE-based assessment of interannual groundwater dynamics in the Community Land Model. WRR, 51, DOI:10.1002/2015WR017582.
-
-Tarnocai, C., Kettles, I. M., and Lacelle, B., 2011. Peatlands of Canada, Geological Survey of Canada, Open File 6561, CD-ROM. DOI:10.495/288786.
-
-Thornton, P.E., and Zimmermann, N.E. 2007. An improved canopy integration scheme for a land surface model with prognostic canopy structure. J. Climate 20:3902-3923.
-
-Thornton, P.E., Lamarque, J.-F., Rosenbloom, N.A., and Mahowald, N.M. 2007. Influence of carbon-nitrogen cycle coupling on land model response to CO2 fertilization and climate variability. Global Biogeochem. Cycles 21:GB4018.
-
-UNSTAT, 2005. National Accounts Main Aggregates Database, United Nations Statistics Division.
-
-van der Werf, G.R., Randerson, J.T., Giglio, L., Collatz, G.J., Mu, M., Kasibhatla, S.P., Morton, D.C., DeFries, R.S., Jin, Y., van Leeuwen, T.T. 2010. Global fire emissions and the contribution of deforestation, savanna, forest, agricultural, and peat fires (1997-2009) Atmos. Chem. Phys. 10:11707-11735.
-
-van Kampenhout, L., J.T.M. Lenaerts, W.H. Lipscomb, W.J. Sacks, D.M. Lawrence, A.G. Slater, and M.R. van den Broeke, 2017. Improving the Representation of Polar Snow and Firn in the Community Earth System Model. Journal of Advances in Modeling Earth Systems 9, no. 7: 2583–2600. DOI: 10.1002/2017MS000988.
-
-van Vuuren, D.P., Lucas, P.S., and Hilderink, H.B.M., 2006. Downscaling drivers of global environmental change: enabling use of global SRES scenarios at the national and grid levels, Report 550025001, Netherlands Environmental Assessment Agency, 45 pp.
-
-Verdin, K.L., and Greenlee, S.K. 1996. Development of continental scale digital elevation models and extraction of hydrographic features, paper presented at the Third International Conference/Workshop on Integrating GIS and Environmental Modeling, Santa Fe, New Mexico, 21–26 January, Natl. Cent. for Geogr. Inf. and Anal., Santa Barbara, Calif.
-
-White, M.A., Thornton, P.E., Running, S.W., and Nemani, R.R. 2000. Parameterization and sensitivity analysis of the Biome-BGC terrestrial ecosystem model: net primary production controls. Earth Interactions 4:1-85.
-
-.. _WillmottMatsuura2000:
-
-Willmott, C. J., and Matsuura, K. 2000. Terrestrial air temperature and precipitation: Monthly and annual climatologies. [Available online at http://climate.geog.udel.edu/;climate.]
-
-.. _Whittaker1970:
-
-Whittaker, R. H. 1970. Communities and ecosystems. Communities and ecosystems.
-
-.. _Wilson1984:
-
-Wilson, M. F. 1984. The construction and use of land surface information in a general circulation climate model. Unpublished Ph.D. thesis, University of Liverpool, United Kingdom, 346 pp.
-
-.. _Wiseetal2014:
-
-Wise, M., Calvin, K., Kyle, P., Luckow, P., and Edmonds, J. 2014. Economic and Physical Modeling of Land Use in GCAM 3.0 and an Application to Agricultural Productivity, Land, and Terrestrial Carbon. Climate Change Economics 5(2). DOI:10.1142/S2010007814500031.
-
-World Bank, 2004. World development indicators 2004, Oxford University Press, New York, 416 pp.
-
-Wu, H., Kimball, J.S., Mantua, N., and Stanford, J. 2011. Automated upscaling of river networks for macroscale hydrological modeling. Water Resour. Res., 47, W03517, DOI:10.1029/2009WR008871.
-
-Wu, H., Kimball, J.S., Li, H., Huang, M., Leung, L.R., and Adler, R.F. 2012. A New Global River Network Database for Macroscale Hydrologic modeling, Water Resour. Res., 48, W09701, DOI:10.1029/2012WR012313.
-
-Xu, C., R. Fisher, S. D. Wullschleger, C. J. Wilson, M. Cai, and N. G. McDowell, 2012: Toward a mechanistic modeling of nitrogen limitation on vegetation dynamics. PLoS ONE 7(5): e37914. DOI:10.1371/journal.pone.0037914
-
-Zeng, X., M. Shaikh, Y. Dai, R. E. Dickinson, and R. Myneni, 2002. Coupling of the Common Land Model to the NCAR Community Climate Model. *J. Climate,* **15,** 1832–1854.
-
-.. _ZonSparhawk1923:
-
-Zon, R., and Sparhawk, W.N. 1923. Forest Resources of the World. Volume I. McGraw-Hill. NY. 493 pp.
