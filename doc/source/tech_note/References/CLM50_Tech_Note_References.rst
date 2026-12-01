@@ -1099,6 +1099,10 @@ Li, H., L. Leung, T. Tesfa, N. Voisin, M. Hejazi, L. Liu, Y. Liu, J. Rice, H. Wu
 
 Li, X. "C", Zhao, L., Oleson, K., Zhou, Y., Qin, Y., Zhang, K., and Fang, B. 2024. Enhancing urban climate‐energy modeling in the Community Earth System Model (CESM) through explicit representation of urban air‐conditioning adoption. JAMES, 16, e2023MS004107. https://doi.org/10.1029/2023MS004107.
 
+.. _Lietal2026:
+
+Li, X. "C", Zhao, L., Luo, Z., Oleson, K., Cheng, Y., Xie, X., Varquez, A.C.G., and Sekiya, M. 2026. Divergent humidity-driven growth in urban air-conditioning energy demand under climate change. Nature Cities, https://doi.org/10.1038/s44284-026-00474-4.
+
 .. _Liangetal1994:
 
 Liang, X., Lettenmaier, D.P., Wood, E.F., and Burges, S.J. 1994. A simple hydrologically based model of land surface water and energy fluxes for GSMs. J. Geophys. Res. 99(D7):14,415–14,428.
@@ -1250,6 +1254,10 @@ Miller, J.R., Russell, G.L., and Caliri, G. 1994. Continental-scale river flow i
 .. _MillingtonQuirk1961:
 
 Millington, R. and Quirk, J.P., 1961. Permeability of Porous Solids. Transactions of the Faraday Society 57:1200-1207.
+
+.. _Minallah2025:
+
+Minallah, S., Lipscomb, W. H., Leguy, G., and Zekollari, H. 2025. A framework for three-dimensional dynamic modeling of mountain glaciers in the Community Ice Sheet Model (CISM v2.2), Geosci. Model Dev., 18, 5467–5486, https://doi.org/10.5194/gmd-18-5467-2025. 
 
 .. _Mironovetal2010:
 
@@ -1571,6 +1579,10 @@ Rastetter, E.B., Ryan, M.G., Shaver, G.R., Melillo, J.M., Nadelhoffer, K.J., Hob
 
 Rastner, P., Bolch, T., Mölg, N., Machguth, H., and Paul, F., 2012. The first complete glacier inventory for the whole of Greenland, The Cryosphere Discuss., 6, 2399-2436, 10.5194/tcd-6-2399-2012.
 
+.. _RGIConsortium2017:
+
+RGI Consortium, 2017. Randolph Glacier Inventory - A Dataset of Global Glacier Outlines, Version 6. Boulder, Colorado USA. NSIDC: National Snow and Ice Data Center. doi: https://doi.org/10.7265/4m1f-gd79.
+
 .. _Rileyetal2011a:
 
 Riley, W. J., Z. M. Subin, D. M. Lawrence, S. C. Swenson, M. S. Torn, L. Meng, N. Mahowald, and P. Hess, 2011a. Barriers to predicting global terrestrial methane fluxes: Analyses using a methane biogeochemistry model integrated in CESM. Biogeosciences, 8, 1925–1953. DOI:10.5194/bg-8-1925-2011.
@@ -1826,6 +1838,10 @@ Subin, Z.M., Murphy, L.N., Li, F., Bonfils, C. and Riley, W.J., 2012b. Boreal la
 .. _Sunetal2012:
 
 Sun, Y., Gu, L., and Dickinson, R. E. 2012. A numerical issue in calculating the coupled carbon and water fluxes in a climate model, J. Geophys. Res., 117, D22103. DOI:10.1029/2012JD018059.
+
+.. _Sunetal2026:
+
+Sun, Y., Oleson, K. W., & Zheng, Z. 2026. Modeling urban traffic heat flux in the Community Earth System Model: Formulation and validation for two test sites. Journal of Advances in Modeling Earth Systems, 18, e2025MS005435. https://doi.org/10.1029/2025MS005435.
 
 .. _Suzukietal2001:
 
