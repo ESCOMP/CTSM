@@ -1375,7 +1375,7 @@ Similar to albedo, the emissivity of each urban surface is a weighted combinatio
 
    \varepsilon_{u} = \varepsilon_{u}\left( 1 - f_{u,sno} \right) + \varepsilon_{sno}f_{u,sno}
 
-where :math:`\varepsilon_{u}` is the emissivity of :math:`u =` roof, pervious and impervious road (:numref:`table-input-data`), :math:`\varepsilon_{sno} = 0.97` is the emissivity of snow (:ref:`Oleson et al. 2004 <Olesonetal2004>`), and :math:`f_{u,sno}` is the fraction of the urban surface covered with snow (equation :eq:`eq-0485`).
+where :math:`\varepsilon_{u}` is the emissivity of :math:`u =` roof, pervious and impervious road (:numref:`table-input-data`), :math:`\varepsilon_{sno} = 0.97` is the emissivity of snow (section :numref:`Longwave Fluxes`), and :math:`f_{u,sno}` is the fraction of the urban surface covered with snow (equation :eq:`eq-0485`).
 
 As with solar radiation, the longwave interactions within the urban canyon are determined numerically by allowing for multiple reflections until a convergence criteria is met (the absorbed longwave radiation for a given reflection is less than :math:`1 \times 10^{- 3}`). The following equations assume that absorptivity equals emissivity.
 
@@ -1384,202 +1384,202 @@ The initial reflected (:math:`r`) longwave radiation from each urban surface is
 .. math::
    :label: eq-0500
 
-   L_{imprvrd,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{imprvrd} \right)L_{imprvrd} \downarrow
+   L_{imprvrd,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{imprvrd} \right)L_{imprvrd} \downarrow,
 
 .. math::
    :label: eq-0501
 
-   L_{prvrd,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{prvrd} \right)L_{prvrd} \downarrow
+   L_{prvrd,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{prvrd} \right)L_{prvrd} \downarrow,
 
 .. math::
    :label: eq-0167
 
-   L_{road,i = 0}\overset{r}{\uparrow} = L_{imprvrd,i = 0}\overset{r}{\uparrow}\left( 1 - f_{prvrd} \right) + L_{prvrd,i = 0}\overset{r}{\uparrow}f_{prvrd}
+   L_{road,i = 0}\overset{r}{\uparrow} = L_{imprvrd,i = 0}\overset{r}{\uparrow}\left( 1 - f_{prvrd} \right) + L_{prvrd,i = 0}\overset{r}{\uparrow}f_{prvrd},
 
 .. math::
    :label: eq-0502
 
-   L_{sunwall,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{wall} \right)L_{sunwall} \downarrow
+   L_{sunwall,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{wall} \right)L_{sunwall} \downarrow,
 
 .. math::
    :label: eq-0168
 
-   L_{shdwall,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{wall} \right)L_{shdwall} \downarrow
+   L_{shdwall,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{wall} \right)L_{shdwall} \downarrow.
 
 The emitted (:math:`e`) longwave radiation from each surface is
 
 .. math::
    :label: eq-0503
 
-   L_{imprvrd}\overset{e}{\uparrow} = \varepsilon_{imprvrd}\sigma\left( T_{imprvrd} \right)^{4}
+   L_{imprvrd}\overset{e}{\uparrow} = \varepsilon_{imprvrd}\sigma\left( T_{imprvrd} \right)^{4},
 
 .. math::
    :label: eq-0504
 
-   L_{prvrd}\overset{e}{\uparrow} = \varepsilon_{prvrd}\sigma\left( T_{prvrd} \right)^{4}
+   L_{prvrd}\overset{e}{\uparrow} = \varepsilon_{prvrd}\sigma\left( T_{prvrd} \right)^{4},
 
 .. math::
    :label: eq-0505
 
-   L_{road}\overset{e}{\uparrow} = \varepsilon_{imprvrd}\sigma\left( T_{imprvrd} \right)^{4}\left( 1 - f_{prvrd} \right) + \varepsilon_{prvrd}\sigma\left( T_{prvrd} \right)^{4}f_{prvrd}
+   L_{road}\overset{e}{\uparrow} = \varepsilon_{imprvrd}\sigma\left( T_{imprvrd} \right)^{4}\left( 1 - f_{prvrd} \right) + \varepsilon_{prvrd}\sigma\left( T_{prvrd} \right)^{4}f_{prvrd},
 
 .. math::
    :label: eq-0506
 
-   L_{sunwall}\overset{e}{\uparrow} = \varepsilon_{wall}\sigma\left( T_{sunwall} \right)^{4}
+   L_{sunwall}\overset{e}{\uparrow} = \varepsilon_{wall}\sigma\left( T_{sunwall} \right)^{4},
 
 .. math::
    :label: eq-0169
 
-   L_{shdwall}\overset{e}{\uparrow} = \varepsilon_{wall}\sigma\left( T_{shdwall} \right)^{4}
+   L_{shdwall}\overset{e}{\uparrow} = \varepsilon_{wall}\sigma\left( T_{shdwall} \right)^{4}.
 
 The initial reflected longwave radiation is distributed to sky, walls, and road according to view factors as
 
 .. math::
    :label: eq-L_imprvrd-sky
 
-   L_{imprvrd - sky,i = 0}\overset{r}{\uparrow} = L_{imprvrd,i = 0}\overset{r}{\uparrow}\Psi_{road - sky}
+   L_{imprvrd - sky,i = 0}\overset{r}{\uparrow} = L_{imprvrd,i = 0}\overset{r}{\uparrow}\Psi_{road - sky},
 
 .. math::
    :label: eq-L_prvrd-sky
 
-   L_{prvrd - sky,i = 0}\overset{r}{\uparrow} = L_{prvrd,i = 0}\overset{r}{\uparrow}\Psi_{road - sky}
+   L_{prvrd - sky,i = 0}\overset{r}{\uparrow} = L_{prvrd,i = 0}\overset{r}{\uparrow}\Psi_{road - sky},
 
 .. math::
    :label: eq-L_road-sunwall
 
-   L_{road - sunwall,i = 0}\overset{r}{\uparrow} = L_{road,i = 0}\overset{r}{\uparrow}\Psi_{road - wall}
+   L_{road - sunwall,i = 0}\overset{r}{\uparrow} = L_{road,i = 0}\overset{r}{\uparrow}\Psi_{road - wall},
 
 .. math::
    :label: eq-L_road-shdwall
 
-   L_{road - shdwall,i = 0}\overset{r}{\uparrow} = L_{road,i = 0}\overset{r}{\uparrow}\Psi_{road - wall}
+   L_{road - shdwall,i = 0}\overset{r}{\uparrow} = L_{road,i = 0}\overset{r}{\uparrow}\Psi_{road - wall},
 
 .. math::
    :label: eq-L_sunwall-sky
 
-   L_{sunwall - sky,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - sky}
+   L_{sunwall - sky,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - sky},
 
 .. math::
    :label: eq-L_sunwall-road
 
-   L_{sunwall - road,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - road}
+   L_{sunwall - road,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - road},
 
 .. math::
    :label: eq-L_sunwall-shdwall_reflected
 
-   L_{sunwall - shdwall,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - wall}
+   L_{sunwall - shdwall,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - wall},
 
 .. math::
    :label: eq-L_shdwall-sky
 
-   L_{shdwall - sky,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - sky}
+   L_{shdwall - sky,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - sky},
 
 .. math::
    :label: eq-L_shdwall-road
 
-   L_{shdwall - road,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - road}
+   L_{shdwall - road,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - road},
 
 .. math::
    :label: eq-0170
 
-   L_{shdwall - sunwall,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - wall}
+   L_{shdwall - sunwall,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - wall}.
 
 The emitted longwave radiation is distributed to sky, walls, and road according to view factors as
 
 .. math::
    :label: eq-0507
 
-   L_{imprvrd - sky}\overset{e}{\uparrow} = L_{imprvrd}\overset{e}{\uparrow}\Psi_{road - sky}
+   L_{imprvrd - sky}\overset{e}{\uparrow} = L_{imprvrd}\overset{e}{\uparrow}\Psi_{road - sky},
 
 .. math::
    :label: eq-0508
 
-   L_{prvrd - sky}\overset{e}{\uparrow} = L_{prvrd}\overset{e}{\uparrow}\Psi_{road - sky}
+   L_{prvrd - sky}\overset{e}{\uparrow} = L_{prvrd}\overset{e}{\uparrow}\Psi_{road - sky},
 
 .. math::
    :label: eq-0509
 
-   L_{road - sunwall}\overset{e}{\uparrow} = L_{road}\overset{e}{\uparrow}\Psi_{road - wall}
+   L_{road - sunwall}\overset{e}{\uparrow} = L_{road}\overset{e}{\uparrow}\Psi_{road - wall},
 
 .. math::
    :label: eq-0510
 
-   L_{road - shdwall}\overset{e}{\uparrow} = L_{road}\overset{e}{\uparrow}\Psi_{road - wall}
+   L_{road - shdwall}\overset{e}{\uparrow} = L_{road}\overset{e}{\uparrow}\Psi_{road - wall},
 
 .. math::
    :label: eq-0511
 
-   L_{sunwall - sky}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - sky}
+   L_{sunwall - sky}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - sky},
 
 .. math::
    :label: eq-0512
 
-   L_{sunwall - road}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - road}
+   L_{sunwall - road}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - road},
 
 .. math::
    :label: eq-L_sunwall-shdwall_emitted
 
-   L_{sunwall - shdwall}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - wall}
+   L_{sunwall - shdwall}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - wall},
 
 .. math::
    :label: eq-0513
 
-   L_{shdwall - sky}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - sky}
+   L_{shdwall - sky}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - sky},
 
 .. math::
    :label: eq-0514
 
-   L_{shdwall - road}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - road}
+   L_{shdwall - road}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - road},
 
 .. math::
    :label: eq-0171
 
-   L_{shdwall - sunwall}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - wall}
+   L_{shdwall - sunwall}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - wall}.
 
 The initial absorption (net longwave) (:math:`i = 0`) by each urban surface is
 
 .. math::
    :label: eq-0515
 
-   {\overrightarrow{L}}_{imprvrd,i = 0} = L_{imprvrd}\overset{e}{\uparrow} - \varepsilon_{imprvrd}L_{imprvrd} \downarrow
+   {\overrightarrow{L}}_{imprvrd,i = 0} = L_{imprvrd}\overset{e}{\uparrow} - \varepsilon_{imprvrd}L_{imprvrd} \downarrow,
 
 .. math::
    :label: eq-0516
 
-   {\overrightarrow{L}}_{prvrd,i = 0} = L_{prvrd}\overset{e}{\uparrow} - \varepsilon_{prvrd}L_{prvrd} \downarrow
+   {\overrightarrow{L}}_{prvrd,i = 0} = L_{prvrd}\overset{e}{\uparrow} - \varepsilon_{prvrd}L_{prvrd} \downarrow,
 
 .. math::
    :label: eq-0517
 
-   {\overrightarrow{L}}_{sunwall,i = 0} = L_{sunwall}\overset{e}{\uparrow} - \varepsilon_{wall}L_{sunwall} \downarrow
+   {\overrightarrow{L}}_{sunwall,i = 0} = L_{sunwall}\overset{e}{\uparrow} - \varepsilon_{wall}L_{sunwall} \downarrow,
 
 .. math::
    :label: eq-0172
 
-   {\overrightarrow{L}}_{shdwall,i = 0} = L_{shdwall}\overset{e}{\uparrow} - \varepsilon_{wall}L_{shdwall} \downarrow
+   {\overrightarrow{L}}_{shdwall,i = 0} = L_{shdwall}\overset{e}{\uparrow} - \varepsilon_{wall}L_{shdwall} \downarrow.
 
 The initial emitted plus reflected longwave radiation to the sky is
 
 .. math::
    :label: eq-0518
 
-   L_{imprvrd - sky,i = 0}\overset{}{\uparrow} = L_{imprvrd - sky}\overset{e}{\uparrow} + L_{imprvrd - sky,i = 0}\overset{r}{\uparrow}
+   L_{imprvrd - sky,i = 0}\overset{}{\uparrow} = L_{imprvrd - sky}\overset{e}{\uparrow} + L_{imprvrd - sky,i = 0}\overset{r}{\uparrow},
 
 .. math::
    :label: eq-0519
 
-   L_{prvrd - sky,i = 0}\overset{}{\uparrow} = L_{prvrd - sky}\overset{e}{\uparrow} + L_{prvrd - sky,i = 0}\overset{r}{\uparrow}
+   L_{prvrd - sky,i = 0}\overset{}{\uparrow} = L_{prvrd - sky}\overset{e}{\uparrow} + L_{prvrd - sky,i = 0}\overset{r}{\uparrow},
 
 .. math::
    :label: eq-0520
 
-   L_{sunwall - sky,i = 0}\overset{}{\uparrow} = L_{sunwall - sky}\overset{e}{\uparrow} + L_{sunwall - sky,i = 0}\overset{r}{\uparrow}
+   L_{sunwall - sky,i = 0}\overset{}{\uparrow} = L_{sunwall - sky}\overset{e}{\uparrow} + L_{sunwall - sky,i = 0}\overset{r}{\uparrow},
 
 .. math::
    :label: eq-0173
 
-   L_{shdwall - sky,i = 0}\overset{}{\uparrow} = L_{shdwall - sky}\overset{e}{\uparrow} + L_{shdwall - sky,i = 0}\overset{r}{\uparrow}
+   L_{shdwall - sky,i = 0}\overset{}{\uparrow} = L_{shdwall - sky}\overset{e}{\uparrow} + L_{shdwall - sky,i = 0}\overset{r}{\uparrow}.
 
 The net longwave radiation absorbed by each urban surface after the :math:`i^{th}` reflection is
 
@@ -1591,7 +1591,7 @@ The net longwave radiation absorbed by each urban surface after the :math:`i^{th
    {\overrightarrow{L}}_{imprvrd,i} = \varepsilon_{imprvrd}\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}
+   \end{aligned} \right)\frac{H}{W},
 
 
 .. math::
@@ -1600,31 +1600,31 @@ The net longwave radiation absorbed by each urban surface after the :math:`i^{th
    {\overrightarrow{L}}_{prvrd,i} = \varepsilon_{prvrd}\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}
+   \end{aligned} \right)\frac{H}{W},
 
 
 .. math::
    :label: eq-0021
 
-   {\overrightarrow{L}}_{road,i} = {\overrightarrow{L}}_{imprvrd,i}\left( 1 - f_{prvrd} \right) + {\overrightarrow{L}}_{prvrd,i}f_{prvrd}`
+   {\overrightarrow{L}}_{road,i} = {\overrightarrow{L}}_{imprvrd,i}\left( 1 - f_{prvrd} \right) + {\overrightarrow{L}}_{prvrd,i}f_{prvrd},
 
 
 .. math::
    :label: eq-0022
 
    {\overrightarrow{L}}_{sunwall,i} = \varepsilon_{wall}\left( \begin{aligned}
-   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{shdwall - sunwall,i - 1}\overset{r}{\uparrow} + L_{shdwall - sunwall}\overset{e}{\uparrow}
-   \end{aligned} \right)
+   \end{aligned} \right),
 
 
 .. math::
    :label: eq-0023
 
    {\overrightarrow{L}}_{shdwall,i} = \varepsilon_{wall}\left( \begin{aligned}
-   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{sunwall - shdwall,i - 1}\overset{r}{\uparrow} + L_{sunwall - shdwall}\overset{e}{\uparrow}
-   \end{aligned} \right)
+   \end{aligned} \right).
 
 
 The longwave radiation from each urban surface after the :math:`i^{th}` reflection is distributed to sky, road, and walls according to
@@ -1637,7 +1637,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{imprvrd - sky,i} \uparrow = \left( 1 - \varepsilon_{imprvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - sky}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - sky},
 
 
 
@@ -1647,7 +1647,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{imprvrd - sunwall,i} \uparrow = \left( 1 - \varepsilon_{imprvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall},
 
 
 
@@ -1657,7 +1657,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{imprvrd - shdwall,i} \uparrow = \left( 1 - \varepsilon_{imprvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall},
 
 
 
@@ -1667,7 +1667,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{prvrd - sky,i} \uparrow = \left( 1 - \varepsilon_{prvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - sky}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - sky},
 
 
 
@@ -1677,7 +1677,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{prvrd - sunwall,i} \uparrow = \left( 1 - \varepsilon_{prvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall},
 
 
 
@@ -1687,7 +1687,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{prvrd - shdwall,i} \uparrow = \left( 1 - \varepsilon_{prvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall},
 
 
 
@@ -1704,7 +1704,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
    \end{aligned} \right)\frac{H}{W}f_{prvrd}
-   \end{aligned} \right\rbrack\Psi_{road - sky}
+   \end{aligned} \right\rbrack\Psi_{road - sky},
 
 
 
@@ -1721,7 +1721,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
    \end{aligned} \right)\frac{H}{W}f_{prvrd}
-   \end{aligned} \right\rbrack\Psi_{road - wall}
+   \end{aligned} \right\rbrack\Psi_{road - wall},
 
 
 
@@ -1738,7 +1738,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
    \end{aligned} \right)\frac{H}{W}f_{prvrd}
-   \end{aligned} \right\rbrack\Psi_{road - wall}
+   \end{aligned} \right\rbrack\Psi_{road - wall},
 
 
 
@@ -1746,9 +1746,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0033
 
    L_{sunwall - sky,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{shdwall - sunwall,i - 1}\overset{r}{\uparrow} + L_{shdwall - sunwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - sky}
+   \end{aligned} \right)\Psi_{wall - sky},
 
 
 
@@ -1756,9 +1756,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0034
 
    L_{sunwall - road,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{shdwall - sunwall,i - 1}\overset{r}{\uparrow} + L_{shdwall - sunwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - road}
+   \end{aligned} \right)\Psi_{wall - road},
 
 
 
@@ -1766,9 +1766,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0035
 
    L_{sunwall - shdwall,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{shdwall - sunwall,i - 1}\overset{r}{\uparrow} + L_{shdwall - sunwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - wall}
+   \end{aligned} \right)\Psi_{wall - wall},
 
 
 
@@ -1776,9 +1776,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0036
 
    L_{shdwall - sky,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{sunwall - shdwall,i - 1}\overset{r}{\uparrow} + L_{sunwall - shdwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - sky}
+   \end{aligned} \right)\Psi_{wall - sky},
 
 
 
@@ -1786,9 +1786,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0037
 
    L_{shdwall - road,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{sunwall - shdwall,i - 1}\overset{r}{\uparrow} + L_{sunwall - shdwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - road}
+   \end{aligned} \right)\Psi_{wall - road},
 
 
 
@@ -1796,9 +1796,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0038
 
    L_{shdwall - sunwall,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{sunwall - shdwall,i - 1}\overset{r}{\uparrow} + L_{sunwall - shdwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - wall}
+   \end{aligned} \right)\Psi_{wall - wall}.
 
 
 Note that the emitted longwave term in equations :eq:`eq-0019`-:eq:`eq-0038` only applies to the first iteration. Subsequent iterations do not include this term, i.e.,
@@ -1809,67 +1809,67 @@ Note that the emitted longwave term in equations :eq:`eq-0019`-:eq:`eq-0038` onl
    :label: eq-0039
 
    \begin{split}
-   L_{road - sunwall}\overset{e}{\uparrow} = L_{road - shdwall}\overset{e}{\uparrow} &= L_{sunwall - road}\overset{e}{\uparrow} = L_{shdwall - road}\overset{e}{\uparrow} \\
+   &L_{road - sunwall}\overset{e}{\uparrow} = L_{road - shdwall}\overset{e}{\uparrow} = L_{sunwall - road}\overset{e}{\uparrow} = L_{shdwall - road}\overset{e}{\uparrow} \\
    &= L_{shdwall - sunwall}\overset{e}{\uparrow} = L_{sunwall - shdwall}\overset{e}{\uparrow} = 0
-   \end{split}
+   \end{split}.
 
 The reflected longwave radiation to the sky is added to the total upward longwave radiation for each urban surface as
 
 .. math::
    :label: eq-L_imprvrd_up
 
-   L_{imprvrd,i + 1} \uparrow = L_{imprvrd,i - 1} \uparrow + L_{imprvrd - sky,i} \uparrow
+   L_{imprvrd,i + 1} \uparrow = L_{imprvrd,i - 1} \uparrow + L_{imprvrd - sky,i} \uparrow,
 
 .. math::
    :label: eq-L_prvrd
 
-   L_{prvrd,i + 1} \uparrow = L_{prvrd,i - 1} \uparrow + L_{prvrd - sky,i} \uparrow
+   L_{prvrd,i + 1} \uparrow = L_{prvrd,i - 1} \uparrow + L_{prvrd - sky,i} \uparrow,
 
 .. math::
    :label: eq-L_sunwall
 
-   L_{sunwall,i + 1} \uparrow = L_{sunwall,i - 1} \uparrow + L_{sunwall - sky,i} \uparrow
+   L_{sunwall,i + 1} \uparrow = L_{sunwall,i - 1} \uparrow + L_{sunwall - sky,i} \uparrow,
 
 .. math::
    :label: eq-0174
 
-   L_{shdwall,i + 1} \uparrow = L_{shdwall,i - 1} \uparrow + L_{shdwall - sky,i} \uparrow
+   L_{shdwall,i + 1} \uparrow = L_{shdwall,i - 1} \uparrow + L_{shdwall - sky,i} \uparrow.
 
 The net longwave at each iteration is added to the total net longwave for each urban surface as
 
 .. math::
    :label: eq-L_imprvrd_net
 
-   {\overrightarrow{L}}_{imprvrd,i + 1} = {\overrightarrow{L}}_{imprvrd,i - 1} + {\overrightarrow{L}}_{imprvrd,i}
+   {\overrightarrow{L}}_{imprvrd,i + 1} = {\overrightarrow{L}}_{imprvrd,i - 1} + {\overrightarrow{L}}_{imprvrd,i},
 
 .. math::
    :label: eq-0521
 
-   {\overrightarrow{L}}_{prvrd,i + 1} = {\overrightarrow{L}}_{prvrd,i - 1} + {\overrightarrow{L}}_{prvrd,i}
+   {\overrightarrow{L}}_{prvrd,i + 1} = {\overrightarrow{L}}_{prvrd,i - 1} + {\overrightarrow{L}}_{prvrd,i},
 
 .. math::
    :label: eq-L_sunwall_net
 
-   {\overrightarrow{L}}_{sunwall,i + 1} = {\overrightarrow{L}}_{sunwall,i - 1} + {\overrightarrow{L}}_{sunwall,i}
+   {\overrightarrow{L}}_{sunwall,i + 1} = {\overrightarrow{L}}_{sunwall,i - 1} + {\overrightarrow{L}}_{sunwall,i},
 
 .. math::
    :label: eq-0175
 
-   {\overrightarrow{L}}_{shdwall,i + 1} = {\overrightarrow{L}}_{shdwall,i - 1} + {\overrightarrow{L}}_{shdwall,i}
+   {\overrightarrow{L}}_{shdwall,i + 1} = {\overrightarrow{L}}_{shdwall,i - 1} + {\overrightarrow{L}}_{shdwall,i}.
 
 The system of equations (equations :eq:`eq-0019`-:eq:`eq-0175`) is iterated for :math:`i = 50` reflections or until the absorption for the :math:`i^{th}` reflection is less than a nominal amount
 
 .. math::
    :label: eq-0176
 
-   \max\left( {\overrightarrow{L}}_{road,i},{\overrightarrow{L}}_{sunwall,i},{\overrightarrow{L}}_{shdwall,i} \right) < 1 \times 10^{- 3}
+   \max\left( {\overrightarrow{L}}_{road,i},{\overrightarrow{L}}_{sunwall,i},{\overrightarrow{L}}_{shdwall,i} \right) < 1 \times 10^{- 3}.
 
 The net longwave radiation for the urban canyon (walls and road) is
 
 .. math::
    :label: eq-0177
 
-   {\overrightarrow{L}}_{uc} = {\overrightarrow{L}}_{imprvrd,n + 1}\left( 1 - f_{prvrd} \right) + {\overrightarrow{L}}_{prvrd,n + 1}f_{prvrd} + \left( {\overrightarrow{L}}_{sunwall,n + 1} + {\overrightarrow{L}}_{shdwall,n + 1} \right)\frac{H}{W}
+   {\overrightarrow{L}}_{uc} = {\overrightarrow{L}}_{imprvrd,n + 1}\left( 1 - f_{prvrd} \right) + {\overrightarrow{L}}_{prvrd,n + 1}f_{prvrd} + \left( {\overrightarrow{L}}_{sunwall,n + 1} + {\overrightarrow{L}}_{shdwall,n + 1} \right)\frac{H}{W},
 
 while the total reflected plus emitted longwave radiation is
 
@@ -1879,7 +1879,7 @@ while the total reflected plus emitted longwave radiation is
    :label: eq-0040
 
    L_{uc} \uparrow = L_{imprvrd,n + 1} \uparrow \left( 1 - f_{prvrd} \right) + L_{prvrd,n + 1} \uparrow f_{prvrd}
-   + \left( L_{sunwall,n + 1} \uparrow + L_{shdwall,n + 1} \uparrow \right)\frac{H}{W}
+   + \left( L_{sunwall,n + 1} \uparrow + L_{shdwall,n + 1} \uparrow \right)\frac{H}{W}.
 
 
 Longwave radiation in the urban canyon is conserved as
@@ -1887,14 +1887,14 @@ Longwave radiation in the urban canyon is conserved as
 .. math::
    :label: eq-0178
 
-   {\overrightarrow{L}}_{uc} - \left( L_{uc} \uparrow - L_{atm} \downarrow \right) = 0
+   {\overrightarrow{L}}_{uc} - \left( L_{uc} \uparrow - L_{atm} \downarrow \right) = 0.
 
 The total net longwave radiation for the urban canopy (road, walls, and roof) is
 
 .. math::
    :label: eq-0179
 
-   \overrightarrow{L} = W_{roof}{\overrightarrow{L}}_{roof} + \left( 1 - W_{roof} \right){\overrightarrow{L}}_{uc}
+   \overrightarrow{L} = W_{roof}{\overrightarrow{L}}_{roof} + \left( 1 - W_{roof} \right){\overrightarrow{L}}_{uc}.
 
 :numref:`fig-net-longwave-radiation` shows the net longwave radiation for urban surfaces for two different emissivity configurations. A positive net longwave means that the outgoing longwave exceeds the incoming longwave from the atmosphere. The net longwave radiation for the roof is independent of height to width ratio and increases with higher emissivity. The net longwave radiation for the road and walls decreases rapidly with increasing height to width ratio as more longwave radiation is trapped within the canyon. The walls have lower net longwave radiation than the road because their sky view factors are smaller. The two walls behave identically with respect to net longwave radiation as long as temperatures are the same. The sum of the net longwave radiation for road, sunlit wall, and shaded wall, after converting the wall fluxes to per unit ground area, is the canyon net longwave radiation. The net longwave radiation for the canyon increases slowly with increasing height to width ratio because of the larger surface area of the walls.
 
