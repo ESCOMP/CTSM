@@ -781,6 +781,7 @@ With this option turned off, FATES calculates the bareground patch (col%patchi) 
 based on the total canopy area for a given site.  If the option is turned on, the land model
 bareground patch weighting is set to zero and FATES manages bareground flux calculations.
 If this option is turned on, fates_radiation_model must by set to 'twostream'.
+(Only relevant if FATES is on)
 </entry>
 
 <entry id="fates_harvest_mode" type="char*18" category="physics"
