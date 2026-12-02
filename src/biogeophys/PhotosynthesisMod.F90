@@ -484,7 +484,6 @@ contains
     !
     ! !USES:
     use histFileMod   , only: hist_addfld1d, hist_addfld2d
-    use clm_time_manager, only: is_near_local_noon
     !
     ! !ARGUMENTS:
     class(photosyns_type) :: this
@@ -492,11 +491,10 @@ contains
     real(r8), pointer  :: ptr_1d(:)  ! pointer to 1d patch array
     !
     ! !LOCAL VARIABLES:
-    integer :: begp, endp, begg
+    integer :: begp, endp
     !---------------------------------------------------------------------
 
     begp = bounds%begp; endp= bounds%endp
-    begg = bounds%begg
 
     this%rh_leaf_patch(begp:endp) = spval
     call hist_addfld1d (fname='RH_LEAF', units='fraction', &
@@ -554,10 +552,6 @@ contains
             ptr_patch=this%psnsun_patch)
 
        this%psnsun_ln_patch(begp:endp) = spval
-       ! write out local noon psn_sun (within +/- 1hr)
-       if ( is_near_local_noon( grc%londeg(begg), deltasec=3600 ) ) then
-          this%psnsun_ln_patch(begp:endp) = this%psnsun_patch(begp:endp)
-       end if
        call hist_addfld1d (fname='PSNSUNLN', units='umolCO2/m^2/s', &
             avgflag='A', long_name='sunlit leaf photosynthesis at local noon', &
             ptr_patch=this%psnsun_ln_patch)
@@ -754,7 +748,6 @@ contains
        this%alphapsnsha_patch(p) = spval
 
        if (lun%ifspecial(l)) then
-          this%psnsun_ln_patch(p) = 0._r8
           this%psnsun_patch(p) = 0._r8
           this%psnsha_patch(p) = 0._r8
           if ( use_c13 ) then
@@ -1161,19 +1154,32 @@ contains
     !
     ! !USES:
     use landunit_varcon, only : istsoil, istcrop, istice, istwet
+    use clm_time_manager, only : is_near_local_noon
     !
     ! !ARGUMENTS:
     class(photosyns_type) :: this
     type(bounds_type) , intent(in)    :: bounds
     !
     ! !LOCAL VARIABLES:
-    integer :: p,l ! indices
+    integer :: p,l,g ! indices
     !-----------------------------------------------------------------------
 
     do p = bounds%begp, bounds%endp
        l = patch%landunit(p)
-       if (.not. lun%lakpoi(l)) then
+       g = patch%gridcell(p)
+
+       ! Local noon diagnostics must be spval for ALL patches outside the local noon
+       ! window (including patches outside the photosynthesis filter, e.g. bare ground
+       ! and lakes); otherwise their zeros get included in the history time average.
+       ! Within the window use 0, consistent with psnsun_patch; PhotosynthesisTotal
+       ! overwrites this with psnsun for patches in the filter.
+       if ( is_near_local_noon( grc%londeg(g), deltasec=3600 ) ) then
           this%psnsun_ln_patch(p) = 0._r8
+       else
+          this%psnsun_ln_patch(p) = spval
+       end if
+
+       if (.not. lun%lakpoi(l)) then
           this%psnsun_patch(p)    = 0._r8
           this%psnsun_wc_patch(p) = 0._r8
           this%psnsun_wj_patch(p) = 0._r8
@@ -1240,7 +1246,6 @@ contains
        this%rc14_canair_patch(p) = spval
     end if
 
-    this%psnsun_ln_patch(p) = 0._r8
     this%psnsun_patch(p) = 0._r8
     this%psnsha_patch(p) = 0._r8
 
@@ -2086,6 +2091,7 @@ contains
     ! Determine total photosynthesis
     !
     use CIsoAtmTimeseriesMod, only : rc13_atm_grc, rc14_atm_grc  ! Atmospheric Carbon isotope timeseries data
+    use clm_time_manager    , only : is_near_local_noon
     ! !ARGUMENTS:
     type(bounds_type)      , intent(in)    :: bounds
     integer                , intent(in)    :: fn                             ! size of pft filter
@@ -2108,6 +2114,7 @@ contains
 
          psnsun      => photosyns_inst%psnsun_patch      , & ! Input:  [real(r8) (:) ]  sunlit leaf photosynthesis (umol CO2 /m**2/ s)
          psnsha      => photosyns_inst%psnsha_patch      , & ! Input:  [real(r8) (:) ]  shaded leaf photosynthesis (umol CO2 /m**2/ s)
+         psnsun_ln   => photosyns_inst%psnsun_ln_patch   , & ! Output: [real(r8) (:) ]  sunlit leaf photosynthesis at local noon (umol CO2 /m**2/ s)
          rc13_canair => photosyns_inst%rc13_canair_patch , & ! Output: [real(r8) (:) ]  C13O2/C12O2 in canopy air
          rc13_psnsun => photosyns_inst%rc13_psnsun_patch , & ! Output: [real(r8) (:) ]  C13O2/C12O2 in sunlit canopy psn flux
          rc13_psnsha => photosyns_inst%rc13_psnsha_patch , & ! Output: [real(r8) (:) ]  C13O2/C12O2 in shaded canopy psn flux
@@ -2135,6 +2142,13 @@ contains
          g = patch%gridcell(p)
 
          if (.not. use_fates) then
+            ! Use time period 1 hour before and 1 hour after local noon inclusive (11AM-1PM);
+            ! outside this window psnsun_ln stays spval (set in TimeStepInit) so history
+            ! averaging only includes the local-noon values
+            if ( is_near_local_noon( grc%londeg(g), deltasec=3600 ) ) then
+               psnsun_ln(p) = psnsun(p)
+            end if
+
             fpsn(p)    = psnsun(p)   *laisun(p) + psnsha(p)   *laisha(p)
             fpsn_wc(p) = psnsun_wc(p)*laisun(p) + psnsha_wc(p)*laisha(p)
             fpsn_wj(p) = psnsun_wj(p)*laisun(p) + psnsha_wj(p)*laisha(p)
