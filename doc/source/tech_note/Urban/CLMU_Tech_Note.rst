@@ -697,7 +697,7 @@ Equations :eq:`eq-0107`, :eq:`eq-0108`, and :eq:`eq-0002` are integrated over al
 .. math::
    :label: eq-0110
 
-   \theta_{0} = \sin^{- 1}\left\lbrack \min\left( \frac{W}{H\tan\mu},1 \right) \right\rbrack.
+   \theta_{0} = \sin^{- 1}\left\lbrack \min\left( \frac{W}{H\tan\lbrack\max(\mu,1 \times 10^{- 6})\rbrack},1 \right) \right\rbrack.
 
 The integrations thus are
 
