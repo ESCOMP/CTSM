@@ -2192,10 +2192,16 @@ contains
          c = filter_hydrologyc(fc)
          dzsum = 0._r8
          icefracsum = 0._r8
+         SHR_ASSERT( jwt(c) >= 0, "jwt < 0"//errmsg(sourcefile, __LINE__))
+         SHR_ASSERT( jwt(c) <= nbedrock(c), "jwt > nbedrock"//errmsg(sourcefile, __LINE__))
          do j = max(jwt(c),1), nbedrock(c)
             dzsum  = dzsum + dzmm(c,j)
             icefracsum = icefracsum + icefrac(c,j) * dzmm(c,j)
          end do
+         ! Assert that dzsum isn't zero or negative, which it should never be
+         ! But, this prevents against the possible divide by zero
+         SHR_ASSERT( dzsum > 0._r8, "dzsum <= 0"//errmsg( sourcefile, __LINE__))
+         SHR_ASSERT( icefracsum >= 0._r8, "icefracsum < 0"//errmsg( sourcefile, __LINE__))
          ice_imped_col(c)=10._r8**(-params_inst%e_ice*(icefracsum/dzsum))
       enddo
 
