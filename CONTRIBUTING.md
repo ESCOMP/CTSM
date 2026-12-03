@@ -14,7 +14,7 @@ The ctsm-dev group is here:
 https://groups.google.com/a/ucar.edu/forum/#!forum/ctsm-dev
 
 Use the help from the wiki below to setup a fork and personal branch in GitHub to put your developments
-on and keep up to date with the master branch of CTSM. Once the changes are sufficiently advanced you
+on and keep up to date with the target branch of CTSM. Once the changes are sufficiently advanced you
 can form a Pull Request on GitHub. Either from your fork on GitHub, or from the main ESCOMP GitHub page
 for CTSM (be sure to hit the "compare across forks" link at the top of the page when you first create
 the pull request).
@@ -22,11 +22,17 @@ the pull request).
 https://github.com/ESCOMP/ctsm/pulls
 
 This allows you to show your proposed changes and start getting feedback on them (even if they aren't finished). 
-This also allows your changes to be planned for and slated for a time to come into CTSM master. In most 
+This also allows your changes to be planned for and slated for a time to come in from your branch. In most 
 cases you won't merge the Pull Request yourself, but a software engineer responsible for CTSM will do 
-additional testing and bring the changes to CTSM master.
+additional testing and bring in the changes.
 
 Please keep pull requests focused and small enough for the very busy maintainers to understand and review.
+
+### CTSM code branches
+
+The `master` branch (our GitHub default branch) is the one that people use to do their science. Pull requests typically target either `master` or, if they do not change model answers, `b4b-dev`. `b4b-dev` requires the same kind of testing as `master`, but it is split out so that simple and non-urgent changes can be brought in without clogging up other development.
+
+When starting development, please branch from whichever you think is most appropriate. Ask a CTSM repo maintainer (post on the related issue) if you're not sure. When opening a pull request, please [select one or the other as the "base branch"](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request#:~:text=Use%20the%20base%20branch%20dropdown%20menu).
 
 ### CTSM Developers Guide:
 
