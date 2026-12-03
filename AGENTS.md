@@ -34,3 +34,16 @@ Make sure you customize the Co-Authored-By to match your model name and version,
 - When drafting a PR description, leave the checkboxes under "Requirements before merge" unchecked (`- [ ]`) unless your human has explicitly confirmed to you that a given requirement is satisfied. Never check these boxes on your human's behalf.
 - Contributions (both issues and pull requests) often have implications for our documentation. You must ensure that our documentation has been reviewed for such implications and that these are accounted for in the contribution. Our documentation is mostly at `doc/source/`; make sure to look at the "documentation documentation" at `doc/source/users_guide/working-with-documentation/`. Also consider in-code documentation (docstrings, type annotations, and comments) as well as READMEs.
 - When removing planning documents and references thereto, do so using rebase or `git reset --soft` instead of extra commits. If rebasing, you may need to do so non-interactively (e.g., using `git reset --soft`, `--no-edit`, or `GIT_SEQUENCE_EDITOR=:`) to avoid hanging in non-TTY environments. This simplifies the git history and prevents even the traces of unnecessary files from being brought into the repo.
+
+## Style and coding conventions
+
+### No whitespace-only changes
+
+Do not modify a line when the only change is whitespace: no re-aligning an existing declaration or `use` block so a longer new name fits, no stripping trailing whitespace from lines you had no other reason to touch, no reindenting untouched code. Let a new line be wider than its neighbors instead.
+
+Whitespace-only edits inflate the diff, land in `git blame` against whoever made them, and manufacture merge conflicts for no benefit. Before finishing any change, check that `git diff --numstat` and `git diff -w --numstat` report identical counts for every file; if they differ, find the whitespace-only lines and restore them.
+
+### Line length
+
+- **Don't churn lines to satisfy line length.** Never reflow or re-wrap existing lines to make room for an edit or to tidy up. Where a limit is genuinely enforced, break only the offending line, even if that leaves some very short lines, rather than touching neighboring lines to make it look even.
+- **Never hard-wrap prose in Markdown or reStructuredText files.** Hard wraps often break syntax highlighting. Write each paragraph or list item as one line. Wrap only where a line break is meaningful, e.g. inside a code block. Existing hard-wrapped Markdown/rST stays as it is — re-wrapping it is the churn the previous rule forbids — so new paragraphs beside it will look longer than their neighbors.
