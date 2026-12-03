@@ -6,10 +6,25 @@
 - You must assume that any development design or implementation plan documents will not be brought into the repository upon merge. It's fine to commit them and even open pull requests with them present, but the maintainers will require that you remove them before merge. Therefore, all work you do -- code comments, persistent documentation, commit messages -- must eventually stand on its own without reference to those documents.
 
 ## Commits
-- Commits must, as much as possible, do one "thing" and do it completely. It's fine for commits to work in multiple places across the codebase, if this is necessary to perform one coherent step of development.
-- The "headline" of commit messages must, as much as possible, be written in plain language that can be understood by someone familiar with CTSM but not necessarily with the issue being addressed.
-- No part of any commit message may reference development plan documents without at least explaining the referent. E.g., "Task 2 Step 4" is not acceptable without saying what that *is* (e.g., "Separate xyz functionality into a separate subroutine"). Ideally, though, such references would be stripped by rebasing before requesting review on a PR, and as mentioned above the maintainers will at least require that you remove them before merge. That effort might be worth it to you and/or your human in the service of better tracking your work, but know that it will be effort.
-- Commit messages that you as an LLM write must include a "Co-Authored-By" credit at the end naming your model and version. This also applies to messages a human writes for commits containing *material* that you wrote -- make sure the human complies, or ask to reword commits to add it as necessary. For example, if you are Claude Opus 5.5:
+
+Commits must, as much as possible, do one "thing" and do it completely. It's fine for commits to work in multiple places across the codebase, if this is necessary to perform one coherent step of development.
+
+### Commit messages
+
+Commit messages are summaries, not documentation. **Cap the body at 200 words** (headline and trailers don't count). If it takes more, the extra belongs somewhere else. These rules bind every commit, whoever or whatever makes it.
+
+Cover: what changed and why; deliberate divergences from a reference implementation or an upstream convention; anything a future bisect would need. State verification status honestly — including "not compiled, built or run" when that's the case. Verification status is not development history.
+
+- **The "headlines" of commit messages must be written in plain language** as much as possible, such that they can be understood by someone familiar with CTSM but not necessarily with the issue being addressed.
+- **Never restate what a code comment already says.** Before writing a paragraph explaining a mechanism, check whether the explanation lives at the site. If it does, the message says only that the change happened. If it doesn't, write the comment — don't compensate in the log.
+- **No derivations, algebra, or worked arithmetic.** A message that shows its work is a comment in the wrong file.
+- **No unsourced numbers.** Figures in a message are permanent and read as established. If a number rests on an assumption with no citation, leave it out or say plainly that it is provisional and where it's tracked.
+- **No development history.** A commit message describes the commit, not how it came to be. Not "second review round", not what an earlier version of the change did, not which commits got squashed into this one. Not where the change came from (a review, a finding, a round; references to development plan documents are the one exception, covered in the next bullet), not a comparison with another commit, and no hash of a commit on the same unmerged branch. Test: would the sentence still be true and useful to someone reading this commit alone, a year from now? Provenance belongs in the hand-off, not the log. The log outlives every artifact that would explain such a sentence: plan files etc. are deleted at the merge, review threads are not in `git log`, and commits on an unmerged branch can be amended or rebased, leaving a hash of a sibling commit pointing at nothing. A sentence about a process step that has not happened yet ("the run is pending") is false from the moment it happens.
+- **No part of any commit message may reference development plan documents without at least explaining the referent.** E.g., "Task 2 Step 4" is not acceptable without saying what that *is* (e.g., "Separate xyz functionality into a separate subroutine"). Ideally, though, such references would be stripped by rebasing before requesting review on a PR, and as mentioned above the maintainers will at least require that you remove them before merge. That effort might be worth it to you and/or your human in the service of better tracking your work, but know that it will be effort.
+
+### Acknowledging AI use in commit messages
+
+Commit messages that you as an LLM write must include a "Co-Authored-By" credit at the end naming your model and version. This also applies to messages a human writes for commits containing *material* that you wrote -- make sure the human complies, or ask to reword commits to add it as necessary. For example, if you are Claude Opus 5.5:
 ```
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
