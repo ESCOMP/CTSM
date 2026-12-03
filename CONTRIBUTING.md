@@ -7,6 +7,9 @@ as well as the planning and scheduling for the change to come into CTSM. Making
 contact early in your project will increase the likelihood that your developments can come
 into CTSM.
 
+> [!IMPORTANT]
+> **Who are you?** For most of CTSM's history, contributors were always scientists using CTSM in their work or software engineers responsible for it. With the rise of LLM coding assistants, we have begun seeing contributions from people outside the CTSM community. If you're not someone already known to the CTSM dev team, please introduce yourself in at least your first contribution (issue or discussion, or PR if you didn't follow the "open an issue first" requirement above). Include a brief description of who you are and why you're contributing. For example: "I'm a graduate student at `<university>` working with `<advisor>`, and I'm hoping to use CTSM for my research on `<topic>`," "I'm a student in `<XYZ>` coding bootcamp that requires contribution to an open-source project," "I'm a frontend web engineer hoping to contribute to environmental science in my spare time," etc. Please include your real name, if you're comfortable doing so.
+
 We also recommend that you join the ctsm-dev@ucar.edu google groups in order 
 to be informed about the science that is happening in CTSM as well as the latest developments and tags.
 The ctsm-dev group is here:
