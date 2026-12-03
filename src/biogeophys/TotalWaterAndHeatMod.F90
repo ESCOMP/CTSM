@@ -241,6 +241,7 @@ contains
          
          h2osfc       =>    waterstate_inst%h2osfc_col     , & ! Input:  [real(r8) (:)   ]  surface water (mm)
          h2osno_no_layers => waterstate_inst%h2osno_no_layers_col , & ! Input:  [real(r8) (:)   ]  snow water that is not resolved into layers (mm H2O)
+         h2osno_liq_residual => waterstate_inst%h2osno_liq_residual_col , & ! col liquid water remaining after explicit snowpack is removed; this is stored temporarily before being added to inputs in the subsequent time step (mm H2O)
          liqcan_patch =>    waterstate_inst%liqcan_patch   , & ! Input:  [real(r8) (:)   ]  canopy liquid water (mm H2O)
          snocan_patch =>    waterstate_inst%snocan_patch   , & ! Input:  [real(r8) (:)   ]  canopy snow water (mm H2O)
          h2osoi_ice   =>    waterstate_inst%h2osoi_ice_col , & ! Input:  [real(r8) (:,:) ]  ice lens (kg/m2)
@@ -284,6 +285,9 @@ contains
           ice_mass(c) = ice_mass(c) + h2osoi_ice(c,j)
        end do
 
+       ! Add residual liquid from snowpack removal
+       liquid_mass(c) = liquid_mass(c) + h2osno_liq_residual(c)
+       
        if (col%hydrologically_active(c)) then
           ! It's important to exclude non-hydrologically-active points, because some of
           ! them have wa set, but seemingly incorrectly (set to 4000).
@@ -437,6 +441,7 @@ contains
     associate( &
          snl          =>    col%snl                        , & ! Input:  [integer  (:)   ]  negative number of snow layers
          h2osno_no_layers => waterstate_inst%h2osno_no_layers_col , & ! Input:  [real(r8) (:)   ]  snow water that is not resolved into layers (mm H2O)
+         h2osno_liq_residual => waterstate_inst%h2osno_liq_residual_col , & ! col liquid water remaining after explicit snowpack is removed; this is stored temporarily before being added to inputs in the subsequent time step (mm H2O)
          h2osoi_ice   =>    waterstate_inst%h2osoi_ice_col , & ! Input:  [real(r8) (:,:) ]  ice lens (kg/m2)
          h2osoi_liq   =>    waterstate_inst%h2osoi_liq_col , & ! Input:  [real(r8) (:,:) ]  liquid water (kg/m2)
          dynbal_baseline_liq    => waterstate_inst%dynbal_baseline_liq_col, & ! Input:  [real(r8) (:)   ]  baseline liquid water content subtracted from each column's total liquid water calculation (mm H2O)
@@ -486,8 +491,11 @@ contains
           liquid_mass(c) = liquid_mass(c) + h2osoi_liq(c,j)
           ice_mass(c) = ice_mass(c) + h2osoi_ice(c,j)
        end do
+       
+       ! Add residual liquid from snowpack removal
+       liquid_mass(c) = liquid_mass(c) + h2osno_liq_residual(c)
     end do
-
+       
     ! Soil water content of the soil under the lake
     do j = 1, nlevgrnd
        do fc = 1, num_lakec

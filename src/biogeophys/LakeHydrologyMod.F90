@@ -84,6 +84,7 @@ contains
     use SnowHydrologyMod, only : SnowCompaction, CombineSnowLayers, SnowWater
     use SnowHydrologyMod, only : ZeroEmptySnowLayers, BuildSnowFilter, SnowCapping
     use SnowHydrologyMod, only : DivideSnowLayers
+    use SnowHydrologyMod, only : SetLiqSnowRemoval
     use TopoMod         , only : topo_type
     use SnowCoverFractionBaseMod, only : snow_cover_fraction_base_type
     !
@@ -156,8 +157,6 @@ contains
          forc_rain            =>  b_wateratm2lnd_inst%forc_rain_downscaled_col , & ! Input:  [real(r8) (:)   ]  rain rate [mm/s]                        
          forc_snow            =>  b_wateratm2lnd_inst%forc_snow_downscaled_col , & ! Input:  [real(r8) (:)   ]  snow rate [mm/s]                        
          qflx_floodg          =>  b_wateratm2lnd_inst%forc_flood_grc           , & ! Input:  [real(r8) (:)   ]  gridcell flux of flood water from RTM   
-         
-         qflx_liq_snow_removal => b_waterflux_inst%qflx_liq_snow_removal_col   , & ! Input: [real(r8) (:)   ]  snow remaining after explicit snowpack removal (mm H2O /s)
          watsat               =>  soilstate_inst%watsat_col             , & ! Input:  [real(r8) (:,:) ]  volumetric soil water at saturation (porosity)
          
          t_lake               =>  temperature_inst%t_lake_col           , & ! Input:  [real(r8) (:,:) ]  lake temperature (Kelvin)             
@@ -242,14 +241,15 @@ contains
     ! CanopyHydrologyMod.)
     do i = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
        associate(w => water_inst%bulk_and_tracers(i))
-       call SumFlux_FluxesOntoGround(bounds, &
-            num_lakec, filter_lakec, &
-            ! Inputs
-            forc_snow      = w%wateratm2lnd_inst%forc_snow_downscaled_col(begc:endc), &
-            forc_rain      = w%wateratm2lnd_inst%forc_rain_downscaled_col(begc:endc), &
-            ! Outputs
-            qflx_snow_grnd = w%waterflux_inst%qflx_snow_grnd_col(begc:endc), &
-            qflx_liq_grnd  = w%waterflux_inst%qflx_liq_grnd_col(begc:endc))
+
+         call SumFlux_FluxesOntoGround(bounds, &
+              num_lakec, filter_lakec, &
+              ! Inputs
+              forc_snow      = w%wateratm2lnd_inst%forc_snow_downscaled_col(begc:endc), &
+              forc_rain      = w%wateratm2lnd_inst%forc_rain_downscaled_col(begc:endc), &
+              ! Outputs
+              qflx_snow_grnd = w%waterflux_inst%qflx_snow_grnd_col(begc:endc), &
+              qflx_liq_grnd  = w%waterflux_inst%qflx_liq_grnd_col(begc:endc))
        end associate
     end do
 
@@ -676,13 +676,16 @@ contains
        qflx_surf(c)          = 0._r8
        qflx_drain(c)         = 0._r8
 
-       ! Insure water balance using qflx_qrgwl
+       ! Ensure water balance using qflx_qrgwl
        ! qflx_snwcp_ice(c) has been computed in routine SnowCapping
-       qflx_qrgwl(c)     = forc_rain(c) + forc_snow(c)  - qflx_liq_snow_removal(c) - qflx_evap_tot(p) - qflx_snwcp_ice(c) - &
+       qflx_qrgwl(c)     = forc_rain(c) + forc_snow(c) + qflx_floodg(g) - &
+            qflx_evap_tot(p) - qflx_snwcp_ice(c) - &
             qflx_snwcp_discarded_ice(c) - qflx_snwcp_discarded_liq(c) - &
-            (endwb(c)-begwb(c))/dtime + qflx_floodg(g)
+            (endwb(c)-begwb(c))/dtime
+       
        qflx_floodc(c)    = qflx_floodg(g)
        qflx_runoff(c)    = qflx_drain(c) + qflx_qrgwl(c)
+       ! scs should liq_resid flux be added here? to be consistent ? or is this redundant to snowwater/SumFlux_AddSnowPercolation?
        qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snow_drain(c)
        qflx_top_soil(c)  = qflx_rain_plus_snomelt(c)
        qflx_ice_runoff_snwcp(c) = qflx_snwcp_ice(c)
@@ -734,7 +737,6 @@ contains
 
     real(r8) , intent(in)    :: forc_rain( bounds%begc: )         ! atm rain rate [mm/s]
     real(r8) , intent(in)    :: forc_snow( bounds%begc: )         ! atm snow rate [mm/s]
-
     real(r8) , intent(inout) :: qflx_snow_grnd( bounds%begc: )    ! snow on ground after interception (mm H2O/s)
     real(r8) , intent(inout) :: qflx_liq_grnd( bounds%begc: )     ! liquid on ground after interception (mm H2O/s)
     !

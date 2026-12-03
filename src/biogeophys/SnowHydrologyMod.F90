@@ -59,6 +59,7 @@ module SnowHydrologyMod
   public :: CombineSnowLayers          ! Combine snow layers less than a min thickness
   public :: DivideSnowLayers           ! Subdivide snow layers if they exceed maximum thickness
   public :: ZeroEmptySnowLayers        ! Set empty snow layers to zero
+  public :: SetLiqSnowRemoval          ! Convert residual liquid snow water to flux for input to surface
   public :: InitSnowLayers             ! Initialize cold-start snow layer thickness
   public :: BuildSnowFilter            ! Construct snow/no-snow filters
   public :: SnowCapping                ! Remove snow mass for capped columns
@@ -1061,23 +1062,11 @@ contains
     do i = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
        associate(w => water_inst%bulk_and_tracers(i))
 
-        ! snowwater is called twice; once for lake, once for nolake
-       ! so to get all columns for a given call (but not the other call), need to loop over both snow and nosnow
-       do fc = 1, num_snowc
-          c = filter_snowc(fc)
-          ! do not save input for glc and lake; immediately sent to runoff
-          if ((col%lun_itype(c) == istice) .or. (col%lun_itype(c) == istdlak)) then
-             w%waterflux_inst%qflx_liq_snow_removal_col(c) = 0._r8
-             w%waterflux_inst%qflx_liq_snow_input_col(c) = 0._r8
-          endif
-       enddo
-       do fc = 1, num_nosnowc
-          c = filter_nosnowc(fc)
-          if ((col%lun_itype(c) == istice) .or. (col%lun_itype(c) == istdlak)) then
-             w%waterflux_inst%qflx_liq_snow_removal_col(c) = 0._r8
-             w%waterflux_inst%qflx_liq_snow_input_col(c) = 0._r8
-          endif
-       enddo
+       call SetLiqSnowRemoval(bounds, &
+            num_snowc, filter_snowc, num_nosnowc, filter_nosnowc, &
+            h2osno_liq_residual = w%waterstate_inst%h2osno_liq_residual_col(begc:endc), &
+            qflx_h2osno_liq_residual_input  = w%waterflux_inst%qflx_h2osno_liq_residual_input_col(begc:endc), &
+            qflx_h2osno_liq_residual_output = w%waterflux_inst%qflx_h2osno_liq_residual_output_col(begc:endc))
        
        call UpdateState_TopLayerFluxes(bounds, num_snowc, filter_snowc, &
             ! Inputs
@@ -1174,6 +1163,7 @@ contains
             qflx_snow_percolation_bottom = w%waterflux_inst%qflx_snow_percolation_col(begc:endc, 0), &
             qflx_liq_grnd                = w%waterflux_inst%qflx_liq_grnd_col(begc:endc), &
             qflx_snomelt                 = w%waterflux_inst%qflx_snomelt_col(begc:endc), &
+            qflx_h2osno_liq_residual     = w%waterflux_inst%qflx_h2osno_liq_residual_output_col(begc:endc), &
             ! Outputs
             qflx_snow_drain              = w%waterflux_inst%qflx_snow_drain_col(begc:endc), &
             qflx_rain_plus_snomelt       = w%waterflux_inst%qflx_rain_plus_snomelt_col(begc:endc))
@@ -1834,7 +1824,8 @@ contains
   !-----------------------------------------------------------------------
   subroutine SumFlux_AddSnowPercolation(bounds, &
        num_snowc, filter_snowc, num_nosnowc, filter_nosnowc, &
-       frac_sno_fluxes, qflx_snow_percolation_bottom, qflx_liq_grnd, qflx_snomelt, &
+       frac_sno_fluxes, qflx_snow_percolation_bottom, qflx_liq_grnd, &
+       qflx_snomelt, qflx_h2osno_liq_residual, &
        qflx_snow_drain, qflx_rain_plus_snomelt)
     !
     ! !DESCRIPTION:
@@ -1851,7 +1842,7 @@ contains
     real(r8) , intent(in)    :: qflx_snow_percolation_bottom( bounds%begc: ) ! liquid percolation out of the bottom of the snow pack (mm H2O /s)
     real(r8) , intent(in)    :: qflx_liq_grnd( bounds%begc: )                ! liquid on ground after interception (mm H2O/s)
     real(r8) , intent(in)    :: qflx_snomelt( bounds%begc: )                 ! snow melt (mm H2O /s)
-
+    real(r8) , intent(in)    :: qflx_h2osno_liq_residual( bounds%begc: )     ! col output from h2osno_liq_residual (mm H2O/s)
     real(r8) , intent(inout) :: qflx_snow_drain( bounds%begc: )              ! drainage from snow pack from previous time step (mm H2O/s)
     real(r8) , intent(inout) :: qflx_rain_plus_snomelt( bounds%begc: )       ! rain plus snow melt falling on the soil (mm/s)
     !
@@ -1865,6 +1856,7 @@ contains
     SHR_ASSERT_FL((ubound(qflx_snow_percolation_bottom, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_liq_grnd, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_snomelt, 1) == bounds%endc), sourcefile, __LINE__)
+    SHR_ASSERT_FL((ubound(qflx_h2osno_liq_residual, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_snow_drain, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_rain_plus_snomelt, 1) == bounds%endc), sourcefile, __LINE__)
 
@@ -1872,15 +1864,17 @@ contains
        c = filter_snowc(fc)
 
        qflx_snow_drain(c) = qflx_snow_drain(c) + qflx_snow_percolation_bottom(c)
-       qflx_rain_plus_snomelt(c) = qflx_snow_percolation_bottom(c) &
-            + (1.0_r8 - frac_sno_fluxes(c)) * qflx_liq_grnd(c)
+       qflx_rain_plus_snomelt(c) = qflx_snow_percolation_bottom(c) + &
+            qflx_h2osno_liq_residual(c) + &
+            (1.0_r8 - frac_sno_fluxes(c)) * qflx_liq_grnd(c)
     end do
 
     do fc = 1, num_nosnowc
        c = filter_nosnowc(fc)
 
        qflx_snow_drain(c) = qflx_snomelt(c)
-       qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snomelt(c)
+       qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snomelt(c) + &
+            qflx_h2osno_liq_residual(c)
     end do
 
   end subroutine SumFlux_AddSnowPercolation
@@ -2206,7 +2200,7 @@ contains
        do wi = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
           associate(w => water_inst%bulk_and_tracers(wi))
 
-          w%waterflux_inst%qflx_liq_snow_removal_col(c) = 0._r8
+          w%waterflux_inst%qflx_h2osno_liq_residual_input_col(c) = 0._r8
           w%waterflux_inst%qflx_ice_snow_removal_col(c) = 0._r8
           
           end associate
@@ -2344,6 +2338,7 @@ contains
     do fc = 1, num_snowc
        c = filter_snowc(fc)
        l = col%landunit(c)
+       
        if (snow_depth(c) > 0._r8) then
           if ((ltype(l) == istdlak .and. snow_depth(c) < dzmin(1) + lsadz ) .or. &
                ((ltype(l) /= istdlak) .and. ((frac_sno_fluxes(c)*snow_depth(c) < dzmin(1))  &
@@ -2357,10 +2352,14 @@ contains
                 ! h2osno_no_layers and transfer liquid water to h2osno_liq_residual
 
                 w%waterflux_inst%qflx_ice_snow_removal_col(c) = zwice(wi,c)/dtime
-                w%waterstate_inst%h2osno_no_layers_col(c) = w%waterflux_inst%qflx_ice_snow_removal_col(c)*dtime
+                w%waterstate_inst%h2osno_no_layers_col(c) = &
+                     w%waterstate_inst%h2osno_no_layers_col(c) + &
+                     w%waterflux_inst%qflx_ice_snow_removal_col(c)*dtime
 
-                w%waterflux_inst%qflx_liq_snow_removal_col(c) = zwliq(wi,c)/dtime
-                w%waterstate_inst%h2osno_liq_residual_col(c) = w%waterflux_inst%qflx_liq_snow_removal_col(c)*dtime
+                w%waterflux_inst%qflx_h2osno_liq_residual_input_col(c) = zwliq(wi,c)/dtime
+                w%waterstate_inst%h2osno_liq_residual_col(c) = &
+                     w%waterstate_inst%h2osno_liq_residual_col(c) + &
+                     w%waterflux_inst%qflx_h2osno_liq_residual_input_col(c)*dtime
 
                 end associate
              end do
@@ -2963,6 +2962,59 @@ contains
     end associate
 
   end subroutine ZeroEmptySnowLayers
+
+  !-----------------------------------------------------------------------
+  subroutine SetLiqSnowRemoval(bounds, &!num_c, filter_c, &
+       num_snowc, filter_snowc, num_nosnowc, filter_nosnowc, &
+       h2osno_liq_residual, qflx_h2osno_liq_residual_input, &
+       qflx_h2osno_liq_residual_output)
+    !
+    ! !DESCRIPTION:
+    ! Convert residual liquid snow water to flux for input to land surface
+    ! In order to apply this flux to the surface concurrently with other fluxes, the residual liquid water is carried over from the previous timestep, and transfered from the h2osno_liq_residual pool to the surface via qflx_h2osno_liq_residual_output. qflx_h2osno_liq_residual_input is initialized for use later in the time step (in CombineSnowLayers).
+    !
+    ! !ARGUMENTS:
+    type(bounds_type), intent(in)    :: bounds
+!    integer                    , intent(in)    :: num_c       ! number of column soil points in column filter
+!    integer                    , intent(in)    :: filter_c(:) ! column filter for soil points
+    integer          , intent(in)    :: num_snowc
+    integer          , intent(in)    :: filter_snowc(:)
+    integer          , intent(in)    :: num_nosnowc
+    integer          , intent(in)    :: filter_nosnowc(:)
+    real(r8)         , intent(inout) :: h2osno_liq_residual( bounds%begc: )
+    real(r8)         , intent(inout) :: qflx_h2osno_liq_residual_input( bounds%begc: )
+    real(r8)         , intent(inout) :: qflx_h2osno_liq_residual_output( bounds%begc: )
+
+    !
+    ! !LOCAL VARIABLES:
+    integer  :: fc, c
+    real(r8) :: dtime ! land model time step (sec)
+
+    character(len=*), parameter :: subname = 'SetLiqSnowRemoval'
+    !-----------------------------------------------------------------------
+
+    SHR_ASSERT_FL((ubound(h2osno_liq_residual, 1) == bounds%endc), sourcefile, __LINE__)
+    SHR_ASSERT_FL((ubound(qflx_h2osno_liq_residual_input, 1) == bounds%endc), sourcefile, __LINE__)
+    SHR_ASSERT_FL((ubound(qflx_h2osno_liq_residual_output, 1) == bounds%endc), sourcefile, __LINE__)
+
+    dtime = get_step_size_real()
+      
+    ! Because h2osno_liq_residual is from previous time step, snow filter may have changed; therefore loop over both filters
+    do fc = 1, num_snowc
+       c = filter_snowc(fc)
+       qflx_h2osno_liq_residual_output(c) = h2osno_liq_residual(c)/dtime
+       qflx_h2osno_liq_residual_input(c)  = 0._r8
+       h2osno_liq_residual(c)             = 0._r8
+    end do
+
+    do fc = 1, num_nosnowc
+       c = filter_nosnowc(fc)
+       qflx_h2osno_liq_residual_output(c) = h2osno_liq_residual(c)/dtime
+       qflx_h2osno_liq_residual_input(c)  = 0._r8
+       h2osno_liq_residual(c)             = 0._r8
+    enddo
+          
+  end subroutine SetLiqSnowRemoval
 
   !-----------------------------------------------------------------------
   subroutine InitSnowLayers (bounds, snow_depth)
