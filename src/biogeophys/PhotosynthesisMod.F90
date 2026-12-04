@@ -164,6 +164,7 @@ module PhotosynthesisMod
      real(r8), pointer, private :: gb_mol_patch      (:)   ! patch leaf boundary layer conductance (umol H2O/m**2/s)
      real(r8), pointer, private :: rh_leaf_patch     (:)   ! patch fractional humidity at leaf surface (dimensionless)
      real(r8), pointer, private :: vpd_can_patch     (:)   ! patch canopy vapor pressure deficit (kPa)
+     real(r8), pointer, private :: vpd_can_ln_patch  (:)   ! patch canopy vapor pressure deficit at local noon (kPa)
      real(r8), pointer, private :: alphapsnsun_patch (:)   ! patch sunlit 13c fractionation ([])
      real(r8), pointer, private :: alphapsnsha_patch (:)   ! patch shaded 13c fractionation ([])
 
@@ -173,6 +174,7 @@ module PhotosynthesisMod
 
      real(r8), pointer, public  :: rc14_canair_patch (:)   ! patch C14O2/C12O2 in canopy air
 
+     real(r8), pointer, public  :: psnsun_ln_patch  (:)    ! patch sunlit leaf photosynthesis at local noon (umol co2 /m**2/ s)
      real(r8), pointer, public  :: psnsun_patch      (:)   ! patch sunlit leaf photosynthesis     (umol CO2/m**2/s)
      real(r8), pointer, public  :: psnsha_patch      (:)   ! patch shaded leaf photosynthesis     (umol CO2/m**2/s)
      real(r8), pointer, public  :: c13_psnsun_patch  (:)   ! patch c13 sunlit leaf photosynthesis (umol 13CO2/m**2/s)
@@ -315,6 +317,8 @@ contains
     allocate(this%gb_mol_patch      (begp:endp))           ; this%gb_mol_patch      (:)   = nan
     allocate(this%rh_leaf_patch     (begp:endp))           ; this%rh_leaf_patch     (:)   = nan
     allocate(this%vpd_can_patch     (begp:endp))           ; this%vpd_can_patch     (:)   = nan
+    allocate(this%vpd_can_ln_patch  (begp:endp))           ; this%vpd_can_ln_patch  (:)   = nan
+    allocate(this%psnsun_ln_patch   (begp:endp))           ; this%psnsun_ln_patch   (:)   = nan
     allocate(this%psnsun_patch      (begp:endp))           ; this%psnsun_patch      (:)   = nan
     allocate(this%psnsha_patch      (begp:endp))           ; this%psnsha_patch      (:)   = nan
     allocate(this%c13_psnsun_patch  (begp:endp))           ; this%c13_psnsun_patch  (:)   = nan
@@ -419,6 +423,8 @@ contains
     deallocate(this%gb_mol_patch      )
     deallocate(this%rh_leaf_patch     )
     deallocate(this%vpd_can_patch     )
+    deallocate(this%vpd_can_ln_patch  )
+    deallocate(this%psnsun_ln_patch   )
     deallocate(this%psnsun_patch      )
     deallocate(this%psnsha_patch      )
     deallocate(this%c13_psnsun_patch  )
@@ -503,6 +509,17 @@ contains
          avgflag='A', long_name='canopy vapor pressure deficit', &
          ptr_patch=this%vpd_can_patch, set_spec=spval, default='active')
 
+    ! VPD_CANLN only includes values computed during the current time step near local
+    ! noon (see TimeStepInit and the Photosynthesis routines). VPD_CAN is not reset
+    ! each time step, so it can hold a value computed in an earlier time step (e.g. at
+    ! local noon during polar night, or for patches buried in snow and so outside the
+    ! exposed-vegetation filter). In those cases VPD_CANLN is spval (missing) while
+    ! VPD_CAN is not, so VPD_CANLN does not always equal VPD_CAN at local-noon time steps.
+    this%vpd_can_ln_patch(begp:endp) = spval
+    call hist_addfld1d (fname='VPD_CANLN', units='kPa', &
+         avgflag='A', long_name='canopy vapor pressure deficit at local noon', &
+         ptr_patch=this%vpd_can_ln_patch, set_spec=spval, default='active')
+
 
 
     this%lnca_patch(begp:endp) = spval
@@ -547,6 +564,11 @@ contains
        call hist_addfld1d (fname='PSNSUN', units='umolCO2/m^2/s', &
             avgflag='A', long_name='sunlit leaf photosynthesis', &
             ptr_patch=this%psnsun_patch)
+
+       this%psnsun_ln_patch(begp:endp) = spval
+       call hist_addfld1d (fname='PSNSUNLN', units='umolCO2/m^2/s', &
+            avgflag='A', long_name='sunlit leaf photosynthesis at local noon', &
+            ptr_patch=this%psnsun_ln_patch)
 
        this%psnsha_patch(begp:endp) = spval
        call hist_addfld1d (fname='PSNSHA', units='umolCO2/m^2/s', &
@@ -1146,17 +1168,38 @@ contains
     !
     ! !USES:
     use landunit_varcon, only : istsoil, istcrop, istice, istwet
+    use clm_time_manager, only : is_near_local_noon
     !
     ! !ARGUMENTS:
     class(photosyns_type) :: this
     type(bounds_type) , intent(in)    :: bounds
     !
     ! !LOCAL VARIABLES:
-    integer :: p,l ! indices
+    integer :: p,l,g ! indices
     !-----------------------------------------------------------------------
 
     do p = bounds%begp, bounds%endp
        l = patch%landunit(p)
+       g = patch%gridcell(p)
+
+       ! Local noon diagnostics must be spval for ALL patches outside the local noon
+       ! window (including patches outside the photosynthesis filter, e.g. bare ground
+       ! and lakes); otherwise their zeros get included in the history time average.
+       ! Within the window use 0, consistent with psnsun_patch; PhotosynthesisTotal
+       ! overwrites this with psnsun for patches in the filter.
+       if ( is_near_local_noon( grc%londeg(g), deltasec=3600 ) ) then
+          this%psnsun_ln_patch(p) = 0._r8
+       else
+          this%psnsun_ln_patch(p) = spval
+       end if
+
+       ! Unlike psnsun_ln, vpd_can_ln is spval for ALL patches at ALL time steps here,
+       ! including near local noon, because vpd_can_patch is not zeroed each time step and
+       ! is spval on special landunits (set_spec=spval). It gets a value only where
+       ! vpd_can is computed during this time step near local noon (Photosynthesis and
+       ! PhotosynthesisHydraulicStress).
+       this%vpd_can_ln_patch(p) = spval
+
        if (.not. lun%lakpoi(l)) then
           this%psnsun_patch(p)    = 0._r8
           this%psnsun_wc_patch(p) = 0._r8
@@ -1447,6 +1490,7 @@ contains
          mbb        => photosyns_inst%mbb_patch              , & ! Output: [real(r8) (:)   ]  Ball-Berry slope of conductance-photosynthesis relationship
          rh_leaf    => photosyns_inst%rh_leaf_patch          , & ! Output: [real(r8) (:)   ]  fractional humidity at leaf surface (dimensionless)
          vpd_can    => photosyns_inst%vpd_can_patch          , & ! Output: [real(r8) (:)   ]  canopy vapor pressure deficit (kPa)
+         vpd_can_ln => photosyns_inst%vpd_can_ln_patch       , & ! Output: [real(r8) (:)   ]  canopy vapor pressure deficit at local noon (kPa)
          lnc        => photosyns_inst%lnca_patch             , & ! Output: [real(r8) (:)   ]  top leaf layer leaf N concentration (gN leaf/m^2)
          light_inhibit=> photosyns_inst%light_inhibit        , & ! Input:  [logical        ]  flag if light should inhibit respiration
          leafresp_method=> photosyns_inst%leafresp_method    , & ! Input:  [integer        ]  method type to use for leaf-maint.-respiration at 25C canopy top
@@ -1889,6 +1933,11 @@ contains
                   ! Put some constraints on RH in the canopy when Medlyn stomatal conductance is being used
                   rh_can = max((esat_tv(p) - ceair), medlyn_rh_can_max) * medlyn_rh_can_fact
                   vpd_can(p) = rh_can
+                  ! Use time period 1 hour before and 1 hour after local noon inclusive (11AM-1PM);
+                  ! otherwise vpd_can_ln stays spval (set in TimeStepInit)
+                  if ( is_near_local_noon( grc%londeg(g), deltasec=3600 ) ) then
+                     vpd_can_ln(p) = vpd_can(p)
+                  end if
                end if
 
                ! Electron transport rate for C3 plants. Convert par from W/m2 to
@@ -2069,6 +2118,7 @@ contains
     ! Determine total photosynthesis
     !
     use CIsoAtmTimeseriesMod, only : rc13_atm_grc, rc14_atm_grc  ! Atmospheric Carbon isotope timeseries data
+    use clm_time_manager    , only : is_near_local_noon
     ! !ARGUMENTS:
     type(bounds_type)      , intent(in)    :: bounds
     integer                , intent(in)    :: fn                             ! size of pft filter
@@ -2091,6 +2141,7 @@ contains
 
          psnsun      => photosyns_inst%psnsun_patch      , & ! Input:  [real(r8) (:) ]  sunlit leaf photosynthesis (umol CO2 /m**2/ s)
          psnsha      => photosyns_inst%psnsha_patch      , & ! Input:  [real(r8) (:) ]  shaded leaf photosynthesis (umol CO2 /m**2/ s)
+         psnsun_ln   => photosyns_inst%psnsun_ln_patch   , & ! Output: [real(r8) (:) ]  sunlit leaf photosynthesis at local noon (umol CO2 /m**2/ s)
          rc13_canair => photosyns_inst%rc13_canair_patch , & ! Output: [real(r8) (:) ]  C13O2/C12O2 in canopy air
          rc13_psnsun => photosyns_inst%rc13_psnsun_patch , & ! Output: [real(r8) (:) ]  C13O2/C12O2 in sunlit canopy psn flux
          rc13_psnsha => photosyns_inst%rc13_psnsha_patch , & ! Output: [real(r8) (:) ]  C13O2/C12O2 in shaded canopy psn flux
@@ -2118,6 +2169,13 @@ contains
          g = patch%gridcell(p)
 
          if (.not. use_fates) then
+            ! Use time period 1 hour before and 1 hour after local noon inclusive (11AM-1PM);
+            ! outside this window psnsun_ln stays spval (set in TimeStepInit) so history
+            ! averaging only includes the local-noon values
+            if ( is_near_local_noon( grc%londeg(g), deltasec=3600 ) ) then
+               psnsun_ln(p) = psnsun(p)
+            end if
+
             fpsn(p)    = psnsun(p)   *laisun(p) + psnsha(p)   *laisha(p)
             fpsn_wc(p) = psnsun_wc(p)*laisun(p) + psnsha_wc(p)*laisha(p)
             fpsn_wj(p) = psnsun_wj(p)*laisun(p) + psnsha_wj(p)*laisha(p)
@@ -2998,6 +3056,7 @@ contains
          mbb        => photosyns_inst%mbb_patch              , & ! Output: [real(r8) (:)   ]  Ball-Berry slope of conductance-photosynthesis relationship
          rh_leaf    => photosyns_inst%rh_leaf_patch          , & ! Output: [real(r8) (:)   ]  fractional humidity at leaf surface (dimensionless)
          vpd_can    => photosyns_inst%vpd_can_patch          , & ! Output: [real(r8) (:)   ]  canopy vapor pressure deficit (kPa)
+         vpd_can_ln => photosyns_inst%vpd_can_ln_patch       , & ! Output: [real(r8) (:)   ]  canopy vapor pressure deficit at local noon (kPa)
          lnc        => photosyns_inst%lnca_patch             , & ! Output: [real(r8) (:)   ]  top leaf layer leaf N concentration (gN leaf/m^2)
          light_inhibit=> photosyns_inst%light_inhibit        , & ! Input:  [logical        ]  flag if light should inhibit respiration
          leafresp_method=> photosyns_inst%leafresp_method    , & ! Input:  [integer        ]  method type to use for leaf-maint.-respiration at 25C canopy top
@@ -3562,6 +3621,11 @@ contains
                   ! Put some constraints on RH in the canopy when Medlyn stomatal conductance is being used
                   rh_can = max((esat_tv(p) - ceair), medlyn_rh_can_max) * medlyn_rh_can_fact
                   vpd_can(p) = rh_can
+                  ! Use time period 1 hour before and 1 hour after local noon inclusive (11AM-1PM);
+                  ! otherwise vpd_can_ln stays spval (set in TimeStepInit)
+                  if ( is_near_local_noon( grc%londeg(g), deltasec=3600 ) ) then
+                     vpd_can_ln(p) = vpd_can(p)
+                  end if
                end if
 
                ! Electron transport rate for C3 plants. Convert par from W/m2 to
