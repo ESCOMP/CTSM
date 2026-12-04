@@ -1809,10 +1809,6 @@ bioms:   do f = 1, fn
        call frictionvel_inst%SetValues(bounds, spval, p=p)
        call soilstate_inst%SetValues(bounds, spval, p=p)
        waterdiagnosticbulk_inst%rh_af_patch(p) = spval
-       ! Without this, a patch whose last time step in the filter was near local noon
-       ! would keep that IWUELN value, and it would enter the history average at every
-       ! time step (not only near local noon) until the patch rejoins the filter.
-       waterdiagnosticbulk_inst%iwue_ln_patch(p) = spval
        soilstate_inst%eff_porosity_col(c, nlevsoi+1:nlevgrnd) = spval
     end do
 
