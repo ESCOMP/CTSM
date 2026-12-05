@@ -93,3 +93,16 @@ To load and execute a PyTorch model in CTSM Fortran code, import from ``FTorch_c
    call torch_delete(in_tensor(1))
    call torch_delete(out_tensor(1))
    call torch_delete(model)
+
+Testing
+=======
+
+The system tests that build with ``USE_FTORCH=TRUE`` are currently in their own ``ftorch`` test category, not in ``aux_clm``:
+
+.. code-block:: bash
+
+   ./run_sys_tests -s ftorch
+
+On Derecho and other Cray machines (``OS=CNL``), ``USE_FTORCH=TRUE`` builds need the ``CNL.cmake`` change in `ESMCI/ccs_config_cesm#320 <https://github.com/ESMCI/ccs_config_cesm/pull/320>`_ until a ``ccs_config`` version with it is used here; apply it locally in ``ccs_config`` before running the ``ftorch`` tests. For a single case, ``./xmlchange OS=Linux`` before ``case.build`` does the same.
+
+The ``ftorch`` tests should be moved into ``aux_clm`` once CIME can build both ``USE_FTORCH`` modes in one ``create_test``. See `ESCOMP/CTSM#4265 <https://github.com/ESCOMP/CTSM/pull/4265>`_, which added them.

@@ -5168,10 +5168,14 @@
     </options>
   </test>
 
+  <!-- USE_FTORCH=TRUE tests currently need their own category, run with their own create_test, because create_test points all
+       its tests at one SHAREDLIBROOT, and the FTorch library built there is the stub or the real wrapper depending
+       on each case's USE_FTORCH.
+       Move them into aux_clm once CIME can build both USE_FTORCH modes in one create_test; see ESCOMP/CTSM#4265. -->
   <test name="SMS_D_Ld1" grid="f10_f10_mg37" compset="I2000Clm60Sp" testmods="clm/default--clm/nofireemis--clm/ftorch_demo">
     <machines>
-      <machine name="derecho" compiler="intel" category="aux_clm"/>
-      <machine name="derecho" compiler="gnu" category="aux_clm"/>
+      <machine name="derecho" compiler="intel" category="ftorch"/>
+      <machine name="derecho" compiler="gnu" category="ftorch"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
@@ -5181,12 +5185,34 @@
 
   <test name="SMS_D_Ld1_Mmpi-serial" grid="1x1_brazil" compset="I2000Clm60SpRsGs" testmods="clm/default--clm/nofireemis--clm/ftorch_demo">
     <machines>
-      <machine name="derecho" compiler="intel" category="aux_clm"/>
-      <machine name="derecho" compiler="gnu" category="aux_clm"/>
+      <machine name="derecho" compiler="intel" category="ftorch"/>
+      <machine name="derecho" compiler="gnu" category="ftorch"/>
     </machines>
     <options>
       <option name="wallclock">00:10:00</option>
       <option name="comment">Test building and running standalone single-point CTSM case (LEAP/M2LInES setup) with FTorch demo inference enabled</option>
+    </options>
+  </test>
+
+  <test name="SMS_D_Ld1" grid="f10_f10_mg37" compset="I2000Clm60Sp" testmods="clm/default--clm/nofireemis--clm/ftorch">
+    <machines>
+      <machine name="derecho" compiler="intel" category="ftorch"/>
+      <machine name="derecho" compiler="gnu" category="ftorch"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Test building CTSM with USE_FTORCH=TRUE and running with FTorch demo inference off</option>
+    </options>
+  </test>
+
+  <test name="SMS_D_Ld1_Mmpi-serial" grid="1x1_brazil" compset="I2000Clm60SpRsGs" testmods="clm/default--clm/nofireemis--clm/ftorch">
+    <machines>
+      <machine name="derecho" compiler="intel" category="ftorch"/>
+      <machine name="derecho" compiler="gnu" category="ftorch"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:10:00</option>
+      <option name="comment">Test building single-point CTSM (LEAP/M2LInES setup) with USE_FTORCH=TRUE and running with FTorch demo inference off</option>
     </options>
   </test>
 
