@@ -3,6 +3,8 @@
 Tips for working with reStructuredText
 ========================================
 
+.. |key1| replace:: I'm a **substitution**
+
 If you've never used reStructuredText before, you should be aware that its syntax is pretty different from anything you've ever used before. We recommend the following resources as references for the syntax:
 
 - `Sphinx's reStructuredText Primer <https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html>`_
@@ -150,6 +152,50 @@ There are also a number of built-in admonition types that get their own special 
 
 
 
+reStructuredText: Embedding a different reStructuredText file
+-------------------------------------------------------------
+
+.. code-block:: reStructuredText
+
+  .. include:: embed-example-rst.rst
+
+Becomes:
+
+.. include:: embed-example-rst.rst
+
+You can also embed literal contents of any file without the rendering:
+
+.. code-block:: reStructuredText
+
+  .. literalinclude:: embed-example-rst.rst
+     :language: restructuredtext
+
+That becomes the literal contents (note syntax highlighting):
+
+.. literalinclude:: embed-example-rst.rst
+   :language: restructuredtext
+
+You can also get fancy:
+
+.. code-block:: reStructuredText
+
+  .. literalinclude:: embed-example-python.py
+     :language: python
+     :start-at: print
+     :linenos:
+     :lineno-match:
+
+Becomes:
+
+.. literalinclude:: embed-example-python.py
+   :language: python
+   :start-at: print
+   :linenos:
+   :lineno-match:
+
+See `the Sphinx documentation <https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html#directive-literalinclude>`_ for more options to the ``literalinclude`` directive.
+
+
 reStructuredText: Text superscripts and subscripts
 --------------------------------------------------------------
 
@@ -173,3 +219,29 @@ reStructuredText: Common error messages and how to handle them
 --------------------------------------------------------------
 
 See :ref:`common-rst-errors`.
+
+
+reStructuredText: Using substitutions
+-------------------------------------
+
+Substitutions allow us to associate a text string with a variable name, then to use that variable name throughout our documentation. This has the advantage of only needing to update the text string in one place but getting that propagated everywhere.
+
+Our global substitutions are defined in ``doc/substitutions.py``. For example, including ``|version|`` in a reStructuredText documentation file will render as "|version|" (no quotes) because of this in ``doc/substitutions.py``:
+
+.. literalinclude:: ../../../substitutions.py
+   :language: python
+   :linenos:
+   :start-at: version =
+   :end-at: version =
+   :lineno-match:
+
+You can also define substitutions that will apply in just one file. For example, this file contains this line:
+
+.. literalinclude:: tips-for-working-with-rst.rst
+   :language: reStructuredText
+   :linenos:
+   :start-at: key1
+   :end-at: key1
+   :lineno-match:
+
+Thus, ``|key1|`` gets rendered as "|key1|" (no quotes), but this wouldn't work on any other page.
