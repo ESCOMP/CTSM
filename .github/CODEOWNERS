@@ -7,4 +7,5 @@
 doc/build_docs* @samsrabin
 doc/version_list.py @samsrabin
 doc/Makefile @samsrabin
+doc/test/** @samsrabin
 .github/workflows/docs* @samsrabin
