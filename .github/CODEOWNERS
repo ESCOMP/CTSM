@@ -1,0 +1,10 @@
+# A CODEOWNERS file lets you define certain GitHub users who are automatically requested to review
+# PRs containing certain files. Branch protection rules make it so that code owners must approve
+# such PRs. For more information, see
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Documentation infrastructure
+doc/build_docs* @samsrabin
+doc/version_list.py @samsrabin
+doc/Makefile @samsrabin
+.github/workflows/docs* @samsrabin
