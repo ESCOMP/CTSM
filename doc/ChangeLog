@@ -1,7 +1,7 @@
 ===============================================================
 Tag name: ctsm5.4.071
 Originator(s): erik (Erik Kluzek,UCAR/TSS,+1 303 497 1326)
-Date: Fri Dec  4 03:12:24 PM MST 2026
+Date: Mon Dec  7 01:42:52 AM MST 2026
 One-line Summary: Merge b4b-dev to master
 
 Purpose and description of changes
@@ -25,16 +25,19 @@ Notes of particular relevance for users
 ---------------------------------------
 
 Caveats for users (e.g., need to interpolate initial conditions):
+  Updates to CONTRIBUTING file regarding use of LLM's for coding.
 
 Changes to documentation:
+  Tech Note updated in Glacier, Urban and albedos and radiation chapters.
+  New images for the Urban chapter.
+  Updates to the documentation workflows
 
-Contributors:
+Contributors: @samsrabin @adrifoster @olyson @minallah
 
 Notes of particular relevance for developers:
 ---------------------------------------------
 Caveats for developers (e.g., code that is duplicated that requires double maintenance):
-
-Changes to tests or testing:
+   Templates for PR's and issues updated
 
 Testing summary: regular
 ----------------
@@ -51,8 +54,8 @@ Testing summary: regular
 
   regular tests (aux_clm: https://github.com/ESCOMP/CTSM/wiki/System-Testing-Guide#pre-merge-system-testing):
 
-    derecho ----- ?
-    izumi ------- ?
+    derecho ----- OK
+    izumi ------- OK
 
 If the tag used for baseline comparisons was NOT the previous tag, note that here:
 
