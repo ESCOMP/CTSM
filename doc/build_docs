@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Have the script die immediately on any error
 set -e
 
 # Ensure we're running from the correct directory.
@@ -41,19 +42,28 @@ for arg in "$@"; do
     esac
 done
 
+# Until this is changed to "set -e" allow the script to continue even with errors...
+set +e
 if $verbose; then
     echo "Running: make fetch-images"
     make fetch-images
+    exit_code=$?
 else
-    make fetch-images > /dev/null 2>&1
+    # Only discard standard output, but still show errors if they occur
+    make fetch-images > /dev/null
+    exit_code=$?
+fi
+if [ $exit_code ]; then
+    echo "Error: make fetch-images failed with exit code $exit_code"
+    echo "But, continuing anyway..."
 fi
 
 if $verbose; then
     echo "Running: ${script} $@"
 fi
-set +e
 ${script} "$@"
 exit_code=$?
+# Have the script die immediately on any error
 set -e
 
 if [ ! -e doc-builder ]; then
