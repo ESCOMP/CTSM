@@ -27,6 +27,11 @@ PYLINT_SRC = \
 #       ../cime_config/SystemTests \
 #       ../cime_config/buildlib \
 #       ../cime_config/buildnml
+BLACK_SRC = . \
+	../cime_config/SystemTests \
+	../cime_config/buildlib \
+	../cime_config/buildnml \
+	../cime_config/testdefs/add_super_testlists
 
 all: test black lint
 	@echo
@@ -52,13 +57,13 @@ lint: FORCE
 # Run the black check on all of the python files here and undeneath.
 # Use the black configure file to explicitly set a few things and specifiy the exact files.
 black: FORCE
-	black --check --config pyproject.toml . ../cime_config/SystemTests ../cime_config/buildlib ../cime_config/buildnml ../cime_config/testdefs/add_super_testlists
+	black --check --config pyproject.toml  $(BLACK_SRC)
 
 .PHONY: run_black
 # Run black on all of the python files here and undeneath.
 # Use the black configure file to explicitly set a few things and specifiy the exact files.
 run_black: FORCE
-	black --config pyproject.toml . ../cime_config/SystemTests ../cime_config/buildlib ../cime_config/buildnml
+	black --config pyproject.toml $(BLACK_SRC)
 
 .PHONY: clean
 clean: FORCE
