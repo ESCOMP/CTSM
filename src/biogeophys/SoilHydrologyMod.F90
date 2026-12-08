@@ -2143,7 +2143,22 @@ contains
 
        dtime = get_step_size_real()
 
-       ! Convert layer thicknesses from m to mm
+       ! Initialize
+
+       do fc = 1, num_hydrologyc
+          c = filter_hydrologyc(fc)
+          qflx_drain(c)    = 0._r8
+          qflx_rsub_sat(c) = 0._r8
+          drainage(c)      = 0._r8
+          qflx_latflow_in(c) = 0._r8
+          qflx_latflow_out(c) = 0._r8
+          qflx_net_latflow(c) = 0._r8
+          volumetric_discharge(c) = 0._r8
+          qflx_latflow_out_vol(c) = 0._r8
+      end do
+
+      ! Convert layer thicknesses from m to mm and
+      ! calculate ice impedance factor
 
        do j = 1,nlevsoi
           do fc = 1, num_hydrologyc
@@ -2155,20 +2170,6 @@ contains
              ice_imped(c,j)=10._r8**(-params_inst%e_ice*icefrac(c,j))
           end do
        end do
-
-       ! Initial set
-
-       do fc = 1, num_hydrologyc
-          c = filter_hydrologyc(fc)
-          qflx_drain(c)    = 0._r8 
-          qflx_rsub_sat(c) = 0._r8
-          drainage(c)      = 0._r8
-          qflx_latflow_in(c) = 0._r8
-          qflx_latflow_out(c) = 0._r8
-          qflx_net_latflow(c) = 0._r8
-          volumetric_discharge(c)       = 0._r8
-          qflx_latflow_out_vol(c) = 0._r8
-      end do
 
       ! The layer index of the first unsaturated layer, 
       ! i.e., the layer right above the water table
