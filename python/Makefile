@@ -20,18 +20,26 @@ endif
 
 PYLINT=pylint
 PYLINT_ARGS=-j 4 --rcfile=ctsm/.pylintrc
+# Note that .github/workflows/python-tests.yml triggers need to be kept up-to-date with the
+# intersection of PYLINT_SRC and BLACK_SRC
 PYLINT_SRC = \
 	ctsm \
         ../cime_config/testdefs/add_super_testlists
+# Note that .github/workflows/python-tests.yml triggers need to be kept up-to-date with the
+# intersection of PYLINT_SRC and BLACK_SRC
 #  NOTE: These don't pass pylint checking and should be added when we put into effort to get them to pass
 #       ../cime_config/SystemTests \
 #       ../cime_config/buildlib \
-#       ../cime_config/buildnml
+#       ../cime_config/buildnml\
+# Note that .github/workflows/python-tests.yml triggers need to be kept up-to-date with the
+# intersection of PYLINT_SRC and BLACK_SRC
 BLACK_SRC = . \
 	../cime_config/SystemTests \
 	../cime_config/buildlib \
 	../cime_config/buildnml \
 	../cime_config/testdefs/add_super_testlists
+# Note that .github/workflows/python-tests.yml triggers need to be kept up-to-date with the
+# intersection of PYLINT_SRC and BLACK_SRC
 
 all: test black lint
 	@echo
