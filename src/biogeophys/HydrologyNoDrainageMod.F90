@@ -155,7 +155,6 @@ contains
     use clm_varctl           , only : use_cn
     use clm_varpar           , only : nlevgrnd, nlevsno, nlevsoi, nlevurb
     use clm_time_manager     , only : get_step_size_real, get_nstep
-    use SnowHydrologyMod     , only : SetLiqSnowRemoval
     use SoilHydrologyMod     , only : CLMVICMap, SetSoilWaterFractions, SetFloodc
     use SoilHydrologyMod     , only : SetQflxInputs, RouteInfiltrationExcess
     use SoilHydrologyMod     , only : Infiltration, TotalSurfaceRunoff

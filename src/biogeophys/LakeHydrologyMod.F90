@@ -84,7 +84,6 @@ contains
     use SnowHydrologyMod, only : SnowCompaction, CombineSnowLayers, SnowWater
     use SnowHydrologyMod, only : ZeroEmptySnowLayers, BuildSnowFilter, SnowCapping
     use SnowHydrologyMod, only : DivideSnowLayers
-    use SnowHydrologyMod, only : SetLiqSnowRemoval
     use TopoMod         , only : topo_type
     use SnowCoverFractionBaseMod, only : snow_cover_fraction_base_type
     !
@@ -211,10 +210,11 @@ contains
          qflx_infl            =>  b_waterflux_inst%qflx_infl_col          , & ! Output: [real(r8) (:)   ]  infiltration (mm H2O /s)                
          qflx_qrgwl           =>  b_waterflux_inst%qflx_qrgwl_col         , & ! Output: [real(r8) (:)   ]  qflx_surf at glaciers, wetlands, lakes  
          qflx_runoff          =>  b_waterflux_inst%qflx_runoff_col        , & ! Output: [real(r8) (:)   ]  total runoff (qflx_drain+qflx_surf+qflx_qrgwl) (mm H2O /s)
-         qflx_ice_runoff_snwcp => b_waterflux_inst%qflx_ice_runoff_snwcp_col, & ! Output: [real(r8) (:)] solid runoff from snow capping (mm H2O /s)
-         qflx_rain_plus_snomelt => b_waterflux_inst%qflx_rain_plus_snomelt_col , & ! Output: [real(r8) (:)   ] rain plus snow melt falling on the soil (mm/s)
-         qflx_top_soil        =>  b_waterflux_inst%qflx_top_soil_col      , & ! Output: [real(r8) (:)   ]  net water input into soil from top (mm/s)
-         
+         qflx_ice_runoff_snwcp    => b_waterflux_inst%qflx_ice_runoff_snwcp_col         , & ! Output: [real(r8) (:)] solid runoff from snow capping (mm H2O /s)
+         qflx_rain_plus_snomelt   => b_waterflux_inst%qflx_rain_plus_snomelt_col        , & ! Output: [real(r8) (:)   ] rain plus snow melt falling on the soil (mm/s)
+         qflx_top_soil            => b_waterflux_inst%qflx_top_soil_col                 , & ! Output: [real(r8) (:)   ]  net water input into soil from top (mm/s)
+         qflx_h2osno_liq_residual => b_waterflux_inst%qflx_h2osno_liq_residual_col      , & ! Output: [real(r8) (:)   ]  col liquid water from removal of explicit snowpack (mm/s)
+      
          eflx_snomelt         =>  energyflux_inst%eflx_snomelt_col      , & ! Output: [real(r8) (:)   ]  snow melt heat flux (W/m**2)
          eflx_sh_tot          =>  energyflux_inst%eflx_sh_tot_patch     , & ! Output: [real(r8) (:)   ]  total sensible heat flux (W/m**2) [+ to atm]
          eflx_sh_grnd         =>  energyflux_inst%eflx_sh_grnd_patch    , & ! Output: [real(r8) (:)   ]  sensible heat flux from ground (W/m**2) [+ to atm]
@@ -685,8 +685,9 @@ contains
        
        qflx_floodc(c)    = qflx_floodg(g)
        qflx_runoff(c)    = qflx_drain(c) + qflx_qrgwl(c)
-       ! scs should liq_resid flux be added here? to be consistent ? or is this redundant to snowwater/SumFlux_AddSnowPercolation?
-       qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snow_drain(c)
+
+       qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snow_drain(c) + &
+            qflx_h2osno_liq_residual(c)
        qflx_top_soil(c)  = qflx_rain_plus_snomelt(c)
        qflx_ice_runoff_snwcp(c) = qflx_snwcp_ice(c)
 

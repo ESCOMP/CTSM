@@ -477,9 +477,6 @@ contains
      real(r8) :: qflx_snwcp_discarded_liq_grc(bounds%begg:bounds%endg)  ! grid cell-level excess liquid h2o due to snow capping, which we simply discard in order to reset the snow pack [mm H2O /s]
      real(r8) :: qflx_snwcp_discarded_ice_grc(bounds%begg:bounds%endg)  ! grid cell-level excess solid h2o due to snow capping, which we simply discard in order to reset the snow pack [mm H2O /s]
      real(r8) :: qflx_condensate_from_ac_grc(bounds%begg:bounds%endg)   ! grid cell-level condensate water flux from air-conditioning [mm H2O /s]
-!scs     real(r8) :: qflx_liq_snow_removal_grc(bounds%begg:bounds%endg)  ! grid cell-level liquid water remaining after explicit snowpack removal (current time step) [mm H2O /s]
-!scs     real(r8) :: qflx_liq_snow_input_grc(bounds%begg:bounds%endg)  ! grid cell-level liquid water remaining after explicit snowpack removal (previous time step) [mm H2O /s]
-
      real(r8) :: errh2o_max_val                         ! Maximum value of error in water conservation error  over all columns [mm H2O]
      real(r8) :: errh2osno_max_val                      ! Maximum value of error in h2osno conservation error over all columns [kg m-2]
 
@@ -525,8 +522,6 @@ contains
           qflx_flood_col          =>    waterflux_inst%qflx_floodc_col          , & ! Input:  [real(r8) (:)   ]  column level total runoff due to flooding
           forc_flood_grc          =>    wateratm2lnd_inst%forc_flood_grc        , & ! Input:  [real(r8) (:)   ]  grid cell-level total grid cell-level runoff from river model
           qflx_snow_drain         =>    waterflux_inst%qflx_snow_drain_col      , & ! Input:  [real(r8) (:)   ]  drainage from snow pack                         
-          qflx_h2osno_liq_residual_output  =>    waterflux_inst%qflx_h2osno_liq_residual_output_col  , & ! Input:  [real(r8) (:)   ]  residual liquid water after explicit snowpack removal (from previous time step)
-          qflx_h2osno_liq_residual_input   =>    waterflux_inst%qflx_h2osno_liq_residual_input_col   , & ! Input:  [real(r8) (:)   ]  residual liquid water after explicit snowpack removal (from current time step)
           qflx_surf_col           =>    waterflux_inst%qflx_surf_col            , & ! Input:  [real(r8) (:)   ]  column level surface runoff (mm H2O /s)
           qflx_surf_grc           =>    waterlnd2atm_inst%qflx_rofliq_qsur_grc  , & ! Input:  [real(r8) (:)   ]  grid cell-level surface runoff (mm H20 /s)
           qflx_qrgwl_col          =>    waterflux_inst%qflx_qrgwl_col           , & ! Input:  [real(r8) (:)   ]  column level qflx_surf at glaciers, wetlands, lakes
@@ -612,17 +607,13 @@ contains
              ' landunit type= ',col%lun_itype(indexc), &
              ' column type= ',col%itype(indexc), &
              ' errh2o= ',errh2o_col(indexc)
+
          if ((errh2o_max_val > error_thresh) .and. (DAnstep > skip_steps)) then
-!         if ((errh2o_max_val > error_thresh)) then
-!         if ((errh2o_max_val > error_thresh).and.( col%lun_itype(indexc)==1)) then
-              
               write(iulog,*)'CTSM is stopping because errh2o > ', error_thresh, ' mm'
               write(iulog,*)'nstep                     = ',nstep
               write(iulog,*)'errh2o_col                = ',errh2o_col(indexc)
               write(iulog,*)'forc_rain                 = ',forc_rain_col(indexc)*dtime
               write(iulog,*)'forc_snow                 = ',forc_snow_col(indexc)*dtime
-              write(iulog,*)'qflx_h2osno_liq_residual_output       = ',qflx_h2osno_liq_residual_output(indexc)*dtime
-              write(iulog,*)'qflx_h2osno_liq_residual_input     = ',qflx_h2osno_liq_residual_input(indexc)*dtime
               write(iulog,*)'endwb_col                 = ',endwb_col(indexc)
               write(iulog,*)'begwb_col                 = ',begwb_col(indexc)
 
@@ -652,11 +643,7 @@ contains
               
               write(iulog,*)'CTSM is stopping'
 
-!scs
               call endrun(subgrid_index=indexc, subgrid_level=subgrid_level_column, msg=errmsg(sourcefile, __LINE__))
-!!$              if(DAnstep > skip_steps) then
-!!$                 call endrun(subgrid_index=indexc, subgrid_level=subgrid_level_column, msg=errmsg(sourcefile, __LINE__))
-!!$                 endif
          end if
        
        end if
@@ -717,9 +704,7 @@ contains
 
        ! BUG(rgk, 2021-04-13, ESCOMP/CTSM#1314) Temporarily bypassing gridcell-level check with use_fates_planthydro until issue 1314 is resolved
        
-!scs       if (errh2o_max_val > h2o_warning_thresh .and. .not.use_fates_planthydro) then
-       if (1==2) then
-
+       if (errh2o_max_val > h2o_warning_thresh .and. .not.use_fates_planthydro) then
           indexg = maxloc( abs(errh2o_grc(bounds%begg:bounds%endg)), 1 ) + bounds%begg - 1
           write(iulog,*)'WARNING:  grid cell-level water balance error ',&
              ' nstep= ',nstep, &
