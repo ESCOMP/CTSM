@@ -51,7 +51,7 @@ Make sure you click the "Launch Casper Login VNC Desktop" button as instructed a
 If you rebuild the documentation but don't see your changes updated in the webpage, and the reload button doesn't work, you may need to navigate to a different page and then come back.
 
 ```{hint}
-Certain math formulas may not seem to render correctly in Casper's Firefox browser. For example, $\overline{\textrm{overlines}}$ may not appear; this happens because they are so thin that they disappear when transmitted through the VNC window. If you experience this problem, right-click on any math on the page and choose Math Settings → Renderer → SVG. After a few seconds, all math on the page should re-render and the overlines should be visible.
+Certain math formulas may not seem to render correctly in Casper's Firefox browser. For example, $\overline{\textrm{overlines}}$ may not appear; this happens because they are so thin that they disappear when transmitted through the VNC window. If you experience this problem, right-click on any math on the page and choose Math Settings → Math Renderer → SVG. After a few seconds, all math on the page should re-render and the overlines should be visible.
 ```
 
 ### Previewing docs on Casper via SSH tunnel
