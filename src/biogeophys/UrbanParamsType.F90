@@ -355,9 +355,6 @@ contains
        end if
     end do
 
-    ! Note that we don't deallocate memory for urbinp datatype because the arrays are
-    ! needed for dynamic urban landunits.
-
   end subroutine Init
 
   !-----------------------------------------------------------------------
