@@ -120,3 +120,4 @@ doc/.coverage
 
 # Personal coding agent instruction files
 CLAUDE.local.md
+AGENTS.override.md
