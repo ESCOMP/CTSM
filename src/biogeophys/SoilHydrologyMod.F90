@@ -2250,9 +2250,9 @@ contains
                   endif
                endif
                ! locate stream channel bottom
-               jsc(c) = nlevsoi
-               do j = 1,nlevsoi
-                  if(stream_channel_depth <= zi(c,j)) then
+               jsc(c) = nbedrock(c)
+               do j = 1,nbedrock(c)
+                  if( (stream_channel_depth) <= zi(c,j)) then
                      jsc(c) = j
                      exit
                   end if
