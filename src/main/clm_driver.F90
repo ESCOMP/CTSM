@@ -662,11 +662,10 @@ contains
        call UrbanRadiation(bounds_clump,                                       &
             filter(nc)%num_nourbanl, filter(nc)%nourbanl,                      &
             filter(nc)%num_urbanl, filter(nc)%urbanl,                          &
-            filter(nc)%num_urbanc, filter(nc)%urbanc,                          &
             filter(nc)%num_urbanp, filter(nc)%urbanp,                          &
             atm2lnd_inst, water_inst%waterdiagnosticbulk_inst, &
             temperature_inst, urbanparams_inst, &
-            solarabs_inst, surfalb_inst, energyflux_inst)
+            solarabs_inst, energyflux_inst)
 
        call t_stopf('surfrad')
 
