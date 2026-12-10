@@ -59,6 +59,7 @@ module SnowHydrologyMod
   public :: CombineSnowLayers          ! Combine snow layers less than a min thickness
   public :: DivideSnowLayers           ! Subdivide snow layers if they exceed maximum thickness
   public :: ZeroEmptySnowLayers        ! Set empty snow layers to zero
+  public :: SetLiqSnowRemoval          ! Convert residual liquid snow water to flux for input to surface
   public :: InitSnowLayers             ! Initialize cold-start snow layer thickness
   public :: BuildSnowFilter            ! Construct snow/no-snow filters
   public :: SnowCapping                ! Remove snow mass for capped columns
@@ -1060,6 +1061,12 @@ contains
 
     do i = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
        associate(w => water_inst%bulk_and_tracers(i))
+
+       call SetLiqSnowRemoval(bounds, &
+            num_snowc, filter_snowc, num_nosnowc, filter_nosnowc, &
+            h2osno_liq_residual      = w%waterstate_inst%h2osno_liq_residual_col(begc:endc), &
+            qflx_h2osno_liq_residual = w%waterflux_inst%qflx_h2osno_liq_residual_col(begc:endc))
+       
        call UpdateState_TopLayerFluxes(bounds, num_snowc, filter_snowc, &
             ! Inputs
             name            = water_inst%GetBulkOrTracerName(i), &
@@ -1155,6 +1162,7 @@ contains
             qflx_snow_percolation_bottom = w%waterflux_inst%qflx_snow_percolation_col(begc:endc, 0), &
             qflx_liq_grnd                = w%waterflux_inst%qflx_liq_grnd_col(begc:endc), &
             qflx_snomelt                 = w%waterflux_inst%qflx_snomelt_col(begc:endc), &
+            qflx_h2osno_liq_residual     = w%waterflux_inst%qflx_h2osno_liq_residual_col(begc:endc), &
             ! Outputs
             qflx_snow_drain              = w%waterflux_inst%qflx_snow_drain_col(begc:endc), &
             qflx_rain_plus_snomelt       = w%waterflux_inst%qflx_rain_plus_snomelt_col(begc:endc))
@@ -1815,7 +1823,8 @@ contains
   !-----------------------------------------------------------------------
   subroutine SumFlux_AddSnowPercolation(bounds, &
        num_snowc, filter_snowc, num_nosnowc, filter_nosnowc, &
-       frac_sno_fluxes, qflx_snow_percolation_bottom, qflx_liq_grnd, qflx_snomelt, &
+       frac_sno_fluxes, qflx_snow_percolation_bottom, qflx_liq_grnd, &
+       qflx_snomelt, qflx_h2osno_liq_residual, &
        qflx_snow_drain, qflx_rain_plus_snomelt)
     !
     ! !DESCRIPTION:
@@ -1832,7 +1841,7 @@ contains
     real(r8) , intent(in)    :: qflx_snow_percolation_bottom( bounds%begc: ) ! liquid percolation out of the bottom of the snow pack (mm H2O /s)
     real(r8) , intent(in)    :: qflx_liq_grnd( bounds%begc: )                ! liquid on ground after interception (mm H2O/s)
     real(r8) , intent(in)    :: qflx_snomelt( bounds%begc: )                 ! snow melt (mm H2O /s)
-
+    real(r8) , intent(in)    :: qflx_h2osno_liq_residual( bounds%begc: )     ! col output from h2osno_liq_residual (mm H2O/s)
     real(r8) , intent(inout) :: qflx_snow_drain( bounds%begc: )              ! drainage from snow pack from previous time step (mm H2O/s)
     real(r8) , intent(inout) :: qflx_rain_plus_snomelt( bounds%begc: )       ! rain plus snow melt falling on the soil (mm/s)
     !
@@ -1846,6 +1855,7 @@ contains
     SHR_ASSERT_FL((ubound(qflx_snow_percolation_bottom, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_liq_grnd, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_snomelt, 1) == bounds%endc), sourcefile, __LINE__)
+    SHR_ASSERT_FL((ubound(qflx_h2osno_liq_residual, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_snow_drain, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_rain_plus_snomelt, 1) == bounds%endc), sourcefile, __LINE__)
 
@@ -1853,15 +1863,17 @@ contains
        c = filter_snowc(fc)
 
        qflx_snow_drain(c) = qflx_snow_drain(c) + qflx_snow_percolation_bottom(c)
-       qflx_rain_plus_snomelt(c) = qflx_snow_percolation_bottom(c) &
-            + (1.0_r8 - frac_sno_fluxes(c)) * qflx_liq_grnd(c)
+       qflx_rain_plus_snomelt(c) = qflx_snow_percolation_bottom(c) + &
+            qflx_h2osno_liq_residual(c) + &
+            (1.0_r8 - frac_sno_fluxes(c)) * qflx_liq_grnd(c)
     end do
 
     do fc = 1, num_nosnowc
        c = filter_nosnowc(fc)
 
        qflx_snow_drain(c) = qflx_snomelt(c)
-       qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snomelt(c)
+       qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snomelt(c) + &
+            qflx_h2osno_liq_residual(c)
     end do
 
   end subroutine SumFlux_AddSnowPercolation
@@ -2110,6 +2122,8 @@ contains
     real(r8):: zwliq(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc)  ! total liquid water in snow, for bulk and each tracer
     real(r8):: dzminloc(nlevsno)  ! minimum thickness of snow layer (local)
     real(r8):: dtime                            !land model time step (sec)
+    real(r8), parameter :: layer_mininum_mass = 0.01_r8 ! (kg/m2)
+    integer :: j_src, j_dst
 
     !-----------------------------------------------------------------------
 
@@ -2182,13 +2196,6 @@ contains
 
        msn_old(c) = snl(c)
 
-       do wi = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
-          associate(w => water_inst%bulk_and_tracers(wi))
-
-          w%waterflux_inst%qflx_sl_top_soil_col(c) = 0._r8
-
-          end associate
-       end do
     end do
 
     ! The following loop is NOT VECTORIZED
@@ -2197,58 +2204,52 @@ contains
        c = filter_snowc(fc)
        l = col%landunit(c)
        do j = msn_old(c)+1,0
-          ! use 0.01 to avoid runaway ice buildup
-          if (h2osoi_ice_bulk(c,j) <= .01_r8) then
-             if (j < 0 .or. (ltype(l) == istsoil .or. urbpoi(l) .or. ltype(l) == istcrop)) then
-                ! Note that, for landunits other than soil, crop and urban, the above
-                ! conditional prevents us from trying to transfer the bottom snow layer's
-                ! water content to the soil, since there is no soil to receive ti.
 
-                do wi = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
-                   associate(w => water_inst%bulk_and_tracers(wi))
+          ! if j=0 and only one snow layer remains, do nothing.  It will be removed in later loop.
+          if( j == 0 .and. snl(c) >= -1 ) then
+             exit
+          endif
 
-                   w%waterstate_inst%h2osoi_liq_col(c,j+1) = &
-                        w%waterstate_inst%h2osoi_liq_col(c,j+1) + &
-                        w%waterstate_inst%h2osoi_liq_col(c,j)
-
-                   w%waterstate_inst%h2osoi_ice_col(c,j+1) = &
-                        w%waterstate_inst%h2osoi_ice_col(c,j+1) + &
-                        w%waterstate_inst%h2osoi_ice_col(c,j)
-
-                   end associate
-                end do
-             end if
-
+          if (h2osoi_ice_bulk(c,j) <= layer_mininum_mass) then
+             ! for j<0, add to layer below; for j=0, add to layer above
+             j_src = j
              if (j < 0) then
-                dz(c,j+1) = dz(c,j+1) + dz(c,j)
+                j_dst = j+1
+             else ! j=0
+                j_dst = j-1
+             endif
 
-                mss_bcphi(c,j+1) = mss_bcphi(c,j+1)  + mss_bcphi(c,j)
-                mss_bcpho(c,j+1) = mss_bcpho(c,j+1)  + mss_bcpho(c,j)
-                mss_ocphi(c,j+1) = mss_ocphi(c,j+1)  + mss_ocphi(c,j)
-                mss_ocpho(c,j+1) = mss_ocpho(c,j+1)  + mss_ocpho(c,j)
-                mss_dst1(c,j+1)  = mss_dst1(c,j+1)   + mss_dst1(c,j)
-                mss_dst2(c,j+1)  = mss_dst2(c,j+1)   + mss_dst2(c,j)
-                mss_dst3(c,j+1)  = mss_dst3(c,j+1)   + mss_dst3(c,j)
-                mss_dst4(c,j+1)  = mss_dst4(c,j+1)   + mss_dst4(c,j)
+             do wi = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
+                associate(w => water_inst%bulk_and_tracers(wi))
 
-                ! NOTE: Temperature, and similarly snw_rds, of the
-                ! underlying snow layer are NOT adjusted in this case.
-                ! Because the layer being eliminated has a small mass,
-                ! this should not make a large difference, but it
-                ! would be more thorough to do so.
-             end if
+                w%waterstate_inst%h2osoi_liq_col(c,j_dst) = &
+                     w%waterstate_inst%h2osoi_liq_col(c,j_dst) + &
+                     w%waterstate_inst%h2osoi_liq_col(c,j_src)
 
-             if (j == 0) then
+                w%waterstate_inst%h2osoi_ice_col(c,j_dst) = &
+                     w%waterstate_inst%h2osoi_ice_col(c,j_dst) + &
+                     w%waterstate_inst%h2osoi_ice_col(c,j_src)
 
-                do wi = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
-                   associate(w => water_inst%bulk_and_tracers(wi))
+                end associate
 
-                   w%waterflux_inst%qflx_sl_top_soil_col(c) = &
-                        (w%waterstate_inst%h2osoi_liq_col(c,j) + w%waterstate_inst%h2osoi_ice_col(c,j))/dtime
+             end do
 
-                   end associate
-                end do
-             end if
+             dz(c,j_dst) = dz(c,j_dst) + dz(c,j_src)
+
+             mss_bcphi(c,j_dst) = mss_bcphi(c,j_dst)  + mss_bcphi(c,j_src)
+             mss_bcpho(c,j_dst) = mss_bcpho(c,j_dst)  + mss_bcpho(c,j_src)
+             mss_ocphi(c,j_dst) = mss_ocphi(c,j_dst)  + mss_ocphi(c,j_src)
+             mss_ocpho(c,j_dst) = mss_ocpho(c,j_dst)  + mss_ocpho(c,j_src)
+             mss_dst1(c,j_dst)  = mss_dst1(c,j_dst)   + mss_dst1(c,j_src)
+             mss_dst2(c,j_dst)  = mss_dst2(c,j_dst)   + mss_dst2(c,j_src)
+             mss_dst3(c,j_dst)  = mss_dst3(c,j_dst)   + mss_dst3(c,j_src)
+             mss_dst4(c,j_dst)  = mss_dst4(c,j_dst)   + mss_dst4(c,j_src)
+
+             ! NOTE: Temperature, and similarly snw_rds, of the
+             ! underlying snow layer are NOT adjusted in this case.
+             ! Because the layer being eliminated has a small mass,
+             ! this should not make a large difference, but it
+             ! would be more thorough to do so.
 
              ! shift all elements above this down one.
              if (j > snl(c)+1 .and. snl(c) < -1) then
@@ -2262,7 +2263,7 @@ contains
                       end associate
                    end do
 
-                   t_soisno(c,i)   = t_soisno(c,i-1)
+                   t_soisno(c,i) = t_soisno(c,i-1)
 
                    mss_bcphi(c,i)   = mss_bcphi(c,i-1)
                    mss_bcpho(c,i)   = mss_bcpho(c,i-1)
@@ -2274,7 +2275,7 @@ contains
                    mss_dst4(c,i)    = mss_dst4(c,i-1)
                    snw_rds(c,i)     = snw_rds(c,i-1)
 
-                   dz(c,i)         = dz(c,i-1)
+                   dz(c,i) = dz(c,i-1)
                 end do
              end if
              snl(c) = snl(c) + 1
@@ -2328,6 +2329,7 @@ contains
     do fc = 1, num_snowc
        c = filter_snowc(fc)
        l = col%landunit(c)
+       
        if (snow_depth(c) > 0._r8) then
           if ((ltype(l) == istdlak .and. snow_depth(c) < dzmin(1) + lsadz ) .or. &
                ((ltype(l) /= istdlak) .and. ((frac_sno_fluxes(c)*snow_depth(c) < dzmin(1))  &
@@ -2338,15 +2340,12 @@ contains
                 associate(w => water_inst%bulk_and_tracers(wi))
 
                 ! The explicit snow pack is disappearing. Transfer ice to
-                ! h2osno_no_layers and (for soil landunits) transfer liquid water from
-                ! snow pack to layer 1 (soil).
+                ! h2osno_no_layers and transfer liquid water to h2osno_liq_residual
 
-                w%waterstate_inst%h2osno_no_layers_col(c) = zwice(wi,c)
-                if (ltype(l) == istsoil .or. urbpoi(l) .or. ltype(l) == istcrop) then
-                   w%waterstate_inst%h2osoi_liq_col(c,1) = &
-                        w%waterstate_inst%h2osoi_liq_col(c,1) + zwliq(wi,c)
-                end if
+                w%waterstate_inst%h2osno_no_layers_col(c)    = zwice(wi,c)
 
+                w%waterstate_inst%h2osno_liq_residual_col(c) = zwliq(wi,c)
+                
                 end associate
              end do
 
@@ -2392,69 +2391,67 @@ contains
           do i = msn_old(c)+1,0
              if ((frac_sno_fluxes(c)*dz(c,i) < dzminloc(mssi(c))) .or. &
                   ((h2osoi_ice_bulk(c,i) + h2osoi_liq_bulk(c,i))/(frac_sno_fluxes(c)*dz(c,i)) < 50._r8)) then
+
                 if (i == snl(c)+1) then
                    ! If top node is removed, combine with bottom neighbor.
-                   neibor = i + 1
+                   j_dst = i + 1
+                   j_src = i
                 else if (i == 0) then
-                   ! If the bottom neighbor is not snow, combine with the top neighbor.
-                   neibor = i - 1
+                   ! If the bottom node is removed, combine with upper neighbor.
+                   j_dst = i
+                   j_src = i - 1
                 else
                    ! If none of the above special cases apply, combine with the thinnest neighbor
-                   neibor = i + 1
-                   if ((dz(c,i-1)+dz(c,i)) < (dz(c,i+1)+dz(c,i))) neibor = i-1
-                end if
-
-                ! Node l and j are combined and stored as node j.
-                if (neibor > i) then
-                   j = neibor
-                   l = i
-                else
-                   j = i
-                   l = neibor
+                   if ( dz(c,i-1) < dz(c,i+1) ) then
+                      j_dst = i
+                      j_src = i-1
+                   else
+                      j_dst = i + 1
+                      j_src = i
+                   endif
                 end if
 
                 ! this should be included in 'Combo' for consistency,
                 ! but functionally it is the same to do it here
-                mss_bcphi(c,j)=mss_bcphi(c,j)+mss_bcphi(c,l)
-                mss_bcpho(c,j)=mss_bcpho(c,j)+mss_bcpho(c,l)
-                mss_ocphi(c,j)=mss_ocphi(c,j)+mss_ocphi(c,l)
-                mss_ocpho(c,j)=mss_ocpho(c,j)+mss_ocpho(c,l)
-                mss_dst1(c,j)=mss_dst1(c,j)+mss_dst1(c,l)
-                mss_dst2(c,j)=mss_dst2(c,j)+mss_dst2(c,l)
-                mss_dst3(c,j)=mss_dst3(c,j)+mss_dst3(c,l)
-                mss_dst4(c,j)=mss_dst4(c,j)+mss_dst4(c,l)
+                mss_bcphi(c,j_dst)=mss_bcphi(c,j_dst)+mss_bcphi(c,j_src)
+                mss_bcpho(c,j_dst)=mss_bcpho(c,j_dst)+mss_bcpho(c,j_src)
+                mss_ocphi(c,j_dst)=mss_ocphi(c,j_dst)+mss_ocphi(c,j_src)
+                mss_ocpho(c,j_dst)=mss_ocpho(c,j_dst)+mss_ocpho(c,j_src)
+                mss_dst1(c,j_dst)=mss_dst1(c,j_dst)+mss_dst1(c,j_src)
+                mss_dst2(c,j_dst)=mss_dst2(c,j_dst)+mss_dst2(c,j_src)
+                mss_dst3(c,j_dst)=mss_dst3(c,j_dst)+mss_dst3(c,j_src)
+                mss_dst4(c,j_dst)=mss_dst4(c,j_dst)+mss_dst4(c,j_src)
 
                 ! mass-weighted combination of effective grain size:
-                snw_rds(c,j) = (snw_rds(c,j)*(h2osoi_liq_bulk(c,j)+h2osoi_ice_bulk(c,j)) + &
-                     snw_rds(c,l)*(h2osoi_liq_bulk(c,l)+h2osoi_ice_bulk(c,l))) / &
-                     (h2osoi_liq_bulk(c,j)+h2osoi_ice_bulk(c,j)+h2osoi_liq_bulk(c,l)+h2osoi_ice_bulk(c,l))
+                snw_rds(c,j_dst) = (snw_rds(c,j_dst)*(h2osoi_liq_bulk(c,j_dst)+h2osoi_ice_bulk(c,j_dst)) + &
+                     snw_rds(c,j_src)*(h2osoi_liq_bulk(c,j_src)+h2osoi_ice_bulk(c,j_src))) / &
+                     (h2osoi_liq_bulk(c,j_dst)+h2osoi_ice_bulk(c,j_dst)+h2osoi_liq_bulk(c,j_src)+h2osoi_ice_bulk(c,j_src))
 
-                call Combo (dz(c,j), h2osoi_liq_bulk(c,j), h2osoi_ice_bulk(c,j), &
-                     t_soisno(c,j), dz(c,l), h2osoi_liq_bulk(c,l), h2osoi_ice_bulk(c,l), t_soisno(c,l) )
+                call Combo (dz(c,j_dst), h2osoi_liq_bulk(c,j_dst), h2osoi_ice_bulk(c,j_dst), &
+                     t_soisno(c,j_dst), dz(c,j_src), h2osoi_liq_bulk(c,j_src), h2osoi_ice_bulk(c,j_src), t_soisno(c,j_src) )
 
                 ! Bulk already combined in Combo; here we just need to loop over tracers
                 ! and do a similar combination for them.
                 do wi = water_inst%tracers_beg, water_inst%tracers_end
                    associate(w => water_inst%bulk_and_tracers(wi))
 
-                   w%waterstate_inst%h2osoi_ice_col(c,j) = &
-                        w%waterstate_inst%h2osoi_ice_col(c,j) + w%waterstate_inst%h2osoi_ice_col(c,l)
-                   w%waterstate_inst%h2osoi_liq_col(c,j) = &
-                        w%waterstate_inst%h2osoi_liq_col(c,j) + w%waterstate_inst%h2osoi_liq_col(c,l)
+                   w%waterstate_inst%h2osoi_ice_col(c,j_dst) = &
+                        w%waterstate_inst%h2osoi_ice_col(c,j_dst) + w%waterstate_inst%h2osoi_ice_col(c,j_src)
+                   w%waterstate_inst%h2osoi_liq_col(c,j_dst) = &
+                        w%waterstate_inst%h2osoi_liq_col(c,j_dst) + w%waterstate_inst%h2osoi_liq_col(c,j_src)
 
                    end associate
                 end do
 
                 ! Now shift all elements above this down one.
-                if (j-1 > snl(c)+1) then
+                if (j_dst-1 > snl(c)+1) then
 
-                   do k = j-1, snl(c)+2, -1
+                   do k = j_dst-1, snl(c)+2, -1
                       do wi = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
                          associate(w => water_inst%bulk_and_tracers(wi))
 
                          w%waterstate_inst%h2osoi_ice_col(c,k) = w%waterstate_inst%h2osoi_ice_col(c,k-1)
                          w%waterstate_inst%h2osoi_liq_col(c,k) = w%waterstate_inst%h2osoi_liq_col(c,k-1)
-
                          end associate
                       end do
 
@@ -2473,7 +2470,7 @@ contains
                       dz(c,k) = dz(c,k-1)
                    end do
                 end if
-
+                
                 ! Decrease the number of snow layers
                 snl(c) = snl(c) + 1
                 if (snl(c) >= -1) EXIT
@@ -2950,6 +2947,51 @@ contains
     end associate
 
   end subroutine ZeroEmptySnowLayers
+
+  !-----------------------------------------------------------------------
+  subroutine SetLiqSnowRemoval(bounds, &!num_c, filter_c, &
+       num_snowc, filter_snowc, num_nosnowc, filter_nosnowc, &
+       h2osno_liq_residual, qflx_h2osno_liq_residual)
+    !
+    ! !DESCRIPTION:
+    ! Convert residual liquid snow water to flux for input to land surface
+    ! In order to apply this flux to the surface concurrently with other fluxes, the residual liquid water is carried over from the previous timestep, and transfered from the h2osno_liq_residual pool to the surface via qflx_h2osno_liq_residual.
+    !
+    ! !ARGUMENTS:
+    type(bounds_type), intent(in)    :: bounds
+    integer          , intent(in)    :: num_snowc
+    integer          , intent(in)    :: filter_snowc(:)
+    integer          , intent(in)    :: num_nosnowc
+    integer          , intent(in)    :: filter_nosnowc(:)
+    real(r8)         , intent(inout) :: h2osno_liq_residual( bounds%begc: )
+    real(r8)         , intent(inout) :: qflx_h2osno_liq_residual( bounds%begc: )
+    !
+    ! !LOCAL VARIABLES:
+    integer  :: fc, c
+    real(r8) :: dtime ! land model time step (sec)
+
+    character(len=*), parameter :: subname = 'SetLiqSnowRemoval'
+    !-----------------------------------------------------------------------
+
+    SHR_ASSERT_FL((ubound(h2osno_liq_residual, 1) == bounds%endc), sourcefile, __LINE__)
+    SHR_ASSERT_FL((ubound(qflx_h2osno_liq_residual, 1) == bounds%endc), sourcefile, __LINE__)
+
+    dtime = get_step_size_real()
+      
+    ! Because h2osno_liq_residual is from previous time step, snow filter may have changed; therefore loop over both filters
+    do fc = 1, num_snowc
+       c = filter_snowc(fc)
+       qflx_h2osno_liq_residual(c) = h2osno_liq_residual(c)/dtime
+       h2osno_liq_residual(c)      = 0._r8
+    end do
+
+    do fc = 1, num_nosnowc
+       c = filter_nosnowc(fc)
+       qflx_h2osno_liq_residual(c) = h2osno_liq_residual(c)/dtime
+       h2osno_liq_residual(c)      = 0._r8
+    enddo
+          
+  end subroutine SetLiqSnowRemoval
 
   !-----------------------------------------------------------------------
   subroutine InitSnowLayers (bounds, snow_depth)

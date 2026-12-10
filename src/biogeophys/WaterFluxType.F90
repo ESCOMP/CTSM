@@ -81,7 +81,7 @@ module WaterFluxType
      real(r8), pointer :: qflx_drain_perched_col   (:)   ! col sub-surface runoff from perched wt (mm H2O /s)                                                                                                      
      real(r8), pointer :: qflx_top_soil_col        (:)   ! col net water input into soil from top (mm/s)
      real(r8), pointer :: qflx_floodc_col          (:)   ! col flood water flux at column level
-     real(r8), pointer :: qflx_sl_top_soil_col     (:)   ! col liquid water + ice from layer above soil to top soil layer or sent to qflx_qrgwl (mm H2O/s)
+     real(r8), pointer :: qflx_h2osno_liq_residual_col(:)   ! col liquid water from removal of explicit snowpack (mm H2O/s)
      real(r8), pointer :: qflx_snomelt_col         (:)   ! col snow melt (mm H2O /s)
      real(r8), pointer :: qflx_qrgwl_col           (:)   ! col qflx_surf at glaciers, wetlands, lakes
      real(r8), pointer :: qflx_runoff_col          (:)   ! col total runoff (qflx_drain+qflx_surf+qflx_qrgwl) (mm H2O /s)
@@ -327,7 +327,7 @@ contains
     call AllocateVar1d(var = this%qflx_floodc_col, name = 'qflx_floodc_col', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_column)
-    call AllocateVar1d(var = this%qflx_sl_top_soil_col, name = 'qflx_sl_top_soil_col', &
+    call AllocateVar1d(var = this%qflx_h2osno_liq_residual_col, name = 'qflx_h2osno_liq_residual_col', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_column)
     call AllocateVar1d(var = this%qflx_runoff_col, name = 'qflx_runoff_col', &
@@ -897,7 +897,8 @@ contains
     this%qflx_liqevap_from_top_layer_col(bounds%begc:bounds%endc) = 0.0_r8
     this%qflx_liqdew_to_top_layer_col(bounds%begc:bounds%endc)    = 0.0_r8
     this%qflx_soliddew_to_top_layer_col (bounds%begc:bounds%endc) = 0.0_r8
-    this%qflx_snow_drain_col(bounds%begc:bounds%endc)  = 0._r8
+    this%qflx_snow_drain_col(bounds%begc:bounds%endc)             = 0.0_r8
+    this%qflx_h2osno_liq_residual_col(bounds%begc:bounds%endc)    = 0.0_r8
 
     ! This variable only gets set in the hydrology filter; need to initialize it to 0 for
     ! the sake of columns outside this filter

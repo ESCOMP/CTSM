@@ -199,7 +199,8 @@ contains
             qflx_drain_perched(c) = 0._r8
             qflx_surf(c)          = 0._r8
             qflx_infl(c)          = 0._r8
-            qflx_qrgwl(c) = forc_rain(c) + forc_snow(c) + qflx_floodg(g) - qflx_evap_tot(c) - qflx_snwcp_ice(c) - &
+            qflx_qrgwl(c) = forc_rain(c) + forc_snow(c) + qflx_floodg(g) - &
+                 qflx_evap_tot(c) - qflx_snwcp_ice(c) - &
                  qflx_snwcp_discarded_ice(c) - qflx_snwcp_discarded_liq(c) - &
                  (endwb(c)-begwb(c))/dtime
 
