@@ -2177,9 +2177,9 @@ contains
 
       do fc = 1, num_hydrologyc
          c = filter_hydrologyc(fc)
-         jwt(c) = nlevsoi
+         jwt(c) = nbedrock(c)
          ! allow jwt to equal zero when zwt is in top layer
-         do j = 1,nlevsoi
+         do j = 1,nbedrock(c)
             if(zwt(c) <= zi(c,j)) then
                jwt(c) = j-1
                exit
@@ -2250,8 +2250,8 @@ contains
                   endif
                endif
                ! locate stream channel bottom
-               jsc(c) = nlevsoi
-               do j = 1,nlevsoi
+               jsc(c) = nbedrock(c)
+               do j = 1,nbedrock(c)
                   if(stream_channel_depth <= zi(c,j)) then
                      jsc(c) = j
                      exit
