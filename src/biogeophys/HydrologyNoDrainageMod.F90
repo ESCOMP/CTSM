@@ -639,7 +639,7 @@ contains
               num_hydrologyc, filter_hydrologyc, &
               sucsat(bounds%begc:bounds%endc,1:nlevgrnd), bsw(bounds%begc:bounds%endc,1:nlevgrnd), &
               watsat(bounds%begc:bounds%endc,1:nlevgrnd), h2osoi_vol(bounds%begc:bounds%endc,1:nlevgrnd), &
-              z(bounds%begc:bounds%endc,1:nlevgrnd), dz(bounds%begc:bounds%endc,1:nlevgrnd), &
+              zi(bounds%begc:bounds%endc,1:nlevgrnd), dz(bounds%begc:bounds%endc,1:nlevgrnd), &
               wf(bounds%begc:bounds%endc))
 
          ! Water content as fraction of whc down to a depth of 0.17 m.
@@ -648,7 +648,7 @@ contains
               num_hydrologyc, filter_hydrologyc, &
               sucsat(bounds%begc:bounds%endc,1:nlevgrnd), bsw(bounds%begc:bounds%endc,1:nlevgrnd), &
               watsat(bounds%begc:bounds%endc,1:nlevgrnd), h2osoi_vol(bounds%begc:bounds%endc,1:nlevgrnd), &
-              z(bounds%begc:bounds%endc,1:nlevgrnd), dz(bounds%begc:bounds%endc,1:nlevgrnd), &
+              zi(bounds%begc:bounds%endc,1:nlevgrnd), dz(bounds%begc:bounds%endc,1:nlevgrnd), &
               wf2(bounds%begc:bounds%endc))
   !    end if
 
@@ -682,7 +682,7 @@ contains
   subroutine SoilWaterAsFracHoldingCapToDepth(bounds, &
        max_depth, &
        num_hydrologyc, filter_hydrologyc, &
-       sucsat, bsw, watsat, h2osoi_vol, z, dz, &
+       sucsat, bsw, watsat, h2osoi_vol, zi, dz, &
        water_frac)
     !
     ! !DESCRIPTION:
@@ -702,7 +702,7 @@ contains
     real(r8), intent(in) :: bsw(bounds%begc:, 1:)    ! Clapp and Hornberger "b"
     real(r8), intent(in) :: watsat(bounds%begc:, 1:) ! volumetric soil water at saturation (porosity)
     real(r8), intent(in) :: h2osoi_vol(bounds%begc:, 1:) ! volumetric soil water (0<=h2osoi_vol<=watsat) [m3/m3]
-    real(r8), intent(in) :: z(bounds%begc:, 1:) ! layer depth (m)
+    real(r8), intent(in) :: zi(bounds%begc:, 1:) ! interface level below a "z" level (m)
     real(r8), intent(in) :: dz(bounds%begc:, 1:) ! layer thickness depth (m)
     ! RESULT
     real(r8), intent(out) :: water_frac(bounds%begc:)  ! soil water content as fraction of water holding capacity
@@ -720,7 +720,7 @@ contains
     SHR_ASSERT_ALL_FL((ubound(bsw) == (/bounds%endc, nlevgrnd/)), sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(watsat) == (/bounds%endc, nlevgrnd/)), sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(h2osoi_vol) == (/bounds%endc, nlevgrnd/)), sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(z) == (/bounds%endc, nlevgrnd/)), sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(zi) == (/bounds%endc, nlevgrnd/)), sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(dz) == (/bounds%endc, nlevgrnd/)), sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(water_frac) == (/bounds%endc/)), sourcefile, __LINE__)
 
@@ -736,7 +736,7 @@ contains
     do j = 1, nlevgrnd
        do fc = 1, num_hydrologyc
           c = filter_hydrologyc(fc)
-          if (z(c,j)+0.5_r8*dz(c,j) <= max_depth) then
+          if (zi(c,j) <= max_depth) then
              watdry = watsat(c,j) * (316230._r8/sucsat(c,j)) ** (-1._r8/bsw(c,j))
              rwat(c) = rwat(c) + (h2osoi_vol(c,j)-watdry) * dz(c,j)
              swat(c) = swat(c) + (watsat(c,j)    -watdry) * dz(c,j)
