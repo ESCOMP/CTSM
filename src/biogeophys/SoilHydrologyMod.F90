@@ -2148,7 +2148,7 @@ contains
 
        do fc = 1, num_hydrologyc
           c = filter_hydrologyc(fc)
-          qflx_drain(c)    = 0._r8
+          qflx_drain(c)    = 0._r8 
           qflx_rsub_sat(c) = 0._r8
           drainage(c)      = 0._r8
           qflx_latflow_in(c) = 0._r8
@@ -2177,9 +2177,9 @@ contains
 
       do fc = 1, num_hydrologyc
          c = filter_hydrologyc(fc)
-         jwt(c) = nlevsoi
+         jwt(c) = nbedrock(c)
          ! allow jwt to equal zero when zwt is in top layer
-         do j = 1,nlevsoi
+         do j = 1,nbedrock(c)
             if(zwt(c) <= zi(c,j)) then
                jwt(c) = j-1
                exit
@@ -2249,6 +2249,36 @@ contains
                      head_gradient = head_gradient - 1._r8/k_anisotropic
                   endif
                endif
+<<<<<<< HEAD
+||||||| merged common ancestors
+<<<<<<<<< Temporary merge branch 1
+               ! locate stream channel bottom
+               jsc(c) = nlevsoi
+               do j = 1,nlevsoi
+                  if(stream_channel_depth <= zi(c,j)) then
+                     jsc(c) = j
+                     exit
+                  end if
+               enddo
+               ! select minimum value of ice impedance
+               ice_imped_stream(c) = minval(ice_imped(c,1:jsc(c)))
+||||||||| 72209e4a8
+=========
+=======
+<<<<<<< HEAD
+               ! locate stream channel bottom
+               jsc(c) = nbedrock(c)
+               do j = 1,nbedrock(c)
+                  if(stream_channel_depth <= zi(c,j)) then
+                     jsc(c) = j
+                     exit
+                  end if
+               enddo
+               ! select minimum value of ice impedance
+               ice_imped_stream(c) = minval(ice_imped(c,1:jsc(c)))
+||||||| 72209e4a8
+=======
+>>>>>>> 3a1b517e0ccff4bebdb12b4505fd2f63a40cb3a1
                ! locate stream channel bottom
                jsc(c) = nbedrock(c)
                do j = 1,nbedrock(c)
@@ -2259,6 +2289,12 @@ contains
                enddo
                ! select minimum value of ice impedance
                ice_imped_stream(c) = minval(ice_imped(c,1:jsc(c)))
+<<<<<<< HEAD
+||||||| merged common ancestors
+>>>>>>>>> Temporary merge branch 2
+=======
+>>>>>>> f07a81bb7c103363752d5e24beaa768c886b8b5a
+>>>>>>> 3a1b517e0ccff4bebdb12b4505fd2f63a40cb3a1
             else
                call endrun(msg="head_gradient_method must be kinematic or darcy"//errmsg(sourcefile, __LINE__))  
             end if
