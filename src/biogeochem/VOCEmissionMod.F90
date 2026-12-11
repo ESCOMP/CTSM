@@ -1038,7 +1038,7 @@ contains
     ! Activity factor for leaf age (Guenther et al., 2006)
     !-----------------------------
     ! If not CNDV elai is constant therefore gamma_a=1.0
-    ! gamma_a set to unity for evergreens (Patches 1, 2, 4, 5)
+    ! gamma_a set to unity for evergreens (PFTs 1, 2, 4, 5 and 9)
     ! Note that we assume here that the time step is shorter than the number of
     !days after budbreak required to induce isoprene emissions (ti=12 days) and
     ! the number of days after budbreak to reach peak emission (tm=28 days)
@@ -1055,7 +1055,8 @@ contains
     real(r8) :: elai_prev               ! lai for previous timestep
     real(r8) :: fnew, fgro, fmat, fold  ! fractions of leaves at different phenological stages
     !-----------------------------------------------------------------------
-    if ( (ivt_in == ndllf_dcd_brl_tree) .or. (ivt_in >= nbrdlf_dcd_trp_tree) ) then  ! non-evergreen
+    if ( ((ivt_in == ndllf_dcd_brl_tree) .or. (ivt_in >= nbrdlf_dcd_trp_tree)) &
+         .and. (ivt_in /= nbrdlf_evr_shrub) ) then  ! non-evergreen
 
        if ( (elai240_in > 0.0_r8) .and. (elai240_in < 1.e30_r8) )then
           elai_prev = 2._r8*elai240_in-elai_in  ! have accumulated average lai over last 10 days
