@@ -2148,7 +2148,7 @@ contains
 
        do fc = 1, num_hydrologyc
           c = filter_hydrologyc(fc)
-          qflx_drain(c)    = 0._r8 
+          qflx_drain(c)    = 0._r8
           qflx_rsub_sat(c) = 0._r8
           drainage(c)      = 0._r8
           qflx_latflow_in(c) = 0._r8
@@ -2250,9 +2250,9 @@ contains
                   endif
                endif
                ! locate stream channel bottom
-               jsc(c) = nlevsoi
-               do j = 1,nlevsoi
-                  if(stream_channel_depth <= zi(c,j)) then
+               jsc(c) = nbedrock(c)
+               do j = 1,nbedrock(c)
+                  if( (stream_channel_depth) <= zi(c,j)) then
                      jsc(c) = j
                      exit
                   end if
