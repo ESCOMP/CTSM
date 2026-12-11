@@ -47,3 +47,7 @@ fi
 ./xmlchange PIO_TYPENAME=netcdf
 
 ./xmlchange NEONVERSION="v2"
+
+if [[ $compset =~ ^2000 ]]; then
+  echo "orb_iyear = 2018" >> user_nl_cpl
+fi
