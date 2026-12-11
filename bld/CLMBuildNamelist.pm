@@ -623,9 +623,8 @@ sub process_namelist_user_input {
   my ($opts, $nl_flags, $definition, $defaults, $nl, $cfg, $envxml_ref, $physv) = @_;
 
   # Get the inputs that will be coming from the user...
-  my %namelist_opts_vars;
-  process_namelist_commandline_namelist($opts, $definition, $nl, $envxml_ref, \%namelist_opts_vars);
-  process_namelist_commandline_infile($opts, $definition, $nl, $envxml_ref, \%namelist_opts_vars);
+  process_namelist_commandline_namelist($opts, $definition, $nl, $envxml_ref);
+  process_namelist_commandline_infile($opts, $definition, $nl, $envxml_ref);
 
   # Apply the commandline options and make sure the user didn't change it above
   process_namelist_commandline_options($opts, $nl_flags, $definition, $defaults, $nl, $envxml_ref, $physv);
@@ -1524,7 +1523,7 @@ sub setup_cmdl_vichydro {
 
 sub process_namelist_commandline_namelist {
   # Process the commandline '-namelist' arg.
-    my ($opts, $definition, $nl, $envxml_ref, $namelist_opts_vars, %settings) = @_;
+    my ($opts, $definition, $nl, $envxml_ref, %settings) = @_;
 
   if (defined $opts->{'namelist'}) {
     # Parse commandline namelist
@@ -1542,19 +1541,40 @@ sub process_namelist_commandline_namelist {
     # Merge input values into namelist.  Previously specified values have higher precedence
     # and are not overwritten.
     $nl->merge_nl($nl_arg_valid);
-    foreach my $group ($nl_arg_valid->get_group_names()) {
-      foreach my $var ($nl_arg_valid->get_variable_names($group)) {
-        next if $var eq 'start_ymd';
-        $namelist_opts_vars->{"${group}::${var}"} = 1;
-      }
+
+  }
+}
+sub get_namelist_opts_vars {
+  # Return a dict ("group::var" => 1) of the variables set in the
+  # CLM_NAMELIST_OPTS env_run XML variable, or undef if unset/empty.
+  my ($definition, $envxml_ref) = @_;
+
+  my $opts_str = $envxml_ref->{'CLM_NAMELIST_OPTS'};
+  return undef if ( ! defined($opts_str) || $opts_str =~ /^\s*$/ );
+
+  # The raw XML value is a bare var=val string; wrap it in a group the way
+  # cime_config/buildnml does before passing it to build-namelist.
+  my $nl_opts = Build::Namelist->new("&clm_inparm $opts_str /");
+
+  my $nl_opts_valid;
+  eval { $nl_opts_valid = $definition->validate($nl_opts); };
+  if ($@) {
+    $log->fatal_error("Invalid namelist variable in CLM_NAMELIST_OPTS.\n $@");
+  }
+  expand_xml_variables_in_namelist( $nl_opts_valid, $envxml_ref );
+
+  my %vars;
+  foreach my $group ($nl_opts_valid->get_group_names()) {
+    foreach my $var ($nl_opts_valid->get_variable_names($group)) {
+      $vars{"${group}::${var}"} = 1;
     }
   }
+  return \%vars;
 }
 
 sub process_namelist_infile {
    my ($definition, $nl, $envxml_ref, $infile, %settings) = @_;
    my $check_conflicts = delete $settings{'check_namelist_opts_conflicts'};
-   my $namelist_opts_vars = delete $settings{'namelist_opts_vars'};
 
    # Make sure a valid file was found
    if (    -f "$infile" ) {
@@ -1577,20 +1597,24 @@ sub process_namelist_infile {
    # Die if the user set the same variable via CLM_NAMELIST_OPTS (-namelist)
    # and this user infile (user_nl_clm). Skip finidat/nrevsn: buildnml injects
    # those into the combined infile for branch/hybrid runs.
-   if ($check_conflicts && $namelist_opts_vars) {
-      my @conflicts;
-      foreach my $group ($nl_infile_valid->get_group_names()) {
-         foreach my $var ($nl_infile_valid->get_variable_names($group)) {
-            next if $var eq 'finidat' || $var eq 'nrevsn';
-            push @conflicts, "$var (in group &$group)" if $namelist_opts_vars->{"${group}::${var}"};
+   if ($check_conflicts) {
+      my $namelist_opts_vars = get_namelist_opts_vars($definition, $envxml_ref);
+      if ($namelist_opts_vars) {
+         my @conflicts;
+         foreach my $group ($nl_infile_valid->get_group_names()) {
+            foreach my $var ($nl_infile_valid->get_variable_names($group)) {
+               next if $var eq 'finidat' || $var eq 'nrevsn';
+               push @conflicts, "$var (in group &$group)" 
+                  if $namelist_opts_vars->{"${group}::${var}"};
+            }
          }
-      }
-      if (@conflicts) {
-         $log->fatal_error(
-            "The following namelist item(s) are set in BOTH CLM_NAMELIST_OPTS and user_nl_clm:\n" .
-            "  " . join("\n  ", @conflicts) . "\n" .
-            "Remove the setting from one or the other (change CLM_NAMELIST_OPTS or edit user_nl_clm)."
-         );
+         if (@conflicts) {
+            $log->fatal_error(
+               "The following namelist item(s) are set in BOTH CLM_NAMELIST_OPTS and user_nl_clm:\n" .
+               "  " . join("\n  ", @conflicts) . "\n" .
+               "Remove the setting from one or the other (change CLM_NAMELIST_OPTS or edit user_nl_clm)."
+            );
+         }
       }
    }
    # Merge input values into namelist.  Previously specified values have higher precedence
@@ -1602,14 +1626,12 @@ sub process_namelist_infile {
 
 sub process_namelist_commandline_infile {
   # Process the commandline '-infile' arg.
-  my ($opts, $definition, $nl, $envxml_ref, $namelist_opts_vars) = @_;
+  my ($opts, $definition, $nl, $envxml_ref) = @_;
 
   if (defined $opts->{'infile'}) {
     my @infiles = split( /,/, $opts->{'infile'} );
     foreach my $infile ( @infiles ) {
-      process_namelist_infile( $definition, $nl, $envxml_ref, $infile,
-                               check_namelist_opts_conflicts => 1,
-                               namelist_opts_vars => $namelist_opts_vars );
+      process_namelist_infile( $definition, $nl, $envxml_ref, $infile, check_namelist_opts_conflicts => 1 );
     }
   }
 }
