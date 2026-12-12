@@ -2249,36 +2249,6 @@ contains
                      head_gradient = head_gradient - 1._r8/k_anisotropic
                   endif
                endif
-<<<<<<< HEAD
-||||||| merged common ancestors
-<<<<<<<<< Temporary merge branch 1
-               ! locate stream channel bottom
-               jsc(c) = nlevsoi
-               do j = 1,nlevsoi
-                  if(stream_channel_depth <= zi(c,j)) then
-                     jsc(c) = j
-                     exit
-                  end if
-               enddo
-               ! select minimum value of ice impedance
-               ice_imped_stream(c) = minval(ice_imped(c,1:jsc(c)))
-||||||||| 72209e4a8
-=========
-=======
-<<<<<<< HEAD
-               ! locate stream channel bottom
-               jsc(c) = nbedrock(c)
-               do j = 1,nbedrock(c)
-                  if(stream_channel_depth <= zi(c,j)) then
-                     jsc(c) = j
-                     exit
-                  end if
-               enddo
-               ! select minimum value of ice impedance
-               ice_imped_stream(c) = minval(ice_imped(c,1:jsc(c)))
-||||||| 72209e4a8
-=======
->>>>>>> 3a1b517e0ccff4bebdb12b4505fd2f63a40cb3a1
                ! locate stream channel bottom
                jsc(c) = nbedrock(c)
                do j = 1,nbedrock(c)
@@ -2289,12 +2259,6 @@ contains
                enddo
                ! select minimum value of ice impedance
                ice_imped_stream(c) = minval(ice_imped(c,1:jsc(c)))
-<<<<<<< HEAD
-||||||| merged common ancestors
->>>>>>>>> Temporary merge branch 2
-=======
->>>>>>> f07a81bb7c103363752d5e24beaa768c886b8b5a
->>>>>>> 3a1b517e0ccff4bebdb12b4505fd2f63a40cb3a1
             else
                call endrun(msg="head_gradient_method must be kinematic or darcy"//errmsg(sourcefile, __LINE__))  
             end if
