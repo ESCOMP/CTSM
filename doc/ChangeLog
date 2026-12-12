@@ -22,16 +22,10 @@ List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
 Notes of particular relevance for users
 ---------------------------------------
 
-Caveats for users (e.g., need to interpolate initial conditions):
-
-Contributors: @swensosc
+Contributors: @ekluzek
 
 Notes of particular relevance for developers:
 ---------------------------------------------
-
-Caveats for developers (e.g., code that is duplicated that requires double maintenance):
-
-Changes to tests or testing:
 
 Testing summary: regular
 ----------------
@@ -44,7 +38,6 @@ Testing summary: regular
 
 If the tag used for baseline comparisons was NOT the previous tag, note that here:
 
-
 Answer changes
 --------------
 
@@ -53,19 +46,20 @@ Changes answers relative to baseline:  Yes!
   Summarize any changes to answers, i.e.,
     - what code configurations: All
     - what platforms/compilers: All
-    - nature of change: same climate, less baseflow
+    - nature of change: same climate, slightly lower baseflow and water table depth
 
    If this tag changes climate list the run(s) done to evaluate the new
    climate. Preferably in https://github.com/NCAR/LMWG_dev (or give details below)
        - LMWG_dev issue number(s):
-
-       - details (casename, machine, user, link to plots etc.) [if not in LMWG_dev]
+           #195
+       - https://webext.cgd.ucar.edu/swensosc/ADF_unstruct_imped_fix_all_mods/plots/imped_fix_1980_2019_vs_control_1980_2009/website/
 
 Other details
 -------------
 
 Pull Requests that document the changes (include PR ids):
 (https://github.com/ESCOMP/ctsm/pull)
+    tsm5.4.073: Ice imped bugfix #4316
 
 ===============================================================
 ===============================================================
