@@ -1306,10 +1306,14 @@ contains
            if( .not. (kmo == 1 .and. kda == 1 .and. mcsec == 0) )then
               if( trotr1_col(c)+trotr2_col(c) > 0.6_r8 .and. dtrotr_col(c) > 0._r8 .and. &
                    lfc(c) > 0._r8 .and. fbac1(c) == 0._r8) then
-                 lfc2(c) = max(0._r8, min(lfc(c), (farea_burned(c)-baf_crop(c) - &
-                      baf_peatf(c))/2.0_r8*dt))/(dtrotr_col(c)*dayspyr*secspday/dt)/dt
-                 lfc(c)  = lfc(c) - max(0._r8, min(lfc(c), (farea_burned(c)-baf_crop(c) - &
-                      baf_peatf(c))*dt/2.0_r8))
+                 ! Only deforestation fire consumes the conversion-region fuel lfc. Here
+                 ! fbac1 == 0, so fbac holds the natural, crop and peat burned area and
+                 ! farea_burned - fbac is the deforestation fire alone. (Li2024 allows
+                 ! lightning fires in tropical closed forests, so farea_burned - baf_crop -
+                 ! baf_peatf would also count natural fire.)
+                 lfc2(c) = max(0._r8, min(lfc(c), (farea_burned(c)-fbac(c)) &
+                      /2.0_r8*dt))/(dtrotr_col(c)*dayspyr*secspday/dt)/dt
+                 lfc(c)  = lfc(c) - max(0._r8, min(lfc(c), (farea_burned(c)-fbac(c))*dt/2.0_r8))
               end if
            end if
         end do
