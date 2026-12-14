@@ -1,7 +1,7 @@
 ===============================================================
 Tag name: ctsm5.4.073
 Originator(s): Sean Swenson,UCAR/TSS,+1 303 497 1761
-Date: Fri Dec 11 02:00:33 PM MST 2026
+Date: Sun Dec 13 19:51:53 MST 2026
 One-line Summary: Ice impedance bugfix for baseflow
 
 Purpose and description of changes
@@ -18,6 +18,8 @@ Bugs fixed
 ----------
 
 List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
+  - Resolves ice impedance shouldn't be calculated in bedrock #4436
+  - Resolves ice impediance for hillslope model #4437
 
 Notes of particular relevance for users
 ---------------------------------------
@@ -59,7 +61,7 @@ Other details
 
 Pull Requests that document the changes (include PR ids):
 (https://github.com/ESCOMP/ctsm/pull)
-    tsm5.4.073: Ice imped bugfix #4316
+    ctsm5.4.073: Ice imped bugfix #4316
 
 ===============================================================
 ===============================================================
