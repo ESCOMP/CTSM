@@ -25,6 +25,12 @@ module TillageMod
   public :: clean_tillage_for_testing
   ! !PUBLIC DATA MEMBERS
   character(len=CS), public :: tillage_mode     ! off, low, high
+  ! Days past planting on which each tillage phase begins, and the first day past
+  ! planting after the last phase ends
+  integer, parameter, public :: tillage_phase1_first_dpp = 0
+  integer, parameter, public :: tillage_phase2_first_dpp = 15
+  integer, parameter, public :: tillage_phase3_first_dpp = 45
+  integer, parameter, public :: tillage_after_phases_dpp = 75
   !
   ! !PRIVATE DATA MEMBERS
   integer             :: tillage_intensity
@@ -253,26 +259,26 @@ contains
     phase = 0
 
     ! idop is huge(1) until a patch is first sown, which would make DaysPastPlanting
-    ! hugely negative and overflow idop+15 etc. in the original phase method. Do not till
+    ! hugely negative and overflow idop + the phase boundaries in the original phase method. Do not till
     ! patches without a valid planting date.
     if (idop < 1 .or. idop > 366) then
         phase = 0
     else if (use_original_tillage_phases) then
         day = get_curr_calday()
-        if (day >= idop .and. day < idop+15) then ! based on Point Chisel Tandem Disk multipliers
+        if (day >= idop+tillage_phase1_first_dpp .and. day < idop+tillage_phase2_first_dpp) then ! based on Point Chisel Tandem Disk multipliers
             phase = 1
-        else if (day >= idop+15 .and. day < idop+45) then ! based on Field and Row Cultivator multipliers
+        else if (day >= idop+tillage_phase2_first_dpp .and. day < idop+tillage_phase3_first_dpp) then ! based on Field and Row Cultivator multipliers
             phase = 2
-        else if (day >= idop+45 .and. day < idop+75) then ! based on Rod Weed Row Planter
+        else if (day >= idop+tillage_phase3_first_dpp .and. day < idop+tillage_after_phases_dpp) then ! based on Rod Weed Row Planter
             phase = 3
         end if
     else
         idpp = DaysPastPlanting(idop)
-        if (idpp >= 0 .and. idpp < 15) then ! based on Point Chisel Tandem Disk multipliers
+        if (idpp >= tillage_phase1_first_dpp .and. idpp < tillage_phase2_first_dpp) then ! based on Point Chisel Tandem Disk multipliers
             phase = 1
-        else if (idpp >= 15 .and. idpp < 45) then ! based on Field and Row Cultivator multipliers
+        else if (idpp >= tillage_phase2_first_dpp .and. idpp < tillage_phase3_first_dpp) then ! based on Field and Row Cultivator multipliers
             phase = 2
-        else if (idpp >= 45 .and. idpp < 75) then ! based on Rod Weed Row Planter
+        else if (idpp >= tillage_phase3_first_dpp .and. idpp < tillage_after_phases_dpp) then ! based on Rod Weed Row Planter
             phase = 3
         end if
     end if
