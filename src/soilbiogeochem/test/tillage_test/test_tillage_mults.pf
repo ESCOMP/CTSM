@@ -122,8 +122,8 @@ contains
     ! hugely negative, which the phase windows once mapped to phase 1, so never-sown
     ! patches got the strongest multipliers every time step.
     !
-    ! There is no origPhases twin: there, the result for idop = huge(1) depends on
-    ! integer overflow in idop+15 etc., which is not behavior worth pinning.
+    ! Twin of test_getTillMults_neverSown_noTill_origPhases: the same date and planting
+    ! date, differing only in use_original_tillage_phases.
     class(TestTillageMults), intent(inout) :: this
     integer, parameter :: idop_never_sown = huge(1)
 
@@ -133,6 +133,23 @@ contains
   end subroutine test_getTillMults_neverSown_noTill_dppPhases
 
   @Test
+  subroutine test_getTillMults_neverSown_noTill_origPhases(this)
+    ! A crop patch that has never been sown must not be tilled with the original phase method.
+    !
+    ! A never-sown patch has idop = huge(1), so without a validity check the original
+    ! method's idop+15, idop+45, and idop+75 overflow.
+    !
+    ! Twin of test_getTillMults_neverSown_noTill_dppPhases: the same date and planting
+    ! date, differing only in use_original_tillage_phases.
+    class(TestTillageMults), intent(inout) :: this
+    integer, parameter :: idop_never_sown = huge(1)
+
+    call this%set_up_tillage(use_original_tillage_phases=.true., month=midyear_month, dom=midyear_dom)
+
+    @assertEqual(1._r8, this%get_mults(idop_never_sown))
+  end subroutine test_getTillMults_neverSown_noTill_origPhases
+
+  @Test
   subroutine test_getTillMults_sowDateOutOfRange_noTill_dppPhases(this)
     ! A planting date just outside the valid calendar days must not be tilled when phases come from days past planting.
     !
@@ -140,6 +157,9 @@ contains
     ! both out-of-range dates would land in phase 1: DaysPastPlanting gives
     ! earlyyear_jday for idop = 0 and earlyyear_jday - 2 for idop = 367 (wrapping
     ! through days_per_year).
+    !
+    ! Twin of test_getTillMults_sowDateOutOfRange_noTill_origPhases: the same date and
+    ! planting dates, differing only in use_original_tillage_phases.
     class(TestTillageMults), intent(inout) :: this
     integer, parameter :: idop_below_range = 0
     integer, parameter :: idop_above_range = 367
@@ -149,6 +169,27 @@ contains
     @assertEqual(1._r8, this%get_mults(idop_below_range), message="idop below valid range")
     @assertEqual(1._r8, this%get_mults(idop_above_range), message="idop above valid range")
   end subroutine test_getTillMults_sowDateOutOfRange_noTill_dppPhases
+
+  @Test
+  subroutine test_getTillMults_sowDateOutOfRange_noTill_origPhases(this)
+    ! A planting date just outside the valid calendar days must not be tilled with the original phase method.
+    !
+    ! Valid idop is 1-366. Today is early in the year, so that without the range check
+    ! idop = 0 would land in phase 1: today is fewer than phase2_first_idpp days after
+    ! it. (idop = 367 is after today, which the original method treats as no tillage
+    ! with or without the check.)
+    !
+    ! Twin of test_getTillMults_sowDateOutOfRange_noTill_dppPhases: the same date and
+    ! planting dates, differing only in use_original_tillage_phases.
+    class(TestTillageMults), intent(inout) :: this
+    integer, parameter :: idop_below_range = 0
+    integer, parameter :: idop_above_range = 367
+
+    call this%set_up_tillage(use_original_tillage_phases=.true., month=earlyyear_month, dom=earlyyear_dom)
+
+    @assertEqual(1._r8, this%get_mults(idop_below_range), message="idop below valid range")
+    @assertEqual(1._r8, this%get_mults(idop_above_range), message="idop above valid range")
+  end subroutine test_getTillMults_sowDateOutOfRange_noTill_origPhases
 
   ! ------------------------------------------------------------------------------------
   ! Planting earlier in the same calendar year
