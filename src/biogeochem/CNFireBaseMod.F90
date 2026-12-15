@@ -71,6 +71,8 @@ module CNFireBaseMod
       real(r8) :: max_rh30_affecting_fuel = 90._r8     ! Value above which 30-day running relative humidity has no effect on fuel combustibility (%)
       real(r8) :: defo_fire_precip_thresh_bet = 4.0_r8     ! Max running mean daily precip (mm/d) allowing deforestation fire for broadleaf evergreen trees
       real(r8) :: defo_fire_precip_thresh_bdt = 1.8_r8     ! Max running mean daily precip (mm/d) allowing deforestation fire for broadleaf deciduous trees
+      real(r8) :: defo_fire_burns_per_conv_area = 2.0_r8  ! Number of times a deforestation conversion region must burn to reach maximum deforestation fire carbon emissions (unitless)
+                                                       ! Hard-coded approximation ("about twice" per "Deforestation fires" in the CLM Technical Note) based on fire emissions of up to 80% of the conversion flux, a tropical-tree conversion fraction of ~0.6, and stem combustion completeness of ~0.3. Not recomputed from pconv or cc_dstem, so changing those does not update it.
       real(r8) :: borpeat_fire_soilmoist_denom = 0.3  ! Denominator of exponential in soil moisture term of equation relating that and temperature to boreal peat fire (unitless)
       real(r8) :: nonborpeat_fire_precip_denom = 1.0  ! Denominator of precipitation in equation relating that to non-boreal peat fire (unitless)
       end type
@@ -597,6 +599,7 @@ contains
 
          cmb_cmplt_fact_litter               => cnfire_const%cmb_cmplt_fact_litter                                , & ! Input:  [real(r8) (:)     ]  Combustion completion factor for litter (unitless)
          cmb_cmplt_fact_cwd                  => cnfire_const%cmb_cmplt_fact_cwd                                   , & ! Input:  [real(r8) (:)     ]  Combustion completion factor for CWD (unitless)
+         defo_fire_burns_per_conv_area       => cnfire_const%defo_fire_burns_per_conv_area                        , & ! Input:  [real(r8)         ]  Number of times a deforestation conversion region must burn to reach maximum deforestation fire carbon emissions (unitless)
          
          nind                                => dgvs_inst%nind_patch                                              , & ! Input:  [real(r8) (:)     ]  number of individuals (#/m2)                      
          
@@ -1312,8 +1315,8 @@ contains
                  ! lightning fires in tropical closed forests, so farea_burned - baf_crop -
                  ! baf_peatf would also count natural fire.)
                  lfc2(c) = max(0._r8, min(lfc(c), (farea_burned(c)-fbac(c)) &
-                      /2.0_r8*dt))/(dtrotr_col(c)*dayspyr*secspday/dt)/dt
-                 lfc(c)  = lfc(c) - max(0._r8, min(lfc(c), (farea_burned(c)-fbac(c))*dt/2.0_r8))
+                      /defo_fire_burns_per_conv_area*dt))/(dtrotr_col(c)*dayspyr*secspday/dt)/dt
+                 lfc(c)  = lfc(c) - max(0._r8, min(lfc(c), (farea_burned(c)-fbac(c))*dt/defo_fire_burns_per_conv_area))
               end if
            end if
         end do
