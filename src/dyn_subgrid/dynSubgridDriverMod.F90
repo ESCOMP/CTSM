@@ -278,7 +278,7 @@ contains
        ! is_beg_curr_year check of this block is mostly redundant. However, it serves the
        ! following purposes:
        !
-       ! (1) Avoiding unnecessary work
+       ! (1) Avoiding unnecessary work (the update was done every time-step even though nothing changed)
        !
        ! (2) For a startup / hybrid run that starts mid-year, in some situations we can
        !     get area changes in the first time step of the run without this
