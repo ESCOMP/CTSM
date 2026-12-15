@@ -1084,11 +1084,12 @@ pft:do fp = 1,num_soilp        ! PFT Starts
          crop_retransn_pool(p) = max(retransn_to_npool(p), 0._r8) * dt
          crop_retransn_pool(p) = min(crop_retransn_pool(p), &
               max(availc_pool(p), 0._r8) / (plantCN(p) * (1._r8 + grperc(ivt(p)))))
-         availc_pool(p)        = availc_pool(p) - crop_retransn_pool(p) * plantCN(p) * (1._r8 + grperc(ivt(p)))
-         plant_ndemand_pool(p) = max(plant_ndemand_pool(p) - crop_retransn_pool(p), 0._r8)
+         availc_pool(p) = availc_pool(p) - crop_retransn_pool(p) * plantCN(p) * (1._r8 + grperc(ivt(p)))
       else
          crop_retransn_pool(p) = 0._r8
       end if
+      plant_ndemand_pool(p) = max(plant_ndemand_pool(p) - crop_retransn_pool(p), 0._r8)
+
       plant_ndemand_retrans(p)  =  storage_ndemand(p)
 
       !--------------------------------------------------------------------
