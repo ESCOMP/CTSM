@@ -197,15 +197,45 @@ contains
     ! each window. Twin of test_getTillMults_inPhaseWindows_phaseMults_origPhases: the
     ! same date and planting dates, differing only in use_original_tillage_phases.
     class(TestTillageMults), intent(inout) :: this
+    integer :: idop
 
     call this%set_up_tillage(use_original_tillage_phases=.false., month=midyear_month, dom=midyear_dom)
 
-    @assertEqual(this%mults_allphases(:,1), this%get_mults(midyear_jday - tillage_phase1_first_dpp), message="first day of phase 1")
-    @assertEqual(this%mults_allphases(:,1), this%get_mults(midyear_jday - (tillage_phase2_first_dpp - 1)), message="last day of phase 1")
-    @assertEqual(this%mults_allphases(:,2), this%get_mults(midyear_jday - tillage_phase2_first_dpp), message="first day of phase 2")
-    @assertEqual(this%mults_allphases(:,2), this%get_mults(midyear_jday - (tillage_phase3_first_dpp - 1)), message="last day of phase 2")
-    @assertEqual(this%mults_allphases(:,3), this%get_mults(midyear_jday - tillage_phase3_first_dpp), message="first day of phase 3")
-    @assertEqual(this%mults_allphases(:,3), this%get_mults(midyear_jday - (tillage_after_phases_dpp - 1)), message="last day of phase 3")
+    ! first day of phase 1
+    idop = midyear_jday - tillage_phase1_first_dpp
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,1), this%get_mults(idop), message="first day of phase 1")
+
+    ! last day of phase 1
+    idop = midyear_jday - (tillage_phase2_first_dpp - 1)
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,1), this%get_mults(idop), message="last day of phase 1")
+
+    ! first day of phase 2
+    idop = midyear_jday - tillage_phase2_first_dpp
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,2), this%get_mults(idop), message="first day of phase 2")
+
+    ! last day of phase 2
+    idop = midyear_jday - (tillage_phase3_first_dpp - 1)
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,2), this%get_mults(idop), message="last day of phase 2")
+
+    ! first day of phase 3
+    idop = midyear_jday - tillage_phase3_first_dpp
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,3), this%get_mults(idop), message="first day of phase 3")
+
+    ! last day of phase 3
+    idop = midyear_jday - (tillage_after_phases_dpp - 1)
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,3), this%get_mults(idop), message="last day of phase 3")
   end subroutine test_getTillMults_inPhaseWindows_phaseMults_dppPhases
 
   @Test
@@ -216,15 +246,45 @@ contains
     ! each window. Twin of test_getTillMults_inPhaseWindows_phaseMults_dppPhases: the
     ! same date and planting dates, differing only in use_original_tillage_phases.
     class(TestTillageMults), intent(inout) :: this
+    integer :: idop
 
     call this%set_up_tillage(use_original_tillage_phases=.true., month=midyear_month, dom=midyear_dom)
 
-    @assertEqual(this%mults_allphases(:,1), this%get_mults(midyear_jday - tillage_phase1_first_dpp), message="first day of phase 1")
-    @assertEqual(this%mults_allphases(:,1), this%get_mults(midyear_jday - (tillage_phase2_first_dpp - 1)), message="last day of phase 1")
-    @assertEqual(this%mults_allphases(:,2), this%get_mults(midyear_jday - tillage_phase2_first_dpp), message="first day of phase 2")
-    @assertEqual(this%mults_allphases(:,2), this%get_mults(midyear_jday - (tillage_phase3_first_dpp - 1)), message="last day of phase 2")
-    @assertEqual(this%mults_allphases(:,3), this%get_mults(midyear_jday - tillage_phase3_first_dpp), message="first day of phase 3")
-    @assertEqual(this%mults_allphases(:,3), this%get_mults(midyear_jday - (tillage_after_phases_dpp - 1)), message="last day of phase 3")
+    ! first day of phase 1
+    idop = midyear_jday - tillage_phase1_first_dpp
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,1), this%get_mults(idop), message="first day of phase 1")
+
+    ! last day of phase 1
+    idop = midyear_jday - (tillage_phase2_first_dpp - 1)
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,1), this%get_mults(idop), message="last day of phase 1")
+
+    ! first day of phase 2
+    idop = midyear_jday - tillage_phase2_first_dpp
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,2), this%get_mults(idop), message="first day of phase 2")
+
+    ! last day of phase 2
+    idop = midyear_jday - (tillage_phase3_first_dpp - 1)
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,2), this%get_mults(idop), message="last day of phase 2")
+
+    ! first day of phase 3
+    idop = midyear_jday - tillage_phase3_first_dpp
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,3), this%get_mults(idop), message="first day of phase 3")
+
+    ! last day of phase 3
+    idop = midyear_jday - (tillage_after_phases_dpp - 1)
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,3), this%get_mults(idop), message="last day of phase 3")
   end subroutine test_getTillMults_inPhaseWindows_phaseMults_origPhases
 
   @Test
@@ -236,11 +296,21 @@ contains
     ! year ago. Twin of test_getTillMults_pastPhaseWindows_noTill_origPhases: the same
     ! date and planting dates, differing only in use_original_tillage_phases.
     class(TestTillageMults), intent(inout) :: this
+    integer :: idop
 
     call this%set_up_tillage(use_original_tillage_phases=.false., month=midyear_month, dom=midyear_dom)
 
-    @assertEqual(1._r8, this%get_mults(midyear_jday - tillage_after_phases_dpp), message="first day after phase 3")
-    @assertEqual(1._r8, this%get_mults(midyear_jday + 1), message="planted one day short of a year ago")
+    ! first day after phase 3
+    idop = midyear_jday - tillage_after_phases_dpp
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(1._r8, this%get_mults(idop), message="first day after phase 3")
+
+    ! planted one day short of a year ago
+    idop = midyear_jday + 1
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(1._r8, this%get_mults(idop), message="planted one day short of a year ago")
   end subroutine test_getTillMults_pastPhaseWindows_noTill_dppPhases
 
   @Test
@@ -252,11 +322,21 @@ contains
     ! year ago. Twin of test_getTillMults_pastPhaseWindows_noTill_dppPhases: the same
     ! date and planting dates, differing only in use_original_tillage_phases.
     class(TestTillageMults), intent(inout) :: this
+    integer :: idop
 
     call this%set_up_tillage(use_original_tillage_phases=.true., month=midyear_month, dom=midyear_dom)
 
-    @assertEqual(1._r8, this%get_mults(midyear_jday - tillage_after_phases_dpp), message="first day after phase 3")
-    @assertEqual(1._r8, this%get_mults(midyear_jday + 1), message="planted one day short of a year ago")
+    ! first day after phase 3
+    idop = midyear_jday - tillage_after_phases_dpp
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(1._r8, this%get_mults(idop), message="first day after phase 3")
+
+    ! planted one day short of a year ago
+    idop = midyear_jday + 1
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(1._r8, this%get_mults(idop), message="planted one day short of a year ago")
   end subroutine test_getTillMults_pastPhaseWindows_noTill_origPhases
 
   ! ------------------------------------------------------------------------------------
@@ -275,11 +355,21 @@ contains
     ! Twin of test_getTillMults_seasonCrossesNewYear_noTill_origPhases: the same date and
     ! planting dates, differing only in use_original_tillage_phases.
     class(TestTillageMults), intent(inout) :: this
+    integer :: idop
 
     call this%set_up_tillage(use_original_tillage_phases=.false., month=earlyyear_month, dom=earlyyear_dom)
 
-    @assertEqual(this%mults_allphases(:,1), this%get_mults(earlyyear_jday - (tillage_phase2_first_dpp - 1) + days_per_year), message="last day of phase 1")
-    @assertEqual(this%mults_allphases(:,2), this%get_mults(earlyyear_jday - tillage_phase2_first_dpp + days_per_year), message="first day of phase 2")
+    ! last day of phase 1
+    idop = earlyyear_jday - (tillage_phase2_first_dpp - 1) + days_per_year
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,1), this%get_mults(idop), message="last day of phase 1")
+
+    ! first day of phase 2
+    idop = earlyyear_jday - tillage_phase2_first_dpp + days_per_year
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(this%mults_allphases(:,2), this%get_mults(idop), message="first day of phase 2")
   end subroutine test_getTillMults_seasonCrossesNewYear_phaseMults_dppPhases
 
   @Test
@@ -292,11 +382,21 @@ contains
     ! Twin of test_getTillMults_seasonCrossesNewYear_phaseMults_dppPhases: the same date
     ! and planting dates, differing only in use_original_tillage_phases.
     class(TestTillageMults), intent(inout) :: this
+    integer :: idop
 
     call this%set_up_tillage(use_original_tillage_phases=.true., month=earlyyear_month, dom=earlyyear_dom)
 
-    @assertEqual(1._r8, this%get_mults(earlyyear_jday - (tillage_phase2_first_dpp - 1) + days_per_year), message="last day of phase 1")
-    @assertEqual(1._r8, this%get_mults(earlyyear_jday - tillage_phase2_first_dpp + days_per_year), message="first day of phase 2")
+    ! last day of phase 1
+    idop = earlyyear_jday - (tillage_phase2_first_dpp - 1) + days_per_year
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(1._r8, this%get_mults(idop), message="last day of phase 1")
+
+    ! first day of phase 2
+    idop = earlyyear_jday - tillage_phase2_first_dpp + days_per_year
+    @assertTrue(idop >= 1)
+    @assertTrue(idop <= 365)
+    @assertEqual(1._r8, this%get_mults(idop), message="first day of phase 2")
   end subroutine test_getTillMults_seasonCrossesNewYear_noTill_origPhases
 
 end module test_tillage_mults
