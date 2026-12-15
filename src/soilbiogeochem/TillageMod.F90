@@ -19,6 +19,10 @@ module TillageMod
   public :: get_do_tillage
   public :: get_apply_tillage_multipliers
   public :: get_fraction_tilled
+  ! The following are public only for unit testing
+  public :: get_tillage_multipliers
+  public :: set_tillage_for_testing
+  public :: clean_tillage_for_testing
   ! !PUBLIC DATA MEMBERS
   character(len=CS), public :: tillage_mode     ! off, low, high
   !
@@ -28,7 +32,7 @@ module TillageMod
   integer, parameter  :: tillage_low = 1
   integer, parameter  :: tillage_high = 2
   logical  :: use_original_tillage_phases ! Use buggy tillage phase determination?
-  real(r8), pointer :: tillage_mults_allphases(:,:) ! (ndecomp_pools, ntill_stages_max)
+  real(r8), pointer :: tillage_mults_allphases(:,:) => null() ! (ndecomp_pools, ntill_stages_max)
   integer, parameter :: ntill_stages_max = 3 ! How many different tillage phases are there? (Not including all-1 phases.)
   integer, parameter :: ntill_intensities_max = 2 ! How many different tillage intensities are allowed (other than "off")?
   real(r8)           :: max_tillage_depth ! Maximum depth to till (m)
@@ -169,6 +173,40 @@ contains
     call readParams_netcdf(ncid)
 
   end subroutine readParams
+
+
+  subroutine set_tillage_for_testing(tillage_mults_allphases_in, use_original_tillage_phases_in)
+    ! !DESCRIPTION:
+    !
+    ! Set the module state that get_tillage_multipliers() reads, without reading the
+    ! namelist or the parameter file. For unit testing only.
+    !
+    ! !ARGUMENTS:
+    real(r8), intent(in) :: tillage_mults_allphases_in(:,:) ! (number of pools, ntill_stages_max)
+    logical , intent(in) :: use_original_tillage_phases_in
+
+    if (size(tillage_mults_allphases_in, 2) /= ntill_stages_max) then
+        call endrun(msg='set_tillage_for_testing: second dimension must be ntill_stages_max'//errMsg(__FILE__, __LINE__))
+    end if
+
+    call clean_tillage_for_testing()
+    allocate(tillage_mults_allphases(size(tillage_mults_allphases_in, 1), ntill_stages_max))
+    tillage_mults_allphases(:,:) = tillage_mults_allphases_in(:,:)
+    use_original_tillage_phases = use_original_tillage_phases_in
+
+  end subroutine set_tillage_for_testing
+
+
+  subroutine clean_tillage_for_testing()
+    ! !DESCRIPTION:
+    !
+    ! Deallocate what set_tillage_for_testing() allocated. For unit testing only.
+
+    if (associated(tillage_mults_allphases)) then
+        deallocate(tillage_mults_allphases)
+    end if
+
+  end subroutine clean_tillage_for_testing
 
 
   function get_do_tillage()
