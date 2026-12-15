@@ -219,10 +219,10 @@ contains
          lgdp1_col          => cnveg_state_inst%lgdp1_col                      , & ! Output: [real(r8) (:)     ]  gdp limitation factor for baf per fire
          lpop_col           => cnveg_state_inst%lpop_col                       , & ! Output: [real(r8) (:)     ]  pop limitation factor for baf per fire
          tgswt              => cnveg_state_inst%tgswt_grc                      , & ! Output: [real(r8) (:)     ]  gridcell fractional coverage of tree, grass and shrub PFTs (0-1)
-         trotr1_col         => cnveg_state_inst%trotr1_col                     , & ! Output: [real(r8) (:)     ]  patch weight of BET on the column (0-1)
-         trotr2_col         => cnveg_state_inst%trotr2_col                     , & ! Output: [real(r8) (:)     ]  patch weight of BDT on the column (0-1)
-         dtrotr_col         => cnveg_state_inst%dtrotr_col                     , & ! Output: [real(r8) (:)     ]  decreased frac. coverage of BET+BDT on grid for dt
-         lfc                => cnveg_state_inst%lfc_col                        , & ! Output: [real(r8) (:)     ]  conversion area frac. of BET+BDT that haven't burned before
+         trotr1_col         => cnveg_state_inst%trotr1_col                     , & ! Output: [real(r8) (:)     ]  patch weight of tropical BET on the column (0-1)
+         trotr2_col         => cnveg_state_inst%trotr2_col                     , & ! Output: [real(r8) (:)     ]  patch weight of tropical BDT on the column (0-1)
+         dtrotr_col         => cnveg_state_inst%dtrotr_col                     , & ! Output: [real(r8) (:)     ]  lost area of tropical BET+BDT this timestep (fraction of gridcell, 0-1)
+         lfc                => cnveg_state_inst%lfc_col                        , & ! Output: [real(r8) (:)     ]  area of tropical BET+BDT that is being converted this year that hasn't yet burned (fraction of gridcell, 0-1)
          wtlf               => cnveg_state_inst%wtlf_col                       , & ! Output: [real(r8) (:)     ]  fractional coverage of non-crop Patches
 
          totvegc            => cnveg_carbonstate_inst%totvegc_col              , & ! Input: [real(r8) (:)     ]  totvegc at column level
@@ -422,6 +422,9 @@ contains
                     ! different seasons. But having deforestation spread evenly
                     ! throughout the year is much better than having it all
                     ! concentrated on January 1.)
+                    !
+                    ! This line of code accumulates land cover change area in dtrotr_col
+                    ! by subtracting dwt_smooth, which is negative.
                     dtrotr_col(c)=dtrotr_col(c)-dwt_smoothed(p)
                  end if
               end if
