@@ -186,7 +186,7 @@ contains
   end subroutine test_getTillMults_sowDateOutOfRange_noTill_origPhases
 
   ! ------------------------------------------------------------------------------------
-  ! Planting earlier in the same calendar year
+  ! Planting earlier in the same calendar year (mostly)
   ! ------------------------------------------------------------------------------------
 
   @Test
