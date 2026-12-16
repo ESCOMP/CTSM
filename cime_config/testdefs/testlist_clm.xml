@@ -3421,6 +3421,16 @@
       <option name="comment">Since bias correction is in CDEPS we want to make sure CESM testing exercises this, in case a CDEPS change causes problems</option>
     </options>
   </test>
+  <test name="SMS_D_Ld5_Mmpi-serial" grid="f09_f09_mt233" compset="I2000Clm60SpRsGs" testmods="clm/ptsLakeTahoe">
+    <machines>
+      <machine name="derecho" compiler="intel" category="aux_clm"/>
+      <machine name="derecho" compiler="intel" category="aux_clm_mpi_serial"/>
+    </machines>
+    <options>
+      <option name="wallclock">00:20:00</option>
+      <option name="comment">Single point with a deep lake (Lake Tahoe gridcell at f09), so lake physics is checked in a cheap single-column test</option>
+    </options>
+  </test>
   <test name="SMS_D_Ld1_Mmpi-serial" grid="ne3_ne3_mt201" compset="I2000Clm50SpRsGs" testmods="clm/ptsROA">
     <machines>
       <machine name="derecho" compiler="gnu" category="aux_clm"/>
