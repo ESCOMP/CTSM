@@ -1055,8 +1055,13 @@ contains
     real(r8) :: elai_prev               ! lai for previous timestep
     real(r8) :: fnew, fgro, fmat, fold  ! fractions of leaves at different phenological stages
     !-----------------------------------------------------------------------
-    if ( ((ivt_in == ndllf_dcd_brl_tree) .or. (ivt_in >= nbrdlf_dcd_trp_tree)) &
-         .and. (ivt_in /= nbrdlf_evr_shrub) ) then  ! non-evergreen
+    if ( ((ivt_in == ndllf_evr_tmp_tree) .or. (ivt_in == ndllf_evr_brl_tree)) &
+     .or. (ivt_in == nbrdlf_evr_trp_tree) .or. (ivt_in == nbrdlf_evr_tmp_tree)) &
+     .or. (ivt_in == nbrdlf_evr_shrub) ) then ! evergreen
+       get_gamma_A = 1.0_r8
+
+    ! non-evergreen
+    else
 
        if ( (elai240_in > 0.0_r8) .and. (elai240_in < 1.e30_r8) )then
           elai_prev = 2._r8*elai240_in-elai_in  ! have accumulated average lai over last 10 days
@@ -1087,8 +1092,6 @@ contains
           get_gamma_A = 1.0_r8
        end if
 
-    else
-       get_gamma_A = 1.0_r8
     end if
 
 
