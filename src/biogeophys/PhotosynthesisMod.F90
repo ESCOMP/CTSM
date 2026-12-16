@@ -174,7 +174,7 @@ module PhotosynthesisMod
 
      real(r8), pointer, public  :: rc14_canair_patch (:)   ! patch C14O2/C12O2 in canopy air
 
-     real(r8), pointer, public  :: psnsun_ln_patch  (:)    ! patch sunlit leaf photosynthesis at local noon (umol co2 /m**2/ s)
+     real(r8), pointer, public  :: psnsun_ln_patch  (:)    ! patch sunlit leaf photosynthesis at local noon (umol CO2 /m**2/ s)
      real(r8), pointer, public  :: psnsun_patch      (:)   ! patch sunlit leaf photosynthesis     (umol CO2/m**2/s)
      real(r8), pointer, public  :: psnsha_patch      (:)   ! patch shaded leaf photosynthesis     (umol CO2/m**2/s)
      real(r8), pointer, public  :: c13_psnsun_patch  (:)   ! patch c13 sunlit leaf photosynthesis (umol 13CO2/m**2/s)
@@ -1185,7 +1185,9 @@ contains
        ! Local noon diagnostics must be spval for ALL patches outside the local noon
        ! window (including patches outside the photosynthesis filter, e.g. bare ground
        ! and lakes); otherwise their zeros get included in the history time average.
-       ! Within the window use 0, consistent with psnsun_patch; PhotosynthesisTotal
+       ! Within the window use 0, consistent with psnsun_patch, to correctly end up
+       ! with lower grid-average photosynthesis in grid cells that include lakes and
+       ! other special landunits; PhotosynthesisTotal
        ! overwrites this with psnsun for patches in the filter.
        if ( is_near_local_noon( grc%londeg(g), deltasec=3600 ) ) then
           this%psnsun_ln_patch(p) = 0._r8
