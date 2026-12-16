@@ -122,7 +122,7 @@ The representation of human management of the land (wood harvest, agriculture an
    :alt: Land biogeophysical, biogeochemical, and landscape processes simulated by CLM5 from Lawrence et al. (2019).
    :width: 100%
 
-   Land biogeophysical, biogeochemical, and landscape processes simulated by CLM5 from :ref:`Lawrence et al. (2019) <Lawrenceetal2019>`.
+   PLACEHOLDER Land biogeophysical, biogeochemical, and landscape processes simulated by CLM5 from :ref:`Lawrence et al. (2019) <Lawrenceetal2019>`.
 
 Plant nutrient dynamics are substantially updated in CLM5 to resolve several deficiencies with the CLM4 and CLM4.5 nutrient cycling representation. The Fixation and Update of Nitrogen (FUN) model based on the work of :ref:`Fisher et al. (2010) <Fisheretal2010>`, :ref:`Brzostek et al. (2014) <Brzosteketal2014>`, and :ref:`Shi et al. (2016) <Shietal2016>` is incorporated. FUN calculates the rate of symbiotic N fixation, with this N passed straight to the plant, not the mineral N pool. Separately, CLM5 also calculates rates of symbiotic (or free living) N fixation as a function of evapotranspiration (:ref:`Cleveland et al. 1999 <Clevelandetal1999>`), which is added to the soil inorganic ammonium (NH4+) pool. The static plant carbon:nitrogen (C:N) ratios utilized in CLM4 and CLM4.5 are replaced with variable plant C:N ratios which allows plants to adjust their C:N ratio, and therefore their leaf nitrogen content, with the cost of N uptake (:ref:`Ghimire et al. 2016 <Ghimireetal2016>`). The implementation of a flexible C:N ratio means that the model no longer relies on instantaneous downregulation of potential photosynthesis rates based on soil mineral nitrogen availability to represent nutrient limitation. Stomatal conductance is now based on the N-limited photosynthesis rather than on potential photosynthesis. Finally, the Leaf Use of Nitrogen for Assimilation (LUNA) (:ref:`Xu et al., 2012 <Xuetal2012>`, Ali et al.,2016) model is incorporated. The LUNA model calculates photosynthetic capacity based on optimization of the use of leaf nitrogen under different environmental conditions such that light capture, carboxylation, and respiration are co-limiting.
 
@@ -154,7 +154,7 @@ The CLM5 lake land unit is prescribed through a single lake column with average 
    :alt: Configuration of the CLM5 subgrid hierarchy. Box in upper right shows hypothetical subgrid distribution for a single grid cell. Note that the Crop land unit is only used when the model is run with the crop model active. Abbreviations: TBD – Tall Building District; HD – High Density; MD – Medium Density, G – Glacier, L – Lake, U – Urban, C – Crop, V – Vegetated, PFT – Plant Functional Type, Irr – Irrigated, UIrr – Unirrigated. Red arrows indicate allowed land unit transitions. Purple arrows indicate allowed patch-level transitions.
    :width: 100%
 
-   Configuration of the CLM5 subgrid hierarchy. Box in upper right shows hypothetical subgrid distribution for a single grid cell. Note that the Crop land unit is only used when the model is run with the crop model active. Abbreviations: TBD – Tall Building District; HD – High Density; MD – Medium Density, G – Glacier, L – Lake, U – Urban, C – Crop, V – Vegetated, PFT – Plant Functional Type, Irr – Irrigated, UIrr – Unirrigated. Red arrows indicate allowed land unit transitions. Purple arrows indicate allowed patch-level transitions.
+   PLACEHOLDER Configuration of the CLM5 subgrid hierarchy. Box in upper right shows hypothetical subgrid distribution for a single grid cell. Note that the Crop land unit is only used when the model is run with the crop model active. Abbreviations: TBD – Tall Building District; HD – High Density; MD – Medium Density, G – Glacier, L – Lake, U – Urban, C – Crop, V – Vegetated, PFT – Plant Functional Type, Irr – Irrigated, UIrr – Unirrigated. Red arrows indicate allowed land unit transitions. Purple arrows indicate allowed patch-level transitions.
 
 The naturally vegetated land unit, while capable of having multiple soil columns, by default has a single shared soil column for all natural PFTs in a grid cell. The crop land unit by contrast is split into irrigated and unirrigated columns with a single crop occupying each column. The initial distribution of the natural vegetation and crop land units as well as the patch level PFTs and CFTs are prescribed from the surface data file, along with the soil texture and color of the soil column, and the monthly climatological PFT LAI, SAI and canopy height values. Much of this technote is dedicated to describing the prescription of these properties from satellite and other current day mapping combined with the CMIP6 LUMIP LUH2 land use time series data defined in :ref:`Lawrence et al. (2016) <Lawrenceetal2016>` and :ref:`Hurtt et al. (2020) <Hurttetal2020>`.
 
@@ -451,7 +451,7 @@ The fire model data was prescribed at the grid cell level from the same data as 
    :alt: CLM5 subgrid hierarchy Land Use and Land Cover Change (LULCC) representations. Boxes on right show hypothetical subgrid transition from a Year N to a Year N + 1. Abbreviations as listed in Figure :numref:`{number} <fig-clm5-subgrid-hierarchy>`. Red arrows indicate allowed land unit transitions. Purple arrows indicate allowed patch-level transitions. Brown arrow indicates combined effective grid cell transitions. Wood harvest and crop model activities shown at bottom.
    :width: 100%
 
-   CLM5 subgrid hierarchy Land Use and Land Cover Change (LULCC) representations. Boxes on right show hypothetical subgrid transition from a Year N to a Year N + 1. Abbreviations as listed in Figure :numref:`{number} <fig-clm5-subgrid-hierarchy>`. Red arrows indicate allowed land unit transitions. Purple arrows indicate allowed patch-level transitions. Brown arrow indicates combined effective grid cell transitions. Wood harvest and crop model activities shown at bottom.
+   PLACEHOLDER CLM5 subgrid hierarchy Land Use and Land Cover Change (LULCC) representations. Boxes on right show hypothetical subgrid transition from a Year N to a Year N + 1. Abbreviations as listed in Figure :numref:`{number} <fig-clm5-subgrid-hierarchy>`. Red arrows indicate allowed land unit transitions. Purple arrows indicate allowed patch-level transitions. Brown arrow indicates combined effective grid cell transitions. Wood harvest and crop model activities shown at bottom.
 
 .. _land-data-clm5-land-use-land-cover-change-data:
 
@@ -497,7 +497,7 @@ DEPRECATED
    :alt: CLM5 Land Use and Land Cover Data Generation Tools. Data processing starts with the CMIP6 / LUMIP LUH2 formatted Land Use Time Series which is then combined with PFT and CFT descriptions for Land Units in the CLM5 Land Use Data Tool to generate CLM5 raw data files. These files are combined with other data in the CLM5 mksrfdata tool to generate the surface and land use time series files to be directly read into CLM5.
    :width: 100%
 
-   CLM5 Land Use and Land Cover Data Generation Tools. Data processing starts with the CMIP6 / LUMIP LUH2 formatted Land Use Time Series which is then combined with PFT and CFT descriptions for Land Units in the CLM5 Land Use Data Tool to generate CLM5 raw data files. These files are combined with other data in the CLM5 mksrfdata tool to generate the surface and land use time series files to be directly read into CLM5.
+   PLACEHOLDER CLM5 Land Use and Land Cover Data Generation Tools. Data processing starts with the CMIP6 / LUMIP LUH2 formatted Land Use Time Series which is then combined with PFT and CFT descriptions for Land Units in the CLM5 Land Use Data Tool to generate CLM5 raw data files. These files are combined with other data in the CLM5 mksrfdata tool to generate the surface and land use time series files to be directly read into CLM5.
 
 .. _land-data-current-day-land-cover-data:
 
@@ -589,14 +589,14 @@ This level of agreement between the primary and secondary land cover types ensur
    :alt: MODIS IGBP Land Cover Climatology Mapping 2001 – 2011 for: (a) Primary Land Cover Class; (b) Secondary Land Cover Class; and (c) Primary Land Cover Class Fraction.
    :width: 100%
 
-   MODIS IGBP Land Cover Climatology Mapping 2001 – 2011 for: (a) Primary Land Cover Class; (b) Secondary Land Cover Class; and (c) Primary Land Cover Class Fraction.
+   PLACEHOLDER MODIS IGBP Land Cover Climatology Mapping 2001 – 2011 for: (a) Primary Land Cover Class; (b) Secondary Land Cover Class; and (c) Primary Land Cover Class Fraction.
 
 .. figure:: figures/modis-vcf-climatology.png
    :name: fig-modis-vcf-climatology
    :alt: MODIS MOD44B Vegetation Continuous Fields (VCF) Climatology for 2000 – 2015 for: (a) Percent Tree; (b) Percent Non-Tree; and (c) Non-Vegetated.
    :width: 100%
 
-   MODIS MOD44B Vegetation Continuous Fields (VCF) Climatology for 2000 – 2015 for: (a) Percent Tree; (b) Percent Non-Tree; and (c) Non-Vegetated.
+   PLACEHOLDER MODIS MOD44B Vegetation Continuous Fields (VCF) Climatology for 2000 – 2015 for: (a) Percent Tree; (b) Percent Non-Tree; and (c) Non-Vegetated.
 
 .. list-table:: MODIS IGBP Primary Land Cover Global and IPCC Region Area in millions km\ :sup:`2`.
    :name: table-modis-igbp-area
@@ -887,7 +887,7 @@ Globally forests are dominated by Evergreen Broadleaf Forests with 13.2 million 
    :alt: (a) Global area of MODIS IGBP Land Cover Mapping 2003 – 2008; and (b) Global average composition of IGBP classes in Tree, Non-Tree and Bare from MODIS Vegetation Continuous Fields 2003 – 2011.
    :width: 100%
 
-   Global (a) area of MODIS IGBP Land Cover Mapping 2003 – 2008; and (b) average composition of IGBP classes in Tree, Non-Tree and Bare from MODIS Vegetation Continuous Fields 2003 – 2011.
+   PLACEHOLDER Global (a) area of MODIS IGBP Land Cover Mapping 2003 – 2008; and (b) average composition of IGBP classes in Tree, Non-Tree and Bare from MODIS Vegetation Continuous Fields 2003 – 2011.
 
 .. _land-data-modis-vegetation-continuous-fields-data:
 
@@ -1136,21 +1136,21 @@ The largest changes in average tree composition were in Deciduous Needleleaf For
    :alt: Google Earth FLUXNET Images for forest types: (a) Needleleaf Evergreen CA-OBS; (b) Needleleaf Evergreen SE-NOR; (c) Evergreen Broadleaf BR-MA2; (d) Evergreen Broadleaf CN-DIN; (e) Deciduous Broadleaf US-UMB; and (f) Mixed CA-WP1.
    :width: 100%
 
-   Google Earth FLUXNET Images for forest types: (a) Needleleaf Evergreen CA-OBS; (b) Needleleaf Evergreen SE-NOR; (c) Evergreen Broadleaf BR-MA2; (d) Evergreen Broadleaf CN-DIN; (e) Deciduous Broadleaf US-UMB; and (f) Mixed CA-WP1.
+   PLACEHOLDER Google Earth FLUXNET Images for forest types: (a) Needleleaf Evergreen CA-OBS; (b) Needleleaf Evergreen SE-NOR; (c) Evergreen Broadleaf BR-MA2; (d) Evergreen Broadleaf CN-DIN; (e) Deciduous Broadleaf US-UMB; and (f) Mixed CA-WP1.
 
 .. figure:: figures/google-earth-tree-percent.png
    :name: fig-google-earth-tree-percent
    :alt: Google Earth Estimated Tree Percent for Forest and Savanna Land Cover Types compared to: (a) MODIS VCF Tree Percent; and (b) Corrected VCF Tree Percent.
    :width: 100%
 
-   Google Earth Estimated Tree Percent for Forest and Savanna Land Cover Types compared to: (a) MODIS VCF Tree Percent; and (b) Corrected VCF Tree Percent.
+   PLACEHOLDER Google Earth Estimated Tree Percent for Forest and Savanna Land Cover Types compared to: (a) MODIS VCF Tree Percent; and (b) Corrected VCF Tree Percent.
 
 .. figure:: figures/igbp-corrected-vcf-composition.png
    :name: fig-igbp-corrected-vcf-composition
    :alt: Global average composition of IGBP classes for: (a) Tree, Non-Tree and Bare from Corrected Vegetation Continuous Fields data; and (b) Needleleaf Evergreen Tree, Broadleaf Evergreen Tree, Needleleaf Deciduous Tree, Broadleaf Deciduous Tree, Non-Tree and Bare when combined with Land Cover Type and AVHRR Vegetation Continuous Fields data.
    :width: 100%
 
-   Global average composition of IGBP classes for: (a) Tree, Non-Tree and Bare from Corrected Vegetation Continuous Fields data; and (b) Needleleaf Evergreen Tree, Broadleaf Evergreen Tree, Needleleaf Deciduous Tree, Broadleaf Deciduous Tree, Non-Tree and Bare when combined with Land Cover Type and AVHRR Vegetation Continuous Fields data.
+   PLACEHOLDER Global average composition of IGBP classes for: (a) Tree, Non-Tree and Bare from Corrected Vegetation Continuous Fields data; and (b) Needleleaf Evergreen Tree, Broadleaf Evergreen Tree, Needleleaf Deciduous Tree, Broadleaf Deciduous Tree, Non-Tree and Bare when combined with Land Cover Type and AVHRR Vegetation Continuous Fields data.
 
 .. _land-data-avhrr-tree-morphology-data:
 
@@ -1177,14 +1177,14 @@ For CLM5 the initial current day cropping data is taken from the total area of c
    :alt: MODIS IGBP Land Cover x Corrected VCF x AVHRR Vegetation Mapping Part 1: (a) Needleleaf Evergreen Tree; (b) Broadleaf Evergreen Tree; and (c) Needleleaf Deciduous Tree.
    :width: 100%
 
-   MODIS IGBP Land Cover x Corrected VCF x AVHRR Vegetation Mapping Part 1: (a) Needleleaf Evergreen Tree; (b) Broadleaf Evergreen Tree; and (c) Needleleaf Deciduous Tree.
+   PLACEHOLDER MODIS IGBP Land Cover x Corrected VCF x AVHRR Vegetation Mapping Part 1: (a) Needleleaf Evergreen Tree; (b) Broadleaf Evergreen Tree; and (c) Needleleaf Deciduous Tree.
 
 .. figure:: figures/igbp-vcf-avhrr-mapping-deciduous.png
    :name: fig-igbp-vcf-avhrr-mapping-deciduous
    :alt: MODIS IGBP Land Cover x Corrected VCF x AVHRR Vegetation Mapping Part 2: (a) Broadleaf Deciduous Tree; (b) Non Tree Vegetation; and (c) Non Vegetated (Bare).
    :width: 100%
 
-   MODIS IGBP Land Cover x Corrected VCF x AVHRR Vegetation Mapping Part 2: (a) Broadleaf Deciduous Tree; (b) Non Tree Vegetation; and (c) Non Vegetated (Bare).
+   PLACEHOLDER MODIS IGBP Land Cover x Corrected VCF x AVHRR Vegetation Mapping Part 2: (a) Broadleaf Deciduous Tree; (b) Non Tree Vegetation; and (c) Non Vegetated (Bare).
 
 The current day CLM5 Crop PFT mapping was from the total area of crops from the combined EarthStat 2000, MIRCA 2000 and FAOSTAT products mapped to CLM5 CFTs for the year 2005, as described in Chapter :numref:`{number} <land-data-current-day-agriculture-data>`. For CLM5 without the crop model option on, the crop area is directly prescribed as the Unmanaged C3 Crop PFT as described in this chapter.
 
@@ -1260,7 +1260,7 @@ For CLM5 the monthly climatology surface air temperature and precipitation have 
    :alt: CRU 3.24.01 2000 – 2015 Average Annual Climate: (a) Precipitation; (b) Surface Air Temperature; and (c) Whittaker (1970) Biomes from Annual Precipitation and Air Temperature.
    :width: 100%
 
-   CRU 3.24.01 2000 – 2015 Average Annual Climate: (a) Precipitation; (b) Surface Air Temperature; and (c) :ref:`Whittaker (1970) <Whittaker1970>` Biomes from Annual Precipitation and Air Temperature.
+   PLACEHOLDER CRU 3.24.01 2000 – 2015 Average Annual Climate: (a) Precipitation; (b) Surface Air Temperature; and (c) :ref:`Whittaker (1970) <Whittaker1970>` Biomes from Annual Precipitation and Air Temperature.
 
 The CLM5 current day land cover mapping required a number of climate and LAI products to be generated using the climatological monthly surface air temperature and precipitation data. The first two of these were T\ :sub:`avg` , the annual average temperature and T\ :sub:`c`, the temperature of the coldest month. The third was GDD, Growing-Degree Days above 5°C with the monthly days multiplied by the temperature above 5°C for all months with an average temperature over 5°C. The last two were P\ :sub:`ann`, annual average precipitation and P\ :sub:`win`, average winter precipitation with winter defined as November through April in the Northern Hemisphere and May through October in the Southern Hemisphere. The LAI products are detailed in the next section.
 
@@ -1280,7 +1280,7 @@ The current day land surface mapping of :ref:`Lawrence and Chase (2007) <Lawrenc
    :alt: MODIS MCD15A2 Monthly LAI climatology 2003 – 2015: (a) January LAI; and (b) July LAI.
    :width: 100%
 
-   MODIS MCD15A2 Monthly LAI climatology 2003 – 2015: (a) January LAI; and (b) July LAI.
+   PLACEHOLDER MODIS MCD15A2 Monthly LAI climatology 2003 – 2015: (a) January LAI; and (b) July LAI.
 
 For the CLM5 current day land cover mapping, average monthly MODIS LAI maps were developed as monthly climatologies of the MCD15A2 Version 5.0 8-day LAI maps for the years 2003 – 2015. The data was compiled from tiles downloaded from the NASA and USGS Land data Products Distributed Active Archive Center (LP DAAC) website (lpdaac.usgs.gov), mosaicked into global geographic 1km resolution grids. Quality flags were used to ensure only the highest quality cloud free grid cells were used from the 12-year period. Grid cells that had no good LAI retrievals for the entire period for a given 8-day date were filled by temporal inverse time weighted interpolation from days either side of the missing date. A full description of the monthly climatological LAI generation process can be found in Chapter :numref:`{number} <land-data-other-current-day-data>`. The global maps for the January and July climatological monthly LAI values are shown in Figure :numref:`{number} <fig-modis-lai-climatology>`.
 
@@ -1289,7 +1289,7 @@ For the CLM5 current day land cover mapping, average monthly MODIS LAI maps were
    :alt: MODIS MCD15A2 Monthly LAI climatology 2003 – 2015 and CRU 3.24.01 Monthly Temperature and Precipitation climatology 2000 – 2015: (a) Cumulative Monthly LAI C3 Growing Season; and (b) Cumulative Monthly LAI C4 Growing Season.
    :width: 100%
 
-   MODIS MCD15A2 Monthly LAI climatology 2003 – 2015 and CRU 3.24.01 Monthly Temperature and Precipitation climatology 2000 – 2015: (a) Cumulative Monthly LAI C3 Growing Season; and (b) Cumulative Monthly LAI C4 Growing Season.
+   PLACEHOLDER MODIS MCD15A2 Monthly LAI climatology 2003 – 2015 and CRU 3.24.01 Monthly Temperature and Precipitation climatology 2000 – 2015: (a) Cumulative Monthly LAI C3 Growing Season; and (b) Cumulative Monthly LAI C4 Growing Season.
 
 The maximum values of the monthly LAI maps shows there are areas with seasonal LAI that are mapped as having large amounts of bare ground in the MODIS VCF data shown in Figure :numref:`{number}c <fig-modis-vcf-climatology>` and the corrected values in Figure :numref:`{number}c <fig-igbp-vcf-avhrr-mapping-deciduous>`. These areas are most evident in central Asia, Australia, North America and other areas where vegetation has strong response to seasonal precipitation or temperature. For the MODIS VCF product, the high bare ground reflects sparse vegetation averaged over the entire year. For CLM5, which has the seasonal cycle of vegetation cover represented through leaf and stem area indexes, either prescribed as detailed in Chapter :numref:`{number} <land-data-other-current-day-data>` or explicitly simulated through the PFT Biogeochemistry, the dormancy of vegetation does not reflect the absence of that vegetation. To address this we use the maximum observed LAI to be a limit on the prescription of bare ground in CLM5 as detailed in Table :numref:`{number} <table-pft-climate-lai-rules>`. The assumption is that a maximum observed monthly LAI of 0.66 represents the point beyond which bare ground should not be prescribed in CLM5, rather vegetation should be prescribed and simulated with the LAI cycling to capture the periods of the year when the projected vegetation cover is very low.
 
@@ -1645,7 +1645,7 @@ The CLM5 Glacier land unit mapping of Figure :numref:`{number}a <fig-current-lan
    :alt: Global Current Day 1 km resolution CLM5 PFT mapping: (a) Total area; and (b) MODIS land cover type compositions.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 PFT mapping: (a) Total area; and (b) MODIS land cover type compositions.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 PFT mapping: (a) Total area; and (b) MODIS land cover type compositions.
 
 The CLM5 Lake land unit mapping of Figure :numref:`{number}b <fig-current-landunit-map>` shows the global distribution of lakes dominated by North America with the Great Lakes and then widespread smaller lakes through Canada. There also were large contributions from Scandinavia and the Caspian Sea, which is included as a lake in this mapping. The mapping also shows iconic lakes such as Lake Victoria and Lake Baikal. The Whittaker bioclimatic analysis of Figure :numref:`{number}b <fig-whittaker-biomes-landunits>` shows that there are three main climate groupings for lakes. These are the cold wet areas of the northern higher latitudes, the arid subtropical areas of central Asia, and the tropical savanna regions. Interestingly there are very few lakes in high precipitation temperate and tropical lands. For the default CLM5 surface data sets the raw Lake data is overwritten with the percent lake from the Global Lake and Wetland Database of :ref:`Lehner and Doll (2004) <LehnerDoll2004>`, with the mean lake depth of each grid cell calculated based on the global gridded data sets of :ref:`Kourzeneva (2012) <Kourzenevaetal2012>`, as described in Chapter :numref:`{number} <land-data-other-current-day-data>`.
 
@@ -1918,42 +1918,42 @@ At the highest level, the CLM5 PFT mapping was dominated by Grasses with 47.7 mi
    :alt: Global Current Day 1 km resolution CLM5 Land Unit Mapping: (a) Percent Glacier; (b) Percent Lake; and (c) Percent Urban.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 Land Unit Mapping: (a) Percent Glacier; (b) Percent Lake; and (c) Percent Urban.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 Land Unit Mapping: (a) Percent Glacier; (b) Percent Lake; and (c) Percent Urban.
 
 .. figure:: figures/current-pft-map-bare-needleleaf.png
    :name: fig-current-pft-map-bare-needleleaf
    :alt: Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Bare Ground; (b) Percent Needleleaf Evergreen Temperate Tree; and (c) Percent Needleleaf Evergreen Boreal Tree.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Bare Ground; (b) Percent Needleleaf Evergreen Temperate Tree; and (c) Percent Needleleaf Evergreen Boreal Tree.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Bare Ground; (b) Percent Needleleaf Evergreen Temperate Tree; and (c) Percent Needleleaf Evergreen Boreal Tree.
 
 .. figure:: figures/current-pft-map-ndldecborl-brdevg.png
    :name: fig-current-pft-map-ndldecborl-brdevg
    :alt: Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Needleleaf Deciduous Boreal Tree; (b) Percent Broadleaf Evergreen Tropical Tree; and (c) Percent Broadleaf Evergreen Temperate Tree.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Needleleaf Deciduous Boreal Tree; (b) Percent Broadleaf Evergreen Tropical Tree; and (c) Percent Broadleaf Evergreen Temperate Tree.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Needleleaf Deciduous Boreal Tree; (b) Percent Broadleaf Evergreen Tropical Tree; and (c) Percent Broadleaf Evergreen Temperate Tree.
 
 .. figure:: figures/current-pft-map-brddec.png
    :name: fig-current-pft-map-brddec
    :alt: Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Broadleaf Deciduous Tropical Tree; (b) Percent Broadleaf Deciduous Temperate Tree; and (c) Percent Broadleaf Deciduous Boreal Tree.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Broadleaf Deciduous Tropical Tree; (b) Percent Broadleaf Deciduous Temperate Tree; and (c) Percent Broadleaf Deciduous Boreal Tree.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Broadleaf Deciduous Tropical Tree; (b) Percent Broadleaf Deciduous Temperate Tree; and (c) Percent Broadleaf Deciduous Boreal Tree.
 
 .. figure:: figures/current-pft-map-shrubs-arctic-grass.png
    :name: fig-current-pft-map-shrubs-arctic-grass
    :alt: Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Deciduous Temperate Shrub; (b) Percent Deciduous Boreal Shrub; and (c) Percent C3 Arctic Grass.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Deciduous Temperate Shrub; (b) Percent Deciduous Boreal Shrub; and (c) Percent C3 Arctic Grass.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent Deciduous Temperate Shrub; (b) Percent Deciduous Boreal Shrub; and (c) Percent C3 Arctic Grass.
 
 .. figure:: figures/current-pft-map-grass-crop.png
    :name: fig-current-pft-map-grass-crop
    :alt: Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent C3 Grass; (b) Percent C4 Grass; and (c) Percent Crop.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent C3 Grass; (b) Percent C4 Grass; and (c) Percent Crop.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 PFT Mapping: (a) Percent C3 Grass; (b) Percent C4 Grass; and (c) Percent Crop.
 
 The Bare Ground mapping of Figure :numref:`{number}a <fig-current-pft-map-bare-needleleaf>` reflects the regional analysis revealing all of the iconic deserts of the world. For the CLM5 land units and other PFTs, Bare Ground is the biggest contributor as shown in Figure :numref:`{number}a <fig-current-pft-area>`. The impact of the MODIS land cover tree correction and the maximum MODIS LAI correction are apparent when compared to the original MODIS VCF Non Vegetated map of Figure :numref:`{number}c <fig-modis-vcf-climatology>`. This is reflected in the PFT contribution to MODIS land cover classes listed in Table :numref:`{number} <table-current-pft-area>` and shown in Figure :numref:`{number}b <fig-current-pft-area>`, where globally forest and savanna land cover classes now have little to no Bare Ground, while Barren, Grassland and Open Shrubland all remain with very high Bare Ground contributions. The Whittaker bioclimatic analysis shown in Figure :numref:`{number}e <fig-whittaker-biomes-landunits>` highlights the strong relationship between Bare Ground and precipitation with almost all of the mapping below 500 mm/year and becoming the exclusive class below 250 mm/year.
 
@@ -1978,21 +1978,21 @@ The PFT composition of land cover classes in Table :numref:`{number} <table-igbp
    :alt: Global CLM5 Whittaker (1970) analysis: (a) Biomes; (b) Glacier; (c) Lake; (d) Urban; (e) Bare Ground; (f) NdlEvgTemp; (g) NdlEvgBorl; and (h) NdlDecBorl.
    :width: 100%
 
-   Global CLM5 :ref:`Whittaker (1970) <Whittaker1970>` analysis: (a) Biomes; (b) Glacier; (c) Lake; (d) Urban; (e) Bare Ground; (f) NdlEvgTemp; (g) NdlEvgBorl; and (h) NdlDecBorl.
+   PLACEHOLDER Global CLM5 :ref:`Whittaker (1970) <Whittaker1970>` analysis: (a) Biomes; (b) Glacier; (c) Lake; (d) Urban; (e) Bare Ground; (f) NdlEvgTemp; (g) NdlEvgBorl; and (h) NdlDecBorl.
 
 .. figure:: figures/whittaker-broadleaf-shrubs.png
    :name: fig-whittaker-broadleaf-shrubs
    :alt: Global CLM5 Whittaker (1970) analysis: (a) BrdEvgTrop; (b) BrdEvgTemp; (c) BrdDecTrop; (d) BrdDecTemp; (e) BrdDecBorl; (f) ShrEvgTemp; (g) ShrDecTemp; and (h) ShrDecBorl.
    :width: 100%
 
-   Global CLM5 :ref:`Whittaker (1970) <Whittaker1970>` analysis: (a) BrdEvgTrop; (b) BrdEvgTemp; (c) BrdDecTrop; (d) BrdDecTemp; (e) BrdDecBorl; (f) ShrEvgTemp; (g) ShrDecTemp; and (h) ShrDecBorl.
+   PLACEHOLDER Global CLM5 :ref:`Whittaker (1970) <Whittaker1970>` analysis: (a) BrdEvgTrop; (b) BrdEvgTemp; (c) BrdDecTrop; (d) BrdDecTemp; (e) BrdDecBorl; (f) ShrEvgTemp; (g) ShrDecTemp; and (h) ShrDecBorl.
 
 .. figure:: figures/whittaker-grass-crop.png
    :name: fig-whittaker-grass-crop
    :alt: Global CLM5 Whittaker (1970) analysis: (a) GrsC3Arc; (b) GrsC3; (c) GrsC4; and (d) Crop.
    :width: 100%
 
-   Global CLM5 :ref:`Whittaker (1970) <Whittaker1970>` analysis: (a) GrsC3Arc; (b) GrsC3; (c) GrsC4; and (d) Crop.
+   PLACEHOLDER Global CLM5 :ref:`Whittaker (1970) <Whittaker1970>` analysis: (a) GrsC3Arc; (b) GrsC3; (c) GrsC4; and (d) Crop.
 
 The Grass PFT mapping was split into the C3 Arctic Grass component at 8.0 million km\ :sup:`2`, the C3 Grass component at 16.2 million km\ :sup:`2`, and the C4 Grass component at 18.7 million km\ :sup:`2`. The global map of C3 Arctic Grass of Figure :numref:`{number}c <fig-current-pft-map-shrubs-arctic-grass>` shows the same spatial pattern as the Deciduous Boreal Shrub, with the only exceptions in the Tibetan Plateau and Mongolia which where mapped as Grasslands in the MODIS land cover map. The global map of C3 Grass of Figure :numref:`{number}a <fig-current-pft-map-grass-crop>` shows they predominantly occupy the temperate and sub-tropical Grasslands. In the Northern Hemisphere this includes the Great Plains of North America, Europe, and the Eurasian Steppes. In the Southern Hemisphere this included the Pampas of South America, and southern areas of Africa and Australia. The global map of C4 Grass of Figure :numref:`{number}b <fig-current-pft-map-grass-crop>` show they predominantly occupy the tropical Savannas of the Cerrado in South America, drier areas of Africa, and northern Australia. They are also the dominant grasses in India, Southeast Asia, and Central America.
 
@@ -2688,7 +2688,7 @@ To provide time series descriptions that capture recent changing agricultural pr
    :alt: Global Crop Area from MIRCA 2000, EarthStat 2000 and FAOSTAT for the years 1961, 2000 and 2016.
    :width: 100%
 
-   Global Crop Area from MIRCA 2000, EarthStat 2000 and FAOSTAT for the years 1961, 2000 and 2016.
+   PLACEHOLDER Global Crop Area from MIRCA 2000, EarthStat 2000 and FAOSTAT for the years 1961, 2000 and 2016.
 
 The FAOSTAT scaled EarthStat 2000 product is referred here as the FAOEarthStat data for a given year. The global areas of the FAOEarthStat data in MIRCA crop types are shown for the years 1961, 2000 and 2016 in Table :numref:`{number} <table-global-crop-area>` and Figure :numref:`{number} <fig-global-crop-area>` compared to the same MIRCA crop types from the MIRCA 2000 and EarthStat 2000 data sets. The total FAOEarthStat crop area for the year 2000 is 12.7 million km\ :sup:`2`, which differs from both the MIRCA 2000 harvested area at 13.6 million km\ :sup:`2`, and the EarthStat 2000 harvested area at 11.2 million km\ :sup:`2`. The disagreement between the different products can be partially traced to differences in the definitions of harvested versus physical area in all of the products. The EarthStat 2000 harvested area includes multiple harvests and multi-cropping on the same physical land, while the MIRCA 2000 physical area takes into account cropping calendars to address the multi-cropping.
 
@@ -3079,7 +3079,7 @@ The Current Day CLM5 CFT areas for the year 2005 are listed globally and for IPC
    :alt: Global CLM5 Crop Functional Type (CFT) Area for the year 2005 for: (a) Crops actively represented; and (b) Other crops not currently represented but simulated with substituted parameters or unmanaged.
    :width: 100%
 
-   Global CLM5 Crop Functional Type (CFT) Area for the year 2005 for: (a) Crops actively represented; and (b) Other crops not currently represented but simulated with substituted parameters or unmanaged.
+   PLACEHOLDER Global CLM5 Crop Functional Type (CFT) Area for the year 2005 for: (a) Crops actively represented; and (b) Other crops not currently represented but simulated with substituted parameters or unmanaged.
 
 The largest area of CLM5 CFT crops for the year 2005 was in Eastern Asia, which is dominated by China, with 2.4 million km\ :sup:`2`. The next largest area of crops was in Southern Asia, which is dominated by India, Pakistan and Bangladesh, at 2.1 million km\ :sup:`2`. The third largest crop area was in Africa at 2.0 million km\ :sup:`2`. The next three regions for cropping areas were Europe, North America and Latin America with all just under 1.4 million km\ :sup:`2`. The CLM5 active crops made up just under 6.9 million km\ :sup:`2`, or around 54% of crops. The remaining crops that needed to be substituted with active crop parameters made up the remaining 46%. These distributions directly reflect the CLM5 Crop land unit mapping described in Chapter :numref:`{number} <land-data-current-day-land-cover-data>` and shown in Figure :numref:`{number} <fig-current-pft-map-grass-crop>` as they are from the same data.
 
@@ -3103,21 +3103,21 @@ The third largest active cropping area in the FAOEarthStat data for the year 200
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Temperate Corn; (b) Percent Tropical Corn; and (c) Percent Wheat.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Temperate Corn; (b) Percent Tropical Corn; and (c) Percent Wheat.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Temperate Corn; (b) Percent Tropical Corn; and (c) Percent Wheat.
 
 .. figure:: figures/current-cft-map-soybean-rice.png
    :name: fig-current-cft-map-soybean-rice
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Temperate Soybean; (b) Percent Tropical Soybean; and (c) Percent Rice.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Temperate Soybean; (b) Percent Tropical Soybean; and (c) Percent Rice.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Temperate Soybean; (b) Percent Tropical Soybean; and (c) Percent Rice.
 
 .. figure:: figures/current-cft-map-cotton-sugarcane.png
    :name: fig-current-cft-map-cotton-sugarcane
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Cotton; (b) Percent Sugarcane; and (c) Percent Irrigated Crops.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Cotton; (b) Percent Sugarcane; and (c) Percent Irrigated Crops.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Cotton; (b) Percent Sugarcane; and (c) Percent Irrigated Crops.
 
 The fourth largest active cropping area in the FAOEarthStata data for the year 2005 was Soybeans at just under a 1.0 million km\ :sup:`2`. In the CLM5 CFT mapping this was split into Temperate Soybean at just under 0.6 million km\ :sup:`2`, and Tropical Soybean at just under 0.4 million km\ :sup:`2`. The largest areas of the Temperate Soybean CFT were in North America, East Asia and Latin America. The largest areas of the Tropical Soybean CFT were in Latin America with smaller areas in Southern Asia and East Asia. The CLM5 Temperate Soybean CFT is mapped in Figure :numref:`{number}a <fig-current-cft-map-soybean-rice>`, with the Tropical Soybean CFT mapped in Figure :numref:`{number}b <fig-current-cft-map-soybean-rice>`. The Temperate Soybean mapping shows the main areas were in the Midwest of the United States, northeastern China and northeastern Argentina. The Tropical Soybean mapping shows concentrations in southeastern Brazil, northwestern India, and southern China.
 
@@ -3153,49 +3153,49 @@ The ninth largest other crop CFT area was Potatoes which had just over 0.2 milli
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Barley; (b) Percent Cassava; and (c) Percent Citrus.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Barley; (b) Percent Cassava; and (c) Percent Citrus.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Barley; (b) Percent Cassava; and (c) Percent Citrus.
 
 .. figure:: figures/current-cft-map-cocoa-coffee-datepalm.png
    :name: fig-current-cft-map-cocoa-coffee-datepalm
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Cocoa; (b) Percent Coffee; and (c) Percent Datepalm.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Cocoa; (b) Percent Coffee; and (c) Percent Datepalm.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Cocoa; (b) Percent Coffee; and (c) Percent Datepalm.
 
 .. figure:: figures/current-cft-map-fodder-grapes-groundnuts.png
    :name: fig-current-cft-map-fodder-grapes-groundnuts
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Fodder Grass; (b) Percent Grapes; and (c) Percent Groundnuts.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Fodder Grass; (b) Percent Grapes; and (c) Percent Groundnuts.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Fodder Grass; (b) Percent Grapes; and (c) Percent Groundnuts.
 
 .. figure:: figures/current-cft-map-millet-oilpalm-potatoes.png
    :name: fig-current-cft-map-millet-oilpalm-potatoes
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Millet; (b) Percent Tropical Oil Palm; and (c) Percent Potatoes.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Millet; (b) Percent Tropical Oil Palm; and (c) Percent Potatoes.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Millet; (b) Percent Tropical Oil Palm; and (c) Percent Potatoes.
 
 .. figure:: figures/current-cft-map-pulses-rapeseed-rye.png
    :name: fig-current-cft-map-pulses-rapeseed-rye
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Pulses; (b) Percent Rapeseed; and (c) Percent Rye.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Pulses; (b) Percent Rapeseed; and (c) Percent Rye.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Pulses; (b) Percent Rapeseed; and (c) Percent Rye.
 
 .. figure:: figures/current-cft-map-sorghum-sugarbeet-sunflower.png
    :name: fig-current-cft-map-sorghum-sugarbeet-sunflower
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Sorghum; (b) Percent Sugarbeet; and (c) Percent Sunflower.
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Sorghum; (b) Percent Sugarbeet; and (c) Percent Sunflower.
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Sorghum; (b) Percent Sugarbeet; and (c) Percent Sunflower.
 
 .. figure:: figures/current-cft-map-unmanaged.png
    :name: fig-current-cft-map-unmanaged
    :alt: Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Remaining Unmanaged Crops
    :width: 100%
 
-   Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Remaining Unmanaged Crops
+   PLACEHOLDER Global Current Day 1 km resolution CLM5 CFT Mapping: (a) Percent Remaining Unmanaged Crops
 
 The tenth largest other CFT area was Cassava which had just under 0.2 million km\ :sup:`2` in both the CLM5 and FAOEarthStat data for the year 2005. The Cassava CFT was found primarily in Africa, with smaller areas in Latin America and Southeast Asia. The CLM5 Cassava CFT mapping is shown in Figure :numref:`{number}b <fig-current-cft-map-barley-cassava-citrus>`. The mapping shows a major concentration in Nigeria, with widespread cultivation across Africa. There are also areas of cultivation across Brazil, southern India, Southeast Asia, and China. The Cassava CFT is simulated in the CLM5 Crop model using parameters and physiology from the Rice CFT.
 
@@ -3222,7 +3222,7 @@ The smallest CFT area was Datepalm which had 0.01 million km\ :sup:`2` in both t
    :alt: Global CLM5 Crop Functional Type (CFT) Composition of crops not currently represented in CLM5 that are coexisting with crops that are actively represented in the model.
    :width: 100%
 
-   Global CLM5 Crop Functional Type (CFT) Composition of crops not currently represented in CLM5 that are coexisting with crops that are actively represented in the model.
+   PLACEHOLDER Global CLM5 Crop Functional Type (CFT) Composition of crops not currently represented in CLM5 that are coexisting with crops that are actively represented in the model.
 
 .. _land-data-clm5-other-to-active-crop-mapping:
 
@@ -3369,7 +3369,7 @@ The glacier land unit extent is prescribed by the initial or default total exten
    :alt: Global Current Day CLM5 CISM2 Land Ice Model Surface Data for: (a) Glacier Extent; (b) Glacier Region; and (c) Glacier Mean Elevation Class (MEC).
    :width: 100%
 
-   Global Current Day CLM5 CISM2 Land Ice Model Surface Data for: (a) Glacier Extent; (b) Glacier Region; and (c) Glacier Mean Elevation Class (MEC).
+   PLACEHOLDER Global Current Day CLM5 CISM2 Land Ice Model Surface Data for: (a) Glacier Extent; (b) Glacier Region; and (c) Glacier Mean Elevation Class (MEC).
 
 .. _land-data-lakes:
 
@@ -3383,7 +3383,7 @@ The CLM5 Lake sub model, described in :ref:`Subin et al. (2012a) <Subinetal2012a
    :alt: Global Current Day CLM5 Lake Model Surface Data for: (a) Lake Extent; and (b) Lake Depth.
    :width: 100%
 
-   Global Current Day CLM5 Lake Model Surface Data for: (a) Lake Extent; and (b) Lake Depth.
+   PLACEHOLDER Global Current Day CLM5 Lake Model Surface Data for: (a) Lake Extent; and (b) Lake Depth.
 
 The CLM5 Lake extent is taken from the Global Lake and Wetland Database (GLWD) of :ref:`Lehner and Doll (2004) <LehnerDoll2004>`, shown in Figure :numref:`{number}a <fig-lake-surface-data>`. The total global area of lakes in the GLWD data is at 2.9 million km\ :sup:`2` as shown in Table :numref:`{number} <table-other-current-data-area>`. This is slightly higher than the MODIS derived lake area of 2.8 million km\ :sup:`2` shown in Table :numref:`{number} <table-current-pft-area>`. While the total global area is similar, the differences at the regional level are relatively large. North America and Africa have 50% more lake are extent in the GLWD data, while Eurasia has 35% more. The MODIS data by contrast has higher coastal lake areas where the land mask boundary separates water bodies between ocean and lake classifications.
 
@@ -3407,7 +3407,7 @@ Table :numref:`{number} <table-other-current-data-area>` shows globally the CLMU
    :alt: Global Current Day CLM5 Urban Model Surface Data for: (a) All Combined Urban Class Extent; and (b) Urban Class Regions.
    :width: 100%
 
-   Global Current Day CLM5 Urban Model Surface Data for: (a) All Combined Urban Class Extent; and (b) Urban Class Regions.
+   PLACEHOLDER Global Current Day CLM5 Urban Model Surface Data for: (a) All Combined Urban Class Extent; and (b) Urban Class Regions.
 
 The regional density classes combine with the global mapping to provide urban properties for the thermal (e.g., heat capacity and thermal conductivity), radiative (e.g., albedo and emissivity) and morphological (e.g., height to width ratio, roof fraction, average building height, and pervious fraction of the canyon floor) properties of roof/wall/road. The 33 regions developed by :ref:`Jackson et al. (2010) <Jacksonetal2010>` are shown in Figure :numref:`{number}b <fig-urban-surface-data>`.
 
@@ -3564,21 +3564,21 @@ The CLM5 sand percentage mapping from the IGBP soil data set is shown globally f
    :alt: Global Current Day CLM5 Soil Properties Data for: (a) Soil Depth to Bedrock; (b) Soil Organic Content for the top 0.09m; and (c) Soil Organic Content for the next 0.1 – 1.3m
    :width: 100%
 
-   Global Current Day CLM5 Soil Properties Data for: (a) Soil Depth to Bedrock; (b) Soil Organic Content for the top 0.09m; and (c) Soil Organic Content for the next 0.1 – 1.3m
+   PLACEHOLDER Global Current Day CLM5 Soil Properties Data for: (a) Soil Depth to Bedrock; (b) Soil Organic Content for the top 0.09m; and (c) Soil Organic Content for the next 0.1 – 1.3m
 
 .. figure:: figures/soil-sand.png
    :name: fig-soil-sand
    :alt: Global Current Day CLM5 Soil Sand Content for: (a) the top 0.09m; (b) the next 0.1 – 1.3m; and (c) the bottom 0.1 – 1.3m.
    :width: 100%
 
-   Global Current Day CLM5 Soil Sand Content for: (a) the top 0.09m; (b) the next 0.1 – 1.3m; and (c) the bottom 0.1 – 1.3m.
+   PLACEHOLDER Global Current Day CLM5 Soil Sand Content for: (a) the top 0.09m; (b) the next 0.1 – 1.3m; and (c) the bottom 0.1 – 1.3m.
 
 .. figure:: figures/soil-clay.png
    :name: fig-soil-clay
    :alt: Global Current Day CLM5 Soil Clay Content for: (a) the top 0.09m; (b) the next 0.1 – 1.3m; and (c) the bottom 0.1 – 1.3m.
    :width: 100%
 
-   Global Current Day CLM5 Soil Clay Content for: (a) the top 0.09m; (b) the next 0.1 – 1.3m; and (c) the bottom 0.1 – 1.3m.
+   PLACEHOLDER Global Current Day CLM5 Soil Clay Content for: (a) the top 0.09m; (b) the next 0.1 – 1.3m; and (c) the bottom 0.1 – 1.3m.
 
 The CLM5 clay percentage mapping is shown globally for the top 0.09 meters in Figure :numref:`{number}a <fig-soil-clay>`, the middle 0.1 – 1.3 meters in Figure :numref:`{number}b <fig-soil-clay>`, and the bottom 1.3 – 3.4 meters in Figure :numref:`{number}c <fig-soil-clay>`. Like sand, clay content mapping varies spatially with a strong correspondence between all soil layers, but with clay content increasing with depth instead of decreasing. The three major areas of clay soils are the Amazon into the Atlantic forests of South America, central Africa into Madagascar, and India into Southeast Asia. Table :numref:`{number} <table-soil-properties>` shows that globally the average clay content was around 25% with the highest content found in Latin America, Southeast Asia, and Southern Asia.
 
@@ -3600,14 +3600,14 @@ The maximum saturated fraction (fmax) that describes topographic characteristics
    :alt: Global Current Day CLM5 Hydrology Surface Data for: (a) Elevation; (b) Slope; and (c) Maximum Saturated Fraction (fmax)
    :width: 100%
 
-   Global Current Day CLM5 Hydrology Surface Data for: (a) Elevation; (b) Slope; and (c) Maximum Saturated Fraction (fmax)
+   PLACEHOLDER Global Current Day CLM5 Hydrology Surface Data for: (a) Elevation; (b) Slope; and (c) Maximum Saturated Fraction (fmax)
 
 .. figure:: figures/mosart-river-data.png
    :name: fig-mosart-river-data
    :alt: Global Current Day CLM5 MOSART River Transport Model Data for: (a) River Network; (b) Channel Slope; and (c) Channel Roughness.
    :width: 100%
 
-   Global Current Day CLM5 MOSART River Transport Model Data for: (a) River Network; (b) Channel Slope; and (c) Channel Roughness.
+   PLACEHOLDER Global Current Day CLM5 MOSART River Transport Model Data for: (a) River Network; (b) Channel Slope; and (c) Channel Roughness.
 
 .. _land-data-river-transport-mosart:
 
@@ -4327,14 +4327,14 @@ The average monthly MODIS, All Vegetation, and individual PFT LAI values are cal
    :alt: Global Current Day CLM5 MODIS January PFT LAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
    :width: 100%
 
-   Global Current Day CLM5 MODIS January PFT LAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
+   PLACEHOLDER Global Current Day CLM5 MODIS January PFT LAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
 
 .. figure:: figures/modis-pft-lai-july.png
    :name: fig-modis-pft-lai-july
    :alt: Global Current Day CLM5 MODIS July PFT LAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
    :width: 100%
 
-   Global Current Day CLM5 MODIS July PFT LAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
+   PLACEHOLDER Global Current Day CLM5 MODIS July PFT LAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
 
 The highest PFT LAI values are for Broadleaf Evergreen Trees, with average values up to 4.5 m2/m2 in Southeast Asia, and up to 4.0 m2/m2 in Latin America, East Asia and North America. In Africa, Broadleaf Evergreen Trees have substantially lower average values of 2.6-2.8 m2/m2 due to the larger areas of Savannas relative to Tropical Forests in this region. Needleleaf Evergreen Trees also have high average PFT LAI values in Boreal summer but with a strong seasonal cycle despite the evergreen phenology rules enforced in the allocation process. The highest values for Needleleaf Evergreen Trees are 3.9 m2/m2 in the Asia Pacific Developed region which includes Japan. Eurasia, North America, East Asia and Europe all have Boreal summer values of around 3.5 m2/m2.
 
@@ -4353,14 +4353,14 @@ The tropical South American sites of Brazil Santarem 1 (BR-Sa1), and Brazil Pand
    :alt: CLM5 MODIS Monthly PFT LAI and SAI for FLUXNET Sites of: (a) Canada White Pine 2 (CA-WP2); (b) US Duke 1 (US-Dk1); and (c) US Tonzi (US-Ton).
    :width: 100%
 
-   CLM5 MODIS Monthly PFT LAI and SAI for FLUXNET Sites of: (a) Canada White Pine 2 (CA-WP2); (b) US Duke 1 (US-Dk1); and (c) US Tonzi (US-Ton).
+   PLACEHOLDER CLM5 MODIS Monthly PFT LAI and SAI for FLUXNET Sites of: (a) Canada White Pine 2 (CA-WP2); (b) US Duke 1 (US-Dk1); and (c) US Tonzi (US-Ton).
 
 .. figure:: figures/fluxnet-lai-sai-brazil-switzerland.png
    :name: fig-fluxnet-lai-sai-brazil-switzerland
    :alt: CLM5 MODIS Monthly PFT LAI and SAI for FLUXNET Sites of: (a) Brazil Santarem 1 (BR-Sa1); (b) Brazil Pandeiros (BR-Pan); and (c) Switzerland Chamau (CH-Cha).
    :width: 100%
 
-   CLM5 MODIS Monthly PFT LAI and SAI for FLUXNET Sites of: (a) Brazil Santarem 1 (BR-Sa1); (b) Brazil Pandeiros (BR-Pan); and (c) Switzerland Chamau (CH-Cha).
+   PLACEHOLDER CLM5 MODIS Monthly PFT LAI and SAI for FLUXNET Sites of: (a) Brazil Santarem 1 (BR-Sa1); (b) Brazil Pandeiros (BR-Pan); and (c) Switzerland Chamau (CH-Cha).
 
 The BR-Pan site in the southeast of Brazil is a complex site with the 15% Broadleaf Evergreen Trees, 21% Broadleaf Deciduous Trees, 62% C4 Grass, and 2% Crop composition. This complexity reflects the Savanna ecotone of the landscape surrounding the site. The MODIS climatology monthly LAI has a maximum value of 4.0 m\ :sup:`2`/m\ :sup:`2` in January at the height of the rainy season and a minimum in from June to October of around 0.9 m\ :sup:`2`/m\ :sup:`2` during the dry season.
 
@@ -4859,14 +4859,14 @@ The new dead leaf contribution to PFT SAI is calculated by Equation :eq:`eq-pft-
    :alt: Global Current Day CLM5 MODIS January PFT SAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
    :width: 100%
 
-   Global Current Day CLM5 MODIS January PFT SAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
+   PLACEHOLDER Global Current Day CLM5 MODIS January PFT SAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
 
 .. figure:: figures/modis-pft-sai-july.png
    :name: fig-modis-pft-sai-july
    :alt: Global Current Day CLM5 MODIS July PFT SAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
    :width: 100%
 
-   Global Current Day CLM5 MODIS July PFT SAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
+   PLACEHOLDER Global Current Day CLM5 MODIS July PFT SAI Data for: (a) All Vegetation Combined; (b) Evergreen Trees; and (c) Deciduous Trees.
 
 The results of the CLM5 monthly PFT SAI mapping are shown for all combined PFT SAIs for January in Figure :numref:`{number}a <fig-modis-pft-sai-january>`, and for July in Figure :numref:`{number}a <fig-modis-pft-sai-july>`. Comparison of the all combined PFT SAI to the all combined PFT LAI mapping of Figure :numref:`{number}a <fig-modis-pft-lai-july>` and :numref:`{number}a <fig-fluxnet-lai-sai-north-america>`, shows that SAI is consistently lower than LAI for both months. There are areas that have short periods of higher SAI such as with Broadleaf Deciduous Temperate and Boreal trees during autumn that can reach values over 4.0 m\ :sup:`2`/m\ :sup:`2` for a month before dropping the dead leaves from the canopy.
 
@@ -5131,14 +5131,14 @@ The tree canopy height conversion from the grid cell level ICESAT value to indiv
    :alt: Global Current Day CLM5 ICESAT Canopy Height Data for: (a) All Vegetation Combined; (b) Broadleaf Evergreen Trees; and (c) Broadleaf Deciduous Trees.
    :width: 100%
 
-   Global Current Day CLM5 ICESAT Canopy Height Data for: (a) All Vegetation Combined; (b) Broadleaf Evergreen Trees; and (c) Broadleaf Deciduous Trees.
+   PLACEHOLDER Global Current Day CLM5 ICESAT Canopy Height Data for: (a) All Vegetation Combined; (b) Broadleaf Evergreen Trees; and (c) Broadleaf Deciduous Trees.
 
 .. figure:: figures/icesat-canopy-height-needleleaf.png
    :name: fig-icesat-canopy-height-needleleaf
    :alt: Global Current Day CLM5 ICESAT Canopy Height Data for: (a) Needleleaf Evergreen Trees; and (b) Needleleaf Deciduous Trees.
    :width: 100%
 
-   Global Current Day CLM5 ICESAT Canopy Height Data for: (a) Needleleaf Evergreen Trees; and (b) Needleleaf Deciduous Trees.
+   PLACEHOLDER Global Current Day CLM5 ICESAT Canopy Height Data for: (a) Needleleaf Evergreen Trees; and (b) Needleleaf Deciduous Trees.
 
 The ICESAT grid cell canopy height along with the results from the CLM5 PFT canopy height mapping for Broadleaf Evergreen Tree, and Broadleaf Deciduous Tree PFTs are shown in Figure :numref:`{number} <fig-icesat-canopy-height-broadleaf>`. The CLM5 PFT canopy height mapping for Needleleaf Evergreen Tree and Needleleaf Deciduous Tree PFTs are shown in Figure :numref:`{number} <fig-icesat-canopy-height-needleleaf>`. Like the PFT LAI and SAI mapping, the CLM5 PFT canopy height top and bottom input data files have the values for each PFT extrapolated globally to provide values for where the PFT does not exist in the current day PFT mapping.
 
@@ -5289,7 +5289,7 @@ The new global CLM5 soil color map is shown in Figure :numref:`{number}c <fig-mo
    :alt: Global Current Day CLM5 MODIS Albedo and Soil Color for: (a) July Blacksky Shortwave Albedo; (b) July Snow Cover; and (c) CLM5 Soil Color Class.
    :width: 100%
 
-   Global Current Day CLM5 MODIS Albedo and Soil Color for: (a) July Blacksky Shortwave Albedo; (b) July Snow Cover; and (c) CLM5 Soil Color Class.
+   PLACEHOLDER Global Current Day CLM5 MODIS Albedo and Soil Color for: (a) July Blacksky Shortwave Albedo; (b) July Snow Cover; and (c) CLM5 Soil Color Class.
 
 .. list-table:: MODIS CLM5 Global and IPCC Regional Average Shortwave Blacksky Monthly Climatology Albedo as Reflected Fraction, Snow as Percentage Cover, and CLM5 Soil Color. MODIS data is generated as the monthly climatology from 2001 – 2015 from 8 day 1 km MCD43B2 and MCD43B3 version 5 data.
    :name: table-modis-albedo-soil-color
@@ -5392,14 +5392,14 @@ The 1850 global population map shows very low population density across most of 
    :alt: Global CLM5 Fire Model Population Data for: (a) 1850; (b) 2014; and (c) 2100 for the CMIP6 SSP3 Scenario.
    :width: 100%
 
-   Global CLM5 Fire Model Population Data for: (a) 1850; (b) 2014; and (c) 2100 for the CMIP6 SSP3 Scenario.
+   PLACEHOLDER Global CLM5 Fire Model Population Data for: (a) 1850; (b) 2014; and (c) 2100 for the CMIP6 SSP3 Scenario.
 
 .. figure:: figures/fire-surface-data.png
    :name: fig-fire-surface-data
    :alt: Global Current Day CLM5 Fire Model Surface Data for: (a) SRES 1995 Gross Domestic Product (GDP); (b) Peatland Fraction; and (c) Peak Month for Agricultural Burning.
    :width: 100%
 
-   Global Current Day CLM5 Fire Model Surface Data for: (a) SRES 1995 Gross Domestic Product (GDP); (b) Peatland Fraction; and (c) Peak Month for Agricultural Burning.
+   PLACEHOLDER Global Current Day CLM5 Fire Model Surface Data for: (a) SRES 1995 Gross Domestic Product (GDP); (b) Peatland Fraction; and (c) Peak Month for Agricultural Burning.
 
 .. list-table:: CLM5 Global and IPCC Regional Fire Model Properties. Average Population Density variables in People/km\ :sup:`2` are for 1850, 2014 and 2100 for all five CMIP6 SSPs. Other average variables are SRES Gross Domestic Product (GDP) in constant 1995 US $1000/Capita, Peat Area in millions of km\ :sup:`2`, and Agriculture Burning Month.
    :name: table-fire-properties
@@ -5673,14 +5673,14 @@ For the Broadleaf Trees the highest emission factors are found in Europe into Ru
    :alt: Global Current Day CLM5 Volatile Organic Compound Model PFT Group Isoprene Emission Data for: (a) Broadleaf Trees; (b) Fineleaf Evergreen Trees; and (c) Fineleaf Deciduous Trees.
    :width: 100%
 
-   Global Current Day CLM5 Volatile Organic Compound Model PFT Group Isoprene Emission Data for: (a) Broadleaf Trees; (b) Fineleaf Evergreen Trees; and (c) Fineleaf Deciduous Trees.
+   PLACEHOLDER Global Current Day CLM5 Volatile Organic Compound Model PFT Group Isoprene Emission Data for: (a) Broadleaf Trees; (b) Fineleaf Evergreen Trees; and (c) Fineleaf Deciduous Trees.
 
 .. figure:: figures/voc-isoprene-shrubs-grasses-crops.png
    :name: fig-voc-isoprene-shrubs-grasses-crops
    :alt: Global Current Day CLM5 Volatile Organic Compound Model PFT Group Isoprene Emission Data for: (a) Shrubs; (b) Grasses; and (c) Crops.
    :width: 100%
 
-   Global Current Day CLM5 Volatile Organic Compound Model PFT Group Isoprene Emission Data for: (a) Shrubs; (b) Grasses; and (c) Crops.
+   PLACEHOLDER Global Current Day CLM5 Volatile Organic Compound Model PFT Group Isoprene Emission Data for: (a) Shrubs; (b) Grasses; and (c) Crops.
 
 The global and IPCC regional analyses of average isoprene emission factors by PFT group are calculated in Table :numref:`{number} <table-voc-properties>`. The average global Broadleaf Tree emission factor of 10071 µg isoprene/m\ :sup:`2`/hr is five times higher than the Fineleaf Evergreen Tree emission factor of 1804, it is 20 times the Fineleaf Deciduous Tree emission factor of 511, and it is 200 times the Crop emission factor of 52. Shrubs also have a high average global emission factor at 8992 which is nearly 20 times the emission factor of Grass at 463.
 
@@ -5759,7 +5759,7 @@ The three inundation factors are mapped globally from the methods of :ref:`Prige
    :alt: Global Current Day CLM5 Methane Model Surface Data for: (a) Maximum Inundation Fraction (F0); (b) Surface Runoff Factor (P3); and (c) Water Table Depth Factor (ZWT0).
    :width: 100%
 
-   Global Current Day CLM5 Methane Model Surface Data for: (a) Maximum Inundation Fraction (F0); (b) Surface Runoff Factor (P3); and (c) Water Table Depth Factor (ZWT0).
+   PLACEHOLDER Global Current Day CLM5 Methane Model Surface Data for: (a) Maximum Inundation Fraction (F0); (b) Surface Runoff Factor (P3); and (c) Water Table Depth Factor (ZWT0).
 
 The global and IPCC regional analyses for the average inundation factors are calculated in Table :numref:`{number} <table-methane-properties>`. The Maximum Inundation Fraction (F0) has an average global value of 0.11. This ranges from 0.17 in the Asia Pacific Developed countries to 0.08 in Eurasia. The Surface Runoff Factor (P3) is a scalar that is multiplied by the seasonal runoff in mm/second. The higher the surface runoff factor the more that the seasonal runoff contributes to the inundation calculation in the model. The highest P3 values are in the Middle East at 967.3k and lowest values are in Southeast Asia at 3.5k.
 
@@ -5777,7 +5777,7 @@ While not an input variable to CLM5, the IPCC Assessment Report 6, 10 global reg
    :alt: Global IPCC 10 Regions from Assessment Report 6 for regional analysis.
    :width: 100%
 
-   Global IPCC 10 Regions from Assessment Report 6 for regional analysis.
+   PLACEHOLDER Global IPCC 10 Regions from Assessment Report 6 for regional analysis.
 
 .. list-table:: IPCC Assessment Report 6, 10 Region Definitions Abbreviations and Long Names.
    :name: table-ipcc-ar6-regions
@@ -6590,21 +6590,21 @@ The LUH2 current day global area of all non-forest (not including crops, pasture
    :alt: Current Day 2014 LUH2 Aggregated Land Use States for: (a) All Forests; (b) All Non Forests; and (c) All Crop.
    :width: 100%
 
-   Current Day 2014 LUH2 Aggregated Land Use States for: (a) All Forests; (b) All Non Forests; and (c) All Crop.
+   PLACEHOLDER Current Day 2014 LUH2 Aggregated Land Use States for: (a) All Forests; (b) All Non Forests; and (c) All Crop.
 
 .. figure:: figures/luh2-global-states.png
    :name: fig-luh2-global-states
    :alt: LUH2 Global Land Use States for: (a) Current Day 2014; and (b) Historical 850.
    :width: 100%
 
-   LUH2 Global Land Use States for: (a) Current Day 2014; and (b) Historical 850.
+   PLACEHOLDER LUH2 Global Land Use States for: (a) Current Day 2014; and (b) Historical 850.
 
 .. figure:: figures/luh2-global-states-change.png
    :name: fig-luh2-global-states-change
    :alt: LUH2 Change in Global Land Use States for: (a) Difference between Current Day 2014 and Historical; and (b) Annual values from 850 to 2014.
    :width: 100%
 
-   LUH2 Change in Global Land Use States for: (a) Difference between Current Day 2014 and Historical; and (b) Annual values from 850 to 2014.
+   PLACEHOLDER LUH2 Change in Global Land Use States for: (a) Difference between Current Day 2014 and Historical; and (b) Annual values from 850 to 2014.
 
 The LUH2 global area of all non-forest in 850 was 76.1 million km\ :sup:`2`, which represents a loss of -33.3 million km\ :sup:`2` over the period. Like the forest area, the LUH2 850 non-forest area was almost completely Primary Non Forest with a small area of Secondary Non Forest at 0.7 million km\ :sup:`2` associated with shifting cultivation at the beginning of the period. The largest losses in non-forest area were in Africa with -8.8 million km\ :sup:`2`, Latin America with -4.3 million km\ :sup:`2`, and Eurasia with -4.1 million km\ :sup:`2`. The timeseries plot of Figure :numref:`{number}b <fig-luh2-global-states-change>` shows there was little non-forest loss until 1700 with a slow transition from Primary Non Forest to Secondary Non Forest. After 1700 however the transition from Primary Non Forest to Secondary Non Forest accelerates. After 1700 there is also a rapid loss of total non-forest associated with the large expansion of Rangeland and Pasture land use over the period.
 
@@ -6621,28 +6621,28 @@ The current day 2014 LUH2 maps of Rangeland and Pasture in Figures :numref:`{num
    :alt: Current Day 2014 LUH2 Land Use States for: (a) Primary Forest; (b) Secondary Forest; and (c) Primary Non Forest.
    :width: 100%
 
-   Current Day 2014 LUH2 Land Use States for: (a) Primary Forest; (b) Secondary Forest; and (c) Primary Non Forest.
+   PLACEHOLDER Current Day 2014 LUH2 Land Use States for: (a) Primary Forest; (b) Secondary Forest; and (c) Primary Non Forest.
 
 .. figure:: figures/luh2-states-secondary-nonforest-rangeland-pasture.png
    :name: fig-luh2-states-secondary-nonforest-rangeland-pasture
    :alt: Current Day 2014 LUH2 Land Use States for: (a) Secondary Non Forest; (b) Rangeland; and (c) Pasture.
    :width: 100%
 
-   Current Day 2014 LUH2 Land Use States for: (a) Secondary Non Forest; (b) Rangeland; and (c) Pasture.
+   PLACEHOLDER Current Day 2014 LUH2 Land Use States for: (a) Secondary Non Forest; (b) Rangeland; and (c) Pasture.
 
 .. figure:: figures/luh2-states-crops.png
    :name: fig-luh2-states-crops
    :alt: Current Day 2014 LUH2 Land Use States for: (a) C3 Annual Crop; (b) C4 Annual Crop; and (c) C3 Perennial Crop.
    :width: 100%
 
-   Current Day 2014 LUH2 Land Use States for: (a) C3 Annual Crop; (b) C4 Annual Crop; and (c) C3 Perennial Crop.
+   PLACEHOLDER Current Day 2014 LUH2 Land Use States for: (a) C3 Annual Crop; (b) C4 Annual Crop; and (c) C3 Perennial Crop.
 
 .. figure:: figures/luh2-states-c4per-c3nfx-urban.png
    :name: fig-luh2-states-c4per-c3nfx-urban
    :alt: Current Day 2014 LUH2 Land Use States for: (a) C4 Perennial Crop; (b) C3 Nitrogen Fixing Crop; and (c) Urban.
    :width: 100%
 
-   Current Day 2014 LUH2 Land Use States for: (a) C4 Perennial Crop; (b) C3 Nitrogen Fixing Crop; and (c) Urban.
+   PLACEHOLDER Current Day 2014 LUH2 Land Use States for: (a) C4 Perennial Crop; (b) C3 Nitrogen Fixing Crop; and (c) Urban.
 
 The current day LUH2 global area of all crops in 2014 is 15.6 million km\ :sup:`2`, which is comprised of 8.6 million km\ :sup:`2` of C3 Annual Crop, 3.0 million km\ :sup:`2` of C4 Annual Crop, 1.4 million km\ :sup:`2` of C3 Perennial Crop, 0.3 million km\ :sup:`2` of C4 Perennial Crop, and 2.4 million km\ :sup:`2` of C3 Nitrogen Fixing Crop. The total crop area compares to the 14.4 million km\ :sup:`2` of global crops for the year 2016 in the UN FAOSTAT database and the 13.6 million km\ :sup:`2` for the year 2000 in the MIRCA data set as reported in Table :numref:`{number} <table-global-crop-area>`. This also compares to the 12.7 million km\ :sup:`2` of global crops for the year 2005 from the FAO/EarthStat data used to generate current day CLM5 PFTs and CFTs reported in Table :numref:`{number} <table-current-pft-area>`. and Table :numref:`{number} <table-current-cft-area>`. The largest areas of 2014 LUH2 crops were found in Africa at 2.8 million km\ :sup:`2`, Southern Asia at 2.1 million km\ :sup:`2`, North America at 2.0 million km\ :sup:`2`, Latin America at 2.0 million km\ :sup:`2`, Europe with 1.8 million km\ :sup:`2`, Eurasia with 1.6 million km\ :sup:`2`, and East Asia with 1.3 million km\ :sup:`2`. Other regions with less 2014 LUH2 crop area were found in Southeast Asia with 1.1 million km\ :sup:`2`, Asia Pacific with 0.5 million km\ :sup:`2`, and the Middle East with 0.3 million km\ :sup:`2`.
 
@@ -6796,14 +6796,14 @@ The global current day 2014 LUH2 Shifting Cultivation area was 0.28 million km\ 
    :alt: LUH2 Change in Global Shifting Cultivation for Secondary Forest and Secondary Non Forest Land Use States as annual values from 850 to 2014.
    :width: 100%
 
-   LUH2 Change in Global Shifting Cultivation for Secondary Forest and Secondary Non Forest Land Use States as annual values from 850 to 2014.
+   PLACEHOLDER LUH2 Change in Global Shifting Cultivation for Secondary Forest and Secondary Non Forest Land Use States as annual values from 850 to 2014.
 
 .. figure:: figures/luh2-shifting-cultivation-map.png
    :name: fig-luh2-shifting-cultivation-map
    :alt: Current Day 2014 LUH2 Shifting Cultivation for: (a) All Land Use States; (b) Forest Land Use States; and (c) Non Forest Land Use States.
    :width: 100%
 
-   Current Day 2014 LUH2 Shifting Cultivation for: (a) All Land Use States; (b) Forest Land Use States; and (c) Non Forest Land Use States.
+   PLACEHOLDER Current Day 2014 LUH2 Shifting Cultivation for: (a) All Land Use States; (b) Forest Land Use States; and (c) Non Forest Land Use States.
 
 On the original LUH2 land use data the 850 Shifting Cultivation is set to 0.0 and slowly ramps up to the 0.07 million km\ :sup:`2` over the first 10 years of the timeseries. For generating CLM5 land surface data however, shifting cultivation continues back through time over the Transient Holocene to 6000bce. To enable this the LUH2 transitions, and Secondary Forest and Secondary Non Forest states for the first 10 years of the historical time series and all of the Transient Holocene period are weighted by the HYDE 3.2 population data at the grid cell level to generate new time series data for these years as discussed at the end of the chapter. Because of this change the 850 Shifting Cultivation reported here is closer to the original LUH2 861 value than the 850 value.
 
@@ -7033,14 +7033,14 @@ The global individual crop type average fertilizer rates show strong differences
    :alt: LUH2 Global Agricultural Management for Crop Level Irrigation and Nitrogen Fertilizer for: (a) Current Day 2014; (b) Annual values of Irrigation from 850 to 2014; and (c) Annual values of Nitrogen Fertilizer from 850 to 2014.
    :width: 100%
 
-   LUH2 Global Agricultural Management for Crop Level Irrigation and Nitrogen Fertilizer for: (a) Current Day 2014; (b) Annual values of Irrigation from 850 to 2014; and (c) Annual values of Nitrogen Fertilizer from 850 to 2014.
+   PLACEHOLDER LUH2 Global Agricultural Management for Crop Level Irrigation and Nitrogen Fertilizer for: (a) Current Day 2014; (b) Annual values of Irrigation from 850 to 2014; and (c) Annual values of Nitrogen Fertilizer from 850 to 2014.
 
 .. figure:: figures/luh2-agricultural-management-map.png
    :name: fig-luh2-agricultural-management-map
    :alt: Current Day 2014 LUH2 Agricultural Management for: (a) Irrigated Crops as percentage of grid cell; and (b) Average Crop Nitrogen Fertilizer in kgN/ha.
    :width: 100%
 
-   Current Day 2014 LUH2 Agricultural Management for: (a) Irrigated Crops as percentage of grid cell; and (b) Average Crop Nitrogen Fertilizer in kgN/ha.
+   PLACEHOLDER Current Day 2014 LUH2 Agricultural Management for: (a) Irrigated Crops as percentage of grid cell; and (b) Average Crop Nitrogen Fertilizer in kgN/ha.
 
 Regionally the largest amount of current day LUH2 fertilizer was in East Asia with 27.6 TgN, at an average rate of 219.8 kgN/ha. This rate is over two times the rate of any other region. The next largest amount of fertilizer was in North America with 18.2 TgN, at an average rate of 89.1 kgN/ha. This is followed by Southern Asia with 17.5 TgN at an average rate of 82.6 kgN/ha, and Europe with 16.1 TgN and average rate of 90.2 kgN/ha. The Middle East, Latin America, and Asia Pacific regions all had similar fertilizer rates between 52.3 and 86.8 kgN/ha, but due to the smaller crop areas of these regions they had smaller total fertilizer use. Africa and Eurasia both had much lower average fertilizer rates at 15.6 and 5.8 kgN/ha respectively.
 
@@ -7662,21 +7662,21 @@ The total global 850 LUH2 wood harvest area was 0.04 million km\ :sup:`2`, which
    :alt: LUH2 Global Forest Management for Wood Harvest Area and Wood Harvest Biomass Amount for: (a) Current Day 2014; (b) Annual values of Wood Harvest Area from 850 to 2014; and (c) Annual values of Wood Harvest Biomass Amount from 850 to 2014.
    :width: 100%
 
-   LUH2 Global Forest Management for Wood Harvest Area and Wood Harvest Biomass Amount for: (a) Current Day 2014; (b) Annual values of Wood Harvest Area from 850 to 2014; and (c) Annual values of Wood Harvest Biomass Amount from 850 to 2014.
+   PLACEHOLDER LUH2 Global Forest Management for Wood Harvest Area and Wood Harvest Biomass Amount for: (a) Current Day 2014; (b) Annual values of Wood Harvest Area from 850 to 2014; and (c) Annual values of Wood Harvest Biomass Amount from 850 to 2014.
 
 .. figure:: figures/luh2-wood-harvest-map-primary.png
    :name: fig-luh2-wood-harvest-map-primary
    :alt: Current Day 2014 LUH2 Wood Harvest Biomass Amount for: (a) All Land Use States; (b) Primary Forest; and (c) Primary Non Forest.
    :width: 100%
 
-   Current Day 2014 LUH2 Wood Harvest Biomass Amount for: (a) All Land Use States; (b) Primary Forest; and (c) Primary Non Forest.
+   PLACEHOLDER Current Day 2014 LUH2 Wood Harvest Biomass Amount for: (a) All Land Use States; (b) Primary Forest; and (c) Primary Non Forest.
 
 .. figure:: figures/luh2-wood-harvest-map-secondary.png
    :name: fig-luh2-wood-harvest-map-secondary
    :alt: Current Day 2014 LUH2 Wood Harvest Biomass Amount for: (a) Mature Secondary Forest; (b) Young Secondary Forest; and (c) Secondary Non Forest.
    :width: 100%
 
-   Current Day 2014 LUH2 Wood Harvest Biomass Amount for: (a) Mature Secondary Forest; (b) Young Secondary Forest; and (c) Secondary Non Forest.
+   PLACEHOLDER Current Day 2014 LUH2 Wood Harvest Biomass Amount for: (a) Mature Secondary Forest; (b) Young Secondary Forest; and (c) Secondary Non Forest.
 
 The time series plot of annual wood harvest area shows that wood harvest area remained low from 850 until 1700 and was predominantly Primary Non Forest and Secondary Non Forest classes for that period. After 1700 the non-forest classes grow rapidly to 1850 before decreasing through 1950 before a large increase to current day. The Primary Forest area of wood harvest is very low until the late 1700s after which there is a steady increase through to the end of the 1970s with a small drop to a constant level until the current day. The Secondary Mature Forest and Secondary Young Forest wood harvest area are very small prior to 1900, with equal sized increases from 1900 to current day levels.
 
@@ -8175,28 +8175,28 @@ SSP3-7.0 Regional Rivalry (A Rocky Road) 2015 to 2100: This scenario was modeled
    :alt: All CMIP6 LUH2 Timeseries Global Annual Land Use States for: (a and b) All Forests; (c and d) All Non Forests; and (e and f) All Crops.
    :width: 100%
 
-   All CMIP6 LUH2 Timeseries Global Annual Land Use States for: (a and b) All Forests; (c and d) All Non Forests; and (e and f) All Crops.
+   PLACEHOLDER All CMIP6 LUH2 Timeseries Global Annual Land Use States for: (a and b) All Forests; (c and d) All Non Forests; and (e and f) All Crops.
 
 .. figure:: figures/luh2-cmip6-pasture-rangeland-urban.png
    :name: fig-luh2-cmip6-pasture-rangeland-urban
    :alt: All CMIP6 LUH2 Timeseries Global Annual Land Use States for: (a and b) Pasture; (c and d) Rangeland; and (e and f) Urban.
    :width: 100%
 
-   All CMIP6 LUH2 Timeseries Global Annual Land Use States for: (a and b) Pasture; (c and d) Rangeland; and (e and f) Urban.
+   PLACEHOLDER All CMIP6 LUH2 Timeseries Global Annual Land Use States for: (a and b) Pasture; (c and d) Rangeland; and (e and f) Urban.
 
 .. figure:: figures/luh2-cmip6-agricultural-management.png
    :name: fig-luh2-cmip6-agricultural-management
    :alt: All CMIP6 LUH2 Timeseries Global Annual Agricultural Management for: (a and b) Shifting Cultivation; (c and d) Irrigated Crop Area; and (e and f) Nitrogen Fertilizer Use.
    :width: 100%
 
-   All CMIP6 LUH2 Timeseries Global Annual Agricultural Management for: (a and b) Shifting Cultivation; (c and d) Irrigated Crop Area; and (e and f) Nitrogen Fertilizer Use.
+   PLACEHOLDER All CMIP6 LUH2 Timeseries Global Annual Agricultural Management for: (a and b) Shifting Cultivation; (c and d) Irrigated Crop Area; and (e and f) Nitrogen Fertilizer Use.
 
 .. figure:: figures/luh2-cmip6-forest-management.png
    :name: fig-luh2-cmip6-forest-management
    :alt: All CMIP6 LUH2 Timeseries Global Annual Forest Management for: (a and b) Wood Harvest Area; and (c and d) Wood Harvest Biomass Amount.
    :width: 100%
 
-   All CMIP6 LUH2 Timeseries Global Annual Forest Management for: (a and b) Wood Harvest Area; and (c and d) Wood Harvest Biomass Amount.
+   PLACEHOLDER All CMIP6 LUH2 Timeseries Global Annual Forest Management for: (a and b) Wood Harvest Area; and (c and d) Wood Harvest Biomass Amount.
 
 Due to the lack of land use regulation and declining crop yields the SSP3-7.0 LUH2 data has the largest scenario increase in Crop area with an addition of 5.64 million km\ :sup:`2`, resulting in a Crop area of 21.23 million km\ :sup:`2` in 2100. The scenario also had the second largest increase in grazing of 1.61 million km\ :sup:`2`, resulting in a grazing area of 34.09 million km\ :sup:`2` in 2100. The large increases in Crop and grazing area are accompanied by the largest scenario decrease in Forest area of -3.41 million km\ :sup:`2`, resulting in a Forest area of only 33.43 million km\ :sup:`2` in 2100. The scenario also had the second largest decrease in Non Forest area of -4.27 million km\ :sup:`2`, resulting in a Non Forest area of 38.54 million km\ :sup:`2` in 2100.
 
@@ -8832,49 +8832,49 @@ The total global land area for the CLM5 land surface data with the finite volume
    :alt: CLM5 Global Land Use and Plant Functional Type Area for: (a) Current Day 2014; and (b) Historical 850
    :width: 100%
 
-   CLM5 Global Land Use and Plant Functional Type Area for: (a) Current Day 2014; and (b) Historical 850
+   PLACEHOLDER CLM5 Global Land Use and Plant Functional Type Area for: (a) Current Day 2014; and (b) Historical 850
 
 .. figure:: figures/clm5-historical-pft-area-change.png
    :name: fig-clm5-historical-pft-area-change
    :alt: CLM5 Change in Global Land Use and Plant Functional Type Area for: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
    :width: 100%
 
-   CLM5 Change in Global Land Use and Plant Functional Type Area for: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
+   PLACEHOLDER CLM5 Change in Global Land Use and Plant Functional Type Area for: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
 
 .. figure:: figures/clm5-historical-pft-map-bare-needleleaf.png
    :name: fig-clm5-historical-pft-map-bare-needleleaf
    :alt: Global Current Day CLM5 PFT Mapping 2014: (a) Percent Bare Ground; (b) Percent Needleleaf Evergreen Temperate Tree; and (c) Percent Needleleaf Evergreen Boreal Tree.
    :width: 100%
 
-   Global Current Day CLM5 PFT Mapping 2014: (a) Percent Bare Ground; (b) Percent Needleleaf Evergreen Temperate Tree; and (c) Percent Needleleaf Evergreen Boreal Tree.
+   PLACEHOLDER Global Current Day CLM5 PFT Mapping 2014: (a) Percent Bare Ground; (b) Percent Needleleaf Evergreen Temperate Tree; and (c) Percent Needleleaf Evergreen Boreal Tree.
 
 .. figure:: figures/clm5-historical-pft-map-ndldecborl-brdevg.png
    :name: fig-clm5-historical-pft-map-ndldecborl-brdevg
    :alt: Global Current Day CLM5 PFT Mapping 2014: (a) Percent Needleleaf Deciduous Boreal Tree; (b) Percent Broadleaf Evergreen Tropical Tree; and (c) Percent Broadleaf Evergreen Temperate Tree.
    :width: 100%
 
-   Global Current Day CLM5 PFT Mapping 2014: (a) Percent Needleleaf Deciduous Boreal Tree; (b) Percent Broadleaf Evergreen Tropical Tree; and (c) Percent Broadleaf Evergreen Temperate Tree.
+   PLACEHOLDER Global Current Day CLM5 PFT Mapping 2014: (a) Percent Needleleaf Deciduous Boreal Tree; (b) Percent Broadleaf Evergreen Tropical Tree; and (c) Percent Broadleaf Evergreen Temperate Tree.
 
 .. figure:: figures/clm5-historical-pft-map-brddec.png
    :name: fig-clm5-historical-pft-map-brddec
    :alt: Global Current Day CLM5 PFT Mapping 2014: (a) Percent Broadleaf Deciduous Tropical Tree; (b) Percent Broadleaf Deciduous Temperate Tree; and (c) Percent Broadleaf Deciduous Boreal Tree.
    :width: 100%
 
-   Global Current Day CLM5 PFT Mapping 2014: (a) Percent Broadleaf Deciduous Tropical Tree; (b) Percent Broadleaf Deciduous Temperate Tree; and (c) Percent Broadleaf Deciduous Boreal Tree.
+   PLACEHOLDER Global Current Day CLM5 PFT Mapping 2014: (a) Percent Broadleaf Deciduous Tropical Tree; (b) Percent Broadleaf Deciduous Temperate Tree; and (c) Percent Broadleaf Deciduous Boreal Tree.
 
 .. figure:: figures/clm5-historical-pft-map-shrubs-arctic-grass.png
    :name: fig-clm5-historical-pft-map-shrubs-arctic-grass
    :alt: Global Current Day CLM5 PFT Mapping 2014: (a) Percent Deciduous Temperate Shrub; (b) Percent Deciduous Boreal Shrub; and (c) Percent C3 Arctic Grass.
    :width: 100%
 
-   Global Current Day CLM5 PFT Mapping 2014: (a) Percent Deciduous Temperate Shrub; (b) Percent Deciduous Boreal Shrub; and (c) Percent C3 Arctic Grass.
+   PLACEHOLDER Global Current Day CLM5 PFT Mapping 2014: (a) Percent Deciduous Temperate Shrub; (b) Percent Deciduous Boreal Shrub; and (c) Percent C3 Arctic Grass.
 
 .. figure:: figures/clm5-historical-pft-map-grass-crop.png
    :name: fig-clm5-historical-pft-map-grass-crop
    :alt: Global Current Day CLM5 PFT Mapping 2014: (a) Percent C3 Grass; (b) Percent C4 Grass; and (c) Percent Crop.
    :width: 100%
 
-   Global Current Day CLM5 PFT Mapping 2014: (a) Percent C3 Grass; (b) Percent C4 Grass; and (c) Percent Crop.
+   PLACEHOLDER Global Current Day CLM5 PFT Mapping 2014: (a) Percent C3 Grass; (b) Percent C4 Grass; and (c) Percent Crop.
 
 .. _land-data-clm5-active-crop-functional-type-cft-historical-data:
 
@@ -9190,35 +9190,35 @@ CLM5 Active Crop Functional Type (CFT) Historical Data
    :alt: CLM5 Global Active and Other Crop Functional Type Area for: (a) Current Day 2014; and (b) Historical 850
    :width: 100%
 
-   CLM5 Global Active and Other Crop Functional Type Area for: (a) Current Day 2014; and (b) Historical 850
+   PLACEHOLDER CLM5 Global Active and Other Crop Functional Type Area for: (a) Current Day 2014; and (b) Historical 850
 
 .. figure:: figures/clm5-historical-cft-area-change.png
    :name: fig-clm5-historical-cft-area-change
    :alt: CLM5 Change in Global Active and Other Crop Functional Type Area for: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
    :width: 100%
 
-   CLM5 Change in Global Active and Other Crop Functional Type Area for: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
+   PLACEHOLDER CLM5 Change in Global Active and Other Crop Functional Type Area for: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
 
 .. figure:: figures/clm5-historical-cft-map-corn-wheat.png
    :name: fig-clm5-historical-cft-map-corn-wheat
    :alt: Global Current Day CLM5 CFT Mapping 2014: (a) Percent Temperate Corn; (b) Percent Tropical Corn; and (c) Percent Wheat.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: (a) Percent Temperate Corn; (b) Percent Tropical Corn; and (c) Percent Wheat.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: (a) Percent Temperate Corn; (b) Percent Tropical Corn; and (c) Percent Wheat.
 
 .. figure:: figures/clm5-historical-cft-map-soybean-rice.png
    :name: fig-clm5-historical-cft-map-soybean-rice
    :alt: Global Current Day CLM5 CFT Mapping 2014: (a) Percent Temperate Soybean; (b) Percent Tropical Soybean; and (c) Percent Rice.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: (a) Percent Temperate Soybean; (b) Percent Tropical Soybean; and (c) Percent Rice.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: (a) Percent Temperate Soybean; (b) Percent Tropical Soybean; and (c) Percent Rice.
 
 .. figure:: figures/clm5-historical-cft-map-cotton-sugarcane.png
    :name: fig-clm5-historical-cft-map-cotton-sugarcane
    :alt: Global Current Day CLM5 CFT Mapping 2014: a) Percent Cotton; (b) Percent Sugarcane; and (c) Percent Other Crops.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: a) Percent Cotton; (b) Percent Sugarcane; and (c) Percent Other Crops.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: a) Percent Cotton; (b) Percent Sugarcane; and (c) Percent Other Crops.
 
 .. _land-data-clm5-other-crop-functional-type-cft-historical-data:
 
@@ -9742,56 +9742,56 @@ CLM5 Other Crop Functional Type (CFT) Historical Data
    :alt: CLM5 Global Not Yet Represented Crop Functional Type Area (Remapped in CLM5) for: (a) Current Day 2014; and (b) Historical 850
    :width: 100%
 
-   CLM5 Global Not Yet Represented Crop Functional Type Area (Remapped in CLM5) for: (a) Current Day 2014; and (b) Historical 850
+   PLACEHOLDER CLM5 Global Not Yet Represented Crop Functional Type Area (Remapped in CLM5) for: (a) Current Day 2014; and (b) Historical 850
 
 .. figure:: figures/clm5-historical-unrepresented-cft-area-change.png
    :name: fig-clm5-historical-unrepresented-cft-area-change
    :alt: CLM5 Change in Not Yet Represented Crop Functional Type Area: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
    :width: 100%
 
-   CLM5 Change in Not Yet Represented Crop Functional Type Area: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
+   PLACEHOLDER CLM5 Change in Not Yet Represented Crop Functional Type Area: (a) Difference between Current Day 2014 and 850; and (b) Annual values from 850 to 2014.
 
 .. figure:: figures/clm5-historical-cft-map-barley-cassava-citrus.png
    :name: fig-clm5-historical-cft-map-barley-cassava-citrus
    :alt: Global Current Day CLM5 CFT Mapping 2014: (a) Percent Barley; (b) Percent Cassava; and (c) Percent Citrus.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: (a) Percent Barley; (b) Percent Cassava; and (c) Percent Citrus.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: (a) Percent Barley; (b) Percent Cassava; and (c) Percent Citrus.
 
 .. figure:: figures/clm5-historical-cft-map-cocoa-coffee-datepalm.png
    :name: fig-clm5-historical-cft-map-cocoa-coffee-datepalm
    :alt: Global Current Day CLM5 CFT Mapping 2014: (a) Percent Cocoa; (b) Percent Coffee; and (c) Percent Datepalm.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: (a) Percent Cocoa; (b) Percent Coffee; and (c) Percent Datepalm.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: (a) Percent Cocoa; (b) Percent Coffee; and (c) Percent Datepalm.
 
 .. figure:: figures/clm5-historical-cft-map-fodder-grapes-groundnuts.png
    :name: fig-clm5-historical-cft-map-fodder-grapes-groundnuts
    :alt: Global Current Day CLM5 CFT Mapping 2014: (a) Percent Fodder Grass; (b) Percent Grapes; and (c) Percent Groundnuts.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: (a) Percent Fodder Grass; (b) Percent Grapes; and (c) Percent Groundnuts.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: (a) Percent Fodder Grass; (b) Percent Grapes; and (c) Percent Groundnuts.
 
 .. figure:: figures/clm5-historical-cft-map-millet-oilpalm-potatoes.png
    :name: fig-clm5-historical-cft-map-millet-oilpalm-potatoes
    :alt: Global Current Day CLM5 CFT Mapping 2014: (a) Percent Millet; (b) Percent Tropical Oil Palm; and (c) Percent Potatoes.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: (a) Percent Millet; (b) Percent Tropical Oil Palm; and (c) Percent Potatoes.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: (a) Percent Millet; (b) Percent Tropical Oil Palm; and (c) Percent Potatoes.
 
 .. figure:: figures/clm5-historical-cft-map-pulses-rapeseed-rye.png
    :name: fig-clm5-historical-cft-map-pulses-rapeseed-rye
    :alt: Global Current Day CLM5 CFT Mapping 2014: (a) Percent Pulses; (b) Percent Rapeseed; and (c) Percent Rye.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: (a) Percent Pulses; (b) Percent Rapeseed; and (c) Percent Rye.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: (a) Percent Pulses; (b) Percent Rapeseed; and (c) Percent Rye.
 
 .. figure:: figures/clm5-historical-cft-map-sorghum-sugarbeet-sunflower.png
    :name: fig-clm5-historical-cft-map-sorghum-sugarbeet-sunflower
    :alt: Global Current Day CLM5 CFT Mapping 2014: (a) Percent Sorghum; (b) Percent Sugarbeet; and (c) Percent Sunflower.
    :width: 100%
 
-   Global Current Day CLM5 CFT Mapping 2014: (a) Percent Sorghum; (b) Percent Sugarbeet; and (c) Percent Sunflower.
+   PLACEHOLDER Global Current Day CLM5 CFT Mapping 2014: (a) Percent Sorghum; (b) Percent Sugarbeet; and (c) Percent Sunflower.
 
 .. _land-data-clm5-shifting-cultivation-historical-data:
 
@@ -10341,14 +10341,14 @@ CLM5 Shifting Cultivation Historical Data
    :alt: CLM5 Global Shifting Cultivation for Plant Functional Types for: (a) Current Day 2014; and (b) Annual values from 850 to 2014.
    :width: 100%
 
-   CLM5 Global Shifting Cultivation for Plant Functional Types for: (a) Current Day 2014; and (b) Annual values from 850 to 2014.
+   PLACEHOLDER CLM5 Global Shifting Cultivation for Plant Functional Types for: (a) Current Day 2014; and (b) Annual values from 850 to 2014.
 
 .. figure:: figures/clm5-historical-shifting-cultivation-map.png
    :name: fig-clm5-historical-shifting-cultivation-map
    :alt: Global Current Day CLM5 Shifting Cultivation Mapping 2014:
    :width: 100%
 
-   Global Current Day CLM5 Shifting Cultivation Mapping 2014:
+   PLACEHOLDER Global Current Day CLM5 Shifting Cultivation Mapping 2014:
 
 .. _land-data-clm5-irrigation-and-fertilizer-historical-data:
 
@@ -10968,14 +10968,14 @@ CLM5 Irrigation and Fertilizer Historical Data
    :alt: CLM5 Global Agricultural Management for Crop Functional Type Irrigation and Nitrogen Fertilizer for: (a) Current Day 2014; (b) Annual values of Irrigation from 850 to 2014; and (c) Annual values of Nitrogen Fertilizer from 850 to 2014.
    :width: 100%
 
-   CLM5 Global Agricultural Management for Crop Functional Type Irrigation and Nitrogen Fertilizer for: (a) Current Day 2014; (b) Annual values of Irrigation from 850 to 2014; and (c) Annual values of Nitrogen Fertilizer from 850 to 2014.
+   PLACEHOLDER CLM5 Global Agricultural Management for Crop Functional Type Irrigation and Nitrogen Fertilizer for: (a) Current Day 2014; (b) Annual values of Irrigation from 850 to 2014; and (c) Annual values of Nitrogen Fertilizer from 850 to 2014.
 
 .. figure:: figures/clm5-historical-crop-management-map.png
    :name: fig-clm5-historical-crop-management-map
    :alt: Global Current Day CLM5 Crop Management Mapping 2014 for: (a) Irrigated Crops as percentage of grid cell; and (b) Average Crop Nitrogen Fertilizer in kgN/ha.
    :width: 100%
 
-   Global Current Day CLM5 Crop Management Mapping 2014 for: (a) Irrigated Crops as percentage of grid cell; and (b) Average Crop Nitrogen Fertilizer in kgN/ha.
+   PLACEHOLDER Global Current Day CLM5 Crop Management Mapping 2014 for: (a) Irrigated Crops as percentage of grid cell; and (b) Average Crop Nitrogen Fertilizer in kgN/ha.
 
 .. _land-data-clm5-wood-harvest-historical-data:
 
@@ -11265,14 +11265,14 @@ CLM5 Wood Harvest Historical Data
    :alt: CLM5 Global Forest Management Wood Harvest Biomass Amount for: (a) Current Day 2014 for Tree Plant Functional Types; (b) Annual values of Wood Harvest Amount by for Tree Plant Functional Types from 850 to 2014; and (c) Annual values of Wood Harvest Biomass Amount from LUH2 Land Class for 850 to 2014.
    :width: 100%
 
-   CLM5 Global Forest Management Wood Harvest Biomass Amount for: (a) Current Day 2014 for Tree Plant Functional Types; (b) Annual values of Wood Harvest Amount by for Tree Plant Functional Types from 850 to 2014; and (c) Annual values of Wood Harvest Biomass Amount from LUH2 Land Class for 850 to 2014.
+   PLACEHOLDER CLM5 Global Forest Management Wood Harvest Biomass Amount for: (a) Current Day 2014 for Tree Plant Functional Types; (b) Annual values of Wood Harvest Amount by for Tree Plant Functional Types from 850 to 2014; and (c) Annual values of Wood Harvest Biomass Amount from LUH2 Land Class for 850 to 2014.
 
 .. figure:: figures/clm5-historical-wood-harvest-map.png
    :name: fig-clm5-historical-wood-harvest-map
    :alt: Global Current Day CLM5 Wood Harvest Biomass Amount Mapping 2014 for: (a) All Tree PFTs; (b) Needleleaf Tree PFTs; and (c) Broadleaf Tree PFTs.
    :width: 100%
 
-   Global Current Day CLM5 Wood Harvest Biomass Amount Mapping 2014 for: (a) All Tree PFTs; (b) Needleleaf Tree PFTs; and (c) Broadleaf Tree PFTs.
+   PLACEHOLDER Global Current Day CLM5 Wood Harvest Biomass Amount Mapping 2014 for: (a) All Tree PFTs; (b) Needleleaf Tree PFTs; and (c) Broadleaf Tree PFTs.
 
 .. _land-data-clm5-all-cmip6-time-series:
 
