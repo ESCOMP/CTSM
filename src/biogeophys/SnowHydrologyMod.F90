@@ -2116,13 +2116,12 @@ contains
     integer :: wi                               ! index of water tracer or bulk
     integer :: msn_old(bounds%begc:bounds%endc) ! number of top snow layer
     integer :: mssi(bounds%begc:bounds%endc)    ! node index
-    integer :: neibor                           ! adjacent node selected for combination
     real(r8):: h2osno_total(bounds%begc:bounds%endc) ! total snow water (mm H2O)
     real(r8):: zwice(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc)  ! total ice mass in snow, for bulk and each tracer
     real(r8):: zwliq(water_inst%bulk_and_tracers_beg:water_inst%bulk_and_tracers_end, bounds%begc:bounds%endc)  ! total liquid water in snow, for bulk and each tracer
     real(r8):: dzminloc(nlevsno)  ! minimum thickness of snow layer (local)
     real(r8):: dtime                            !land model time step (sec)
-    real(r8), parameter :: layer_mininum_mass = 0.01_r8 ! (kg/m2)
+    real(r8), parameter :: layer_minimum_mass = 0.01_r8 ! (kg/m2)
     integer :: j_src, j_dst
 
     !-----------------------------------------------------------------------
@@ -2139,7 +2138,6 @@ contains
 
     associate( &
          ltype            => lun%itype                           , & ! Input:  [integer  (:)   ] landunit type
-         urbpoi           => lun%urbpoi                          , & ! Input:  [logical  (:)   ] true => landunit is an urban point
 
          t_soisno         => temperature_inst%t_soisno_col       , & ! Output: [real(r8) (:,:) ] soil temperature (Kelvin)
 
@@ -2202,7 +2200,6 @@ contains
 
     do fc = 1, num_snowc
        c = filter_snowc(fc)
-       l = col%landunit(c)
        do j = msn_old(c)+1,0
 
           ! if j=0 and only one snow layer remains, do nothing.  It will be removed in later loop.
@@ -2210,7 +2207,7 @@ contains
              exit
           endif
 
-          if (h2osoi_ice_bulk(c,j) <= layer_mininum_mass) then
+          if (h2osoi_ice_bulk(c,j) <= layer_minimum_mass) then
              ! for j<0, add to layer below; for j=0, add to layer above
              j_src = j
              if (j < 0) then
@@ -2949,13 +2946,16 @@ contains
   end subroutine ZeroEmptySnowLayers
 
   !-----------------------------------------------------------------------
-  subroutine SetLiqSnowRemoval(bounds, &!num_c, filter_c, &
+  subroutine SetLiqSnowRemoval(bounds, &
        num_snowc, filter_snowc, num_nosnowc, filter_nosnowc, &
        h2osno_liq_residual, qflx_h2osno_liq_residual)
     !
     ! !DESCRIPTION:
     ! Convert residual liquid snow water to flux for input to land surface
-    ! In order to apply this flux to the surface concurrently with other fluxes, the residual liquid water is carried over from the previous timestep, and transfered from the h2osno_liq_residual pool to the surface via qflx_h2osno_liq_residual.
+    !
+    ! In order to apply this flux to the surface concurrently with other fluxes, the
+    ! residual liquid water is carried over from the previous timestep, and transferred
+    ! from the h2osno_liq_residual pool to the surface via qflx_h2osno_liq_residual.
     !
     ! !ARGUMENTS:
     type(bounds_type), intent(in)    :: bounds
@@ -2963,8 +2963,8 @@ contains
     integer          , intent(in)    :: filter_snowc(:)
     integer          , intent(in)    :: num_nosnowc
     integer          , intent(in)    :: filter_nosnowc(:)
-    real(r8)         , intent(inout) :: h2osno_liq_residual( bounds%begc: )
-    real(r8)         , intent(inout) :: qflx_h2osno_liq_residual( bounds%begc: )
+    real(r8)         , intent(inout) :: h2osno_liq_residual( bounds%begc: )  ! col liquid water remaining after explicit snowpack is removed; this is stored temporarily before being added to inputs in the subsequent time step (mm H2O)
+    real(r8)         , intent(inout) :: qflx_h2osno_liq_residual( bounds%begc: )  ! col liquid water from removal of explicit snowpack (mm H2O/s)
     !
     ! !LOCAL VARIABLES:
     integer  :: fc, c
@@ -2978,7 +2978,8 @@ contains
 
     dtime = get_step_size_real()
       
-    ! Because h2osno_liq_residual is from previous time step, snow filter may have changed; therefore loop over both filters
+    ! Because h2osno_liq_residual is from previous time step, snow filter may have
+    ! changed; therefore loop over both filters
     do fc = 1, num_snowc
        c = filter_snowc(fc)
        qflx_h2osno_liq_residual(c) = h2osno_liq_residual(c)/dtime
