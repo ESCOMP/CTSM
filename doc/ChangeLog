@@ -1,4 +1,85 @@
 ===============================================================
+Tag name: ctsm5.4.074
+Originator(s): slevis (Samuel Levis,UCAR/TSS, slevis@ucar.edu)
+Date: Thu Dec 17 03:29:33 PM MST 2026
+One-line Summary: Merge b4b-dev 20261217
+
+Purpose and description of changes
+----------------------------------
+
+Includes these PRs:
+#4371 Reuse litter transport matrix, skip idle FUN passes, and fuse soil potential reductions
+#4299 Technote Land Data
+#4288 Calculate and add new fields to clm history
+#4391 Explain purpose of PCT_*_MAX variables in the technote
+#4403 Block competing agent instruction files
+#4402 Docs docs: Casper preview may need SVG renderer
+#4380 Add scripts to unsupported/FATES_LULCC_tool for generating input files
+#4395 Revert change that made build_docs exit 0 with errors
+
+Bugs fixed
+----------
+List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
+
+Contributes to #4367
+Resolves #4240
+Resolves #3918
+Resolves #4396
+
+Notes of particular relevance for users
+---------------------------------------
+Changes to CTSM's user interface (e.g., new/renamed XML or namelist variables):
+ Added new history fields in prep. for CMIP7: VPD_CANLN and PSNSUNLN.
+ Added scripts to /unsupported for generating FATES LULCC input files.
+
+Changes to documentation:
+ For example, new technote section on Land Data + explanation of the purpose of the PCT_*_MAX variables.
+
+Contributors:
+g8j39
+lawrencepj1
+olyson
+samsrabin
+adrifoster
+slevis-lmwg
+
+Testing summary:
+----------------
+
+ [PASS means all tests PASS; OK means tests PASS other than expected fails.]
+
+  build-namelist tests (if CLMBuildNamelist.pm has changed):
+
+    derecho - PASS
+
+  python testing (if python or CIME code has changed; see instructions in python/README.md; document testing done):
+
+    derecho - OK
+
+  regular tests (aux_clm: https://github.com/ESCOMP/CTSM/wiki/System-Testing-Guide#pre-merge-system-testing):
+
+    derecho ----- OK
+    izumi ------- OK
+
+  any other testing (give details below):
+
+  ./build_docs -b _build -c -d
+     casper ---- PASS
+
+Answer changes
+--------------
+
+Changes answers relative to baseline: No
+
+ Fieldlists have changed.
+
+Other details
+-------------
+Pull Requests that document the changes (include PR ids):
+ https://github.com/ESCOMP/ctsm/pull/4454
+
+===============================================================
+===============================================================
 Tag name: ctsm5.4.073
 Originator(s): Sean Swenson,UCAR/TSS,+1 303 497 1761
 Date: Sun Dec 13 19:51:53 MST 2026

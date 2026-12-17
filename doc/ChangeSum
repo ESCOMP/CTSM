@@ -1,5 +1,6 @@
 Tag                   Who      Date  Summary
 ============================================================================================================================
+       ctsm5.4.074   slevis 12/17/2026 Merge b4b-dev 20261217
        ctsm5.4.073 swensosc 12/13/2026 Ice impedance bugfix for baseflow (erik)
        ctsm5.4.072   slevis 12/10/2026 Merge claude-bug-fixes to master
        ctsm5.4.071     erik 12/07/2026 Merge b4b-dev to master
