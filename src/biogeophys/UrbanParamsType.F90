@@ -316,18 +316,21 @@ contains
              call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
           endif
 
-          !----------------------------------------------------------------------------------
-          ! Calculate urban land unit aerodynamic constants using Macdonald (1998) as used in
-          ! Grimmond and Oke (1999)
-          !----------------------------------------------------------------------------------
+          !-------------------------------------------------------------------------------------------
+          ! Calculate urban land unit aerodynamic constants using equations (23) (displacement height)
+          ! and (26) (momentum roughness length) in Macdonald et al. (1998)
+          !-------------------------------------------------------------------------------------------
 
-          ! Plan area index: the fraction of the landunit covered by roofs, limited to the
-          ! range for real cities (Grimmond and Oke 1999, Fig. 1)
+          ! Set plan area index to roof fraction (see Figure 2 in Grimmond and Oke (1999)).
+          ! Restrict this value to that of "real cities" as shown in Figure 1 in Grimmond and Oke (1999).
+          ! The upper limit is to avoid unrealistic combinations of plan and frontal area index that can
+          ! generate extremely small values of roughness length that result in stagnant urban canopy air
+          ! and very high daytime temperatures.
           plan_ai = min(max(lun%wtlunit_roof(l), plan_ai_min), plan_ai_max)
 
-          ! Frontal area index for infinitely long canyons averaged over all street orientations
-          ! (Porson et al. 2010, Eq. 8): (2/pi) H/(W_roof + W_road), with a lower limit for
-          ! real cities (Grimmond and Oke 1999, Fig. 1)
+          ! Frontal area index for infinitely long canyons, averaged over all street orientations by
+          ! multiplying by a 2/pi factor (Porson et al. (2010), Eq. 7 and 8). Restrict this value
+          ! to that of "real cities" as shown in Figure 1 in Grimmond and Oke (1999).
           frontal_ai = max((2._r8 / rpi) * (1._r8 - plan_ai) * lun%canyon_hwr(l), frontal_ai_min)
 
           ! Calculate displacement height
