@@ -135,7 +135,7 @@ contains
     use clm_varcon      , only : vkc, rpi
     use column_varcon   , only : icol_roof, icol_sunwall, icol_shadewall
     use column_varcon   , only : icol_road_perv, icol_road_imperv, icol_road_perv
-    use landunit_varcon , only : isturb_MIN
+    use landunit_varcon , only : isturb_MIN, isturb_hd, isturb_md
     !
     ! !ARGUMENTS:
     class(urbanparams_type) :: this
@@ -152,7 +152,7 @@ contains
     real(r8), parameter :: C_d = 1.2_r8    ! drag coefficient as used in Grimmond and Oke (1999)
     ! Range of plan and frontal area index for real cities (Grimmond and Oke 1999, Fig. 1)
     real(r8), parameter :: plan_ai_min = 0.1_r8     ! minimum plan area index (-)
-    real(r8), parameter :: plan_ai_max = 0.62_r8    ! maximum plan area index (-)
+    real(r8), parameter :: plan_ai_max = 0.62_r8    ! maximum plan area index, high and medium density (-)
     real(r8), parameter :: frontal_ai_min = 0.05_r8 ! minimum frontal area index (-)
     real(r8)            :: plan_ai         ! plan area index - ratio building area to plan area (-)
     real(r8)            :: frontal_ai      ! frontal area index of buildings (-)
@@ -325,8 +325,13 @@ contains
           ! Restrict this value to that of "real cities" as shown in Figure 1 in Grimmond and Oke (1999).
           ! The upper limit is to avoid unrealistic combinations of plan and frontal area index that can
           ! generate extremely small values of roughness length that result in stagnant urban canopy air
-          ! and very high daytime temperatures.
-          plan_ai = min(max(lun%wtlunit_roof(l), plan_ai_min), plan_ai_max)
+          ! and very high daytime temperatures. The upper limit is applied only to the high and medium
+          ! density classes. Tall building districts cover small areas (city cores) where roof fractions
+          ! above the limit are plausible, and they still give realistic roughness lengths.
+          plan_ai = max(lun%wtlunit_roof(l), plan_ai_min)
+          if (lun%itype(l) == isturb_hd .or. lun%itype(l) == isturb_md) then
+             plan_ai = min(plan_ai, plan_ai_max)
+          end if
 
           ! Frontal area index for infinitely long canyons, averaged over all street orientations by
           ! multiplying by a 2/pi factor (Porson et al. (2010), Eq. 7 and 8). Restrict this value
