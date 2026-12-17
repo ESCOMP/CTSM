@@ -132,7 +132,7 @@ contains
     use shr_infnan_mod  , only : nan => shr_infnan_nan, assignment(=)
     use clm_varpar      , only : numrad, nlevurb
     use clm_varctl      , only : use_vancouver, use_mexicocity
-    use clm_varcon      , only : vkc
+    use clm_varcon      , only : vkc, rpi
     use column_varcon   , only : icol_roof, icol_sunwall, icol_shadewall
     use column_varcon   , only : icol_road_perv, icol_road_imperv, icol_road_perv
     use landunit_varcon , only : isturb_MIN
@@ -152,7 +152,6 @@ contains
     real(r8), parameter :: C_d = 1.2_r8    ! drag coefficient as used in Grimmond and Oke (1999)
     real(r8)            :: plan_ai         ! plan area index - ratio building area to plan area (-)
     real(r8)            :: frontal_ai      ! frontal area index of buildings (-)
-    real(r8)            :: build_lw_ratio  ! building short/long side ratio (-)
     integer		:: begl, endl
     integer		:: begc, endc
     integer		:: begp, endp
@@ -318,18 +317,12 @@ contains
           ! Grimmond and Oke (1999)
           !----------------------------------------------------------------------------------
 
-          ! Calculate plan area index
-          plan_ai = lun%canyon_hwr(l)/(lun%canyon_hwr(l) + 1._r8)
+          ! Plan area index: the fraction of the landunit covered by roofs
+          plan_ai = lun%wtlunit_roof(l)
 
-          ! Building shape shortside/longside ratio (e.g. 1 = square )
-          ! This assumes the building occupies the entire canyon length
-          build_lw_ratio = plan_ai
-
-          ! Calculate frontal area index
-          frontal_ai = (1._r8 - plan_ai) * lun%canyon_hwr(l)
-
-          ! Adjust frontal area index for different building configuration
-          frontal_ai = frontal_ai * sqrt(1/build_lw_ratio) * sqrt(plan_ai)
+          ! Frontal area index for infinitely long canyons averaged over all street orientations
+          ! (Porson et al. 2010, Eq. 8): (2/pi) H/(W_roof + W_road)
+          frontal_ai = (2._r8 / rpi) * (1._r8 - plan_ai) * lun%canyon_hwr(l)
 
           ! Calculate displacement height
           if (use_vancouver) then
