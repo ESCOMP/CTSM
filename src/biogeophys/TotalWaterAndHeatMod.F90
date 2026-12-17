@@ -628,6 +628,7 @@ contains
          h2osoi_liq   => waterstatebulk_inst%h2osoi_liq_col, & ! liquid water (kg/m2)
          h2osoi_ice   => waterstatebulk_inst%h2osoi_ice_col, & ! frozen water (kg/m2)
          h2osno_no_layers => waterstatebulk_inst%h2osno_no_layers_col, & ! snow water that is not resolved into layers (mm H2O)
+         h2osno_liq_residual => waterstatebulk_inst%h2osno_liq_residual_col , & ! col liquid water remaining after explicit snowpack is removed; this is stored temporarily before being added to inputs in the subsequent time step (mm H2O)
          h2osfc       => waterstatebulk_inst%h2osfc_col, & ! surface water (mm H2O)
          liqcan_patch => waterstatebulk_inst%liqcan_patch, & ! canopy liquid water (mm H2O)
          total_plant_stored_h2o_col => waterdiagnosticbulk_inst%total_plant_stored_h2o_col, & ! Input: [real(r8) (:)   ]  water mass in plant tissues (kg m-2)
@@ -706,6 +707,19 @@ contains
           heat_ice(c) = heat_ice(c) + &
                TempToHeat(temp = t_soisno(c,j), cv = (h2osoi_ice(c,j)*cpice))
        end do
+
+       ! TODO(wjs, 2026-12-17) h2osno_liq_residual currently doesn't have an explicit
+       ! temperature; thus, we only add its latent heat of fusion. Eventually, we should
+       ! probably track its temperature explicitly - or at least give it an implicit
+       ! temperature for the sake of these energy calculations (I think that's needed for
+       ! full conservation). (For example, possibly use the temperature of the snowpack
+       ! layer that this h2osno_liq_residual came from?)
+       call AccumulateLiquidWaterHeat( &
+            temp = heat_base_temp, &
+            h2o = h2osno_liq_residual(c), &
+            cv_liquid = cv_liquid(c), &
+            heat_liquid = heat_liquid(c), &
+            latent_heat_liquid = latent_heat_liquid(c))
 
        if (col%hydrologically_active(c)) then
           ! NOTE(wjs, 2017-03-23) Water in the unconfined aquifer currently doesn't have
@@ -963,7 +977,8 @@ contains
          t_soisno     => temperature_inst%t_soisno_col, & ! soil temperature (Kelvin)
          dynbal_baseline_heat => temperature_inst%dynbal_baseline_heat_col, & ! Input:  [real(r8) (:)   ]  baseline heat content subtracted from each column's total heat calculation (J/m2)
          h2osoi_liq   => waterstatebulk_inst%h2osoi_liq_col, & ! liquid water (kg/m2)
-         h2osoi_ice   => waterstatebulk_inst%h2osoi_ice_col & ! frozen water (kg/m2)
+         h2osoi_ice   => waterstatebulk_inst%h2osoi_ice_col, & ! frozen water (kg/m2)
+         h2osno_liq_residual => waterstatebulk_inst%h2osno_liq_residual_col & ! col liquid water remaining after explicit snowpack is removed; this is stored temporarily before being added to inputs in the subsequent time step (mm H2O)
          )
 
     do fc = 1, num_lakec
@@ -1030,6 +1045,19 @@ contains
           heat_ice(c) = heat_ice(c) + &
                TempToHeat(temp = t_soisno(c,j), cv = (h2osoi_ice(c,j)*cpice))
        end do
+
+       ! TODO(wjs, 2026-12-17) h2osno_liq_residual currently doesn't have an explicit
+       ! temperature; thus, we only add its latent heat of fusion. Eventually, we should
+       ! probably track its temperature explicitly - or at least give it an implicit
+       ! temperature for the sake of these energy calculations (I think that's needed for
+       ! full conservation). (For example, possibly use the temperature of the snowpack
+       ! layer that this h2osno_liq_residual came from?)
+       call AccumulateLiquidWaterHeat( &
+            temp = heat_base_temp, &
+            h2o = h2osno_liq_residual(c), &
+            cv_liquid = cv_liquid(c), &
+            heat_liquid = heat_liquid(c), &
+            latent_heat_liquid = latent_heat_liquid(c))
     end do
 
     ! Soil heat content of the soil under the lake
