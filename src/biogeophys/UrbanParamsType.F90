@@ -150,6 +150,10 @@ contains
     real(r8), parameter :: alpha = 4.43_r8 ! coefficient used to calculate z_d_town
     real(r8), parameter :: beta = 1.0_r8   ! coefficient used to calculate z_d_town
     real(r8), parameter :: C_d = 1.2_r8    ! drag coefficient as used in Grimmond and Oke (1999)
+    ! Range of plan and frontal area index for real cities (Grimmond and Oke 1999, Fig. 1)
+    real(r8), parameter :: plan_ai_min = 0.1_r8     ! minimum plan area index (-)
+    real(r8), parameter :: plan_ai_max = 0.62_r8    ! maximum plan area index (-)
+    real(r8), parameter :: frontal_ai_min = 0.05_r8 ! minimum frontal area index (-)
     real(r8)            :: plan_ai         ! plan area index - ratio building area to plan area (-)
     real(r8)            :: frontal_ai      ! frontal area index of buildings (-)
     integer		:: begl, endl
@@ -317,12 +321,14 @@ contains
           ! Grimmond and Oke (1999)
           !----------------------------------------------------------------------------------
 
-          ! Plan area index: the fraction of the landunit covered by roofs
-          plan_ai = lun%wtlunit_roof(l)
+          ! Plan area index: the fraction of the landunit covered by roofs, limited to the
+          ! range for real cities (Grimmond and Oke 1999, Fig. 1)
+          plan_ai = min(max(lun%wtlunit_roof(l), plan_ai_min), plan_ai_max)
 
           ! Frontal area index for infinitely long canyons averaged over all street orientations
-          ! (Porson et al. 2010, Eq. 8): (2/pi) H/(W_roof + W_road)
-          frontal_ai = (2._r8 / rpi) * (1._r8 - plan_ai) * lun%canyon_hwr(l)
+          ! (Porson et al. 2010, Eq. 8): (2/pi) H/(W_roof + W_road), with a lower limit for
+          ! real cities (Grimmond and Oke 1999, Fig. 1)
+          frontal_ai = max((2._r8 / rpi) * (1._r8 - plan_ai) * lun%canyon_hwr(l), frontal_ai_min)
 
           ! Calculate displacement height
           if (use_vancouver) then
