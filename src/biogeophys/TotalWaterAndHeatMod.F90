@@ -605,7 +605,6 @@ contains
     integer :: c, j
 
     real(r8) :: liqcan_col(bounds%begc:bounds%endc)  ! canopy liquid water (mm H2O)
-    real(r8) :: snocan_col(bounds%begc:bounds%endc)  ! canopy snow water (mm H2O)
     real(r8) :: liqveg                               ! liquid water in/on vegetation (mm H2O)
 
     real(r8) :: heat_dry_mass(bounds%begc:bounds%endc) ! sum of heat content: dry mass [J/m^2]
@@ -631,7 +630,6 @@ contains
          h2osno_no_layers => waterstatebulk_inst%h2osno_no_layers_col, & ! snow water that is not resolved into layers (mm H2O)
          h2osfc       => waterstatebulk_inst%h2osfc_col, & ! surface water (mm H2O)
          liqcan_patch => waterstatebulk_inst%liqcan_patch, & ! canopy liquid water (mm H2O)
-         snocan_patch => waterstatebulk_inst%snocan_patch, & ! canopy snow water (mm H2O)
          total_plant_stored_h2o_col => waterdiagnosticbulk_inst%total_plant_stored_h2o_col, & ! Input: [real(r8) (:)   ]  water mass in plant tissues (kg m-2)
          aquifer_water_baseline => waterstatebulk_inst%aquifer_water_baseline, & ! Input: [real(r8)] baseline value for water in the unconfined aquifer (wa_col) for this bulk / tracer (mm)
          wa           => waterstatebulk_inst%wa_col & ! water in the unconfined aquifer (mm)
@@ -652,11 +650,6 @@ contains
          carr = liqcan_col(bounds%begc:bounds%endc), &
          p2c_scale_type = 'unity')
 
-    call p2c(bounds, &
-         parr = snocan_patch(bounds%begp:bounds%endp), &
-         carr = snocan_col(bounds%begc:bounds%endc), &
-         p2c_scale_type = 'unity')
-
     do fc = 1, num_nolakec
        c = filter_nolakec(fc)
 
@@ -673,7 +666,14 @@ contains
        ! lead to less of a sensible heat flux adjustment needed by the dynbal energy
        ! conservation code. (But I went back and forth on whether to do this, so could
        ! be convinced otherwise.)
-
+       !
+       ! Canopy snow (snocan) is not included here. With the current approach of
+       ! treating canopy water as being at heat_base_temp, this omission has no
+       ! effect: ice at heat_base_temp has zero heat content (TempToHeat gives 0 and
+       ! ice has no latent heat term). If canopy water is ever given an explicit
+       ! temperature, canopy snow should be added here (and its mass is already
+       ! included in ComputeLiqIceMassNonLake).
+       !
        ! Note (rgk 04-2017): added total_plant_stored_h2o_col(c), which is the
        ! water inside the plant, which is zero for all non-dynamic models. FATES hydraulics
        ! is the only one with dynamic storage atm.
