@@ -318,6 +318,7 @@ contains
     real(r8) :: enrgy_bal_floor(bounds%begl:bounds%endl)   ! floor inside energy balance (W m-2)
     real(r8) :: enrgy_bal_buildair(bounds%begl:bounds%endl)! building air energy balance (W m-2)
     real(r8) :: sum                        ! sum of view factors for floor, wall, roof
+    real(r8) :: vf_ww_wa_cs                ! wall-to-wall view factor per unit wall area from the crossed-strings method (-)
     integer  :: n                          ! number of linear equations (= neq)
     integer  :: nrhs                       ! number of right hand sides (= 1) 
     real(r8) :: a(neq,neq)                 ! n-by-n coefficient matrix a
@@ -521,6 +522,20 @@ contains
        sum = vf_wr_wa(l) + vf_wf_wa(l) + vf_ww_wa(l)
        if (abs(sum-1._r8) > 1.e-06_r8 ) then
           write (iulog,*) 'urban wall view factor error',sum
+          write (iulog,*) 'clm model is stopping'
+          call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+       endif
+       ! The closure checks hold by construction. Also compare the wall-to-wall view factor with the
+       ! crossed-strings result for two facing walls, which does not depend on the other view factors.
+       ! The crossed-strings method (Hottel, H. C. and A. F. Sarofim, 1967: Radiative Transfer. McGraw-Hill)
+       ! gives the view factor between two surfaces in a 2-D cross section
+       ! as (sum of the lengths of the crossed strings - sum of the uncrossed strings) / (2 x length of the
+       ! emitting surface), where the strings are stretched between the surfaces' end points. For walls of
+       ! height H facing each other across width W, the crossed strings are the two diagonals, sqrt(H**2+W**2),
+       ! and the uncrossed strings are the floor and roof, W, so vf_ww_wa = (sqrt(1 + building_hwr**2) - 1)/building_hwr.
+       vf_ww_wa_cs = (sqrt(1._r8 + building_hwr(l)**2._r8) - 1._r8)/building_hwr(l)
+       if (abs(vf_ww_wa(l)-vf_ww_wa_cs) > 1.e-06_r8 ) then
+          write (iulog,*) 'urban wall-to-wall view factor error',vf_ww_wa(l),vf_ww_wa_cs
           write (iulog,*) 'clm model is stopping'
           call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
        endif
