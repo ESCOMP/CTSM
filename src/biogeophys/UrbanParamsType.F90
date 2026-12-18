@@ -150,10 +150,8 @@ contains
     real(r8), parameter :: alpha = 4.43_r8 ! coefficient used to calculate z_d_town
     real(r8), parameter :: beta = 1.0_r8   ! coefficient used to calculate z_d_town
     real(r8), parameter :: C_d = 1.2_r8    ! drag coefficient as used in Grimmond and Oke (1999)
-    ! Range of plan and frontal area index for real cities (Grimmond and Oke 1999, Fig. 1)
-    real(r8), parameter :: plan_ai_min = 0.1_r8     ! minimum plan area index (-)
+    ! Upper limit of plan area index for real cities (Grimmond and Oke 1999, Fig. 1)
     real(r8), parameter :: plan_ai_max = 0.62_r8    ! maximum plan area index, high and medium density (-)
-    real(r8), parameter :: frontal_ai_min = 0.05_r8 ! minimum frontal area index (-)
     real(r8)            :: plan_ai         ! plan area index - ratio building area to plan area (-)
     real(r8)            :: frontal_ai      ! frontal area index of buildings (-)
     integer		:: begl, endl
@@ -322,21 +320,23 @@ contains
           !-------------------------------------------------------------------------------------------
 
           ! Set plan area index to roof fraction (see Figure 2 in Grimmond and Oke (1999)).
-          ! Restrict this value to that of "real cities" as shown in Figure 1 in Grimmond and Oke (1999).
+          ! Restrict this value to the upper limit for "real cities" as shown in Figure 1 in Grimmond and Oke (1999).
           ! The upper limit is to avoid unrealistic combinations of plan and frontal area index that can
           ! generate extremely small values of roughness length that result in stagnant urban canopy air
           ! and very high daytime temperatures. The upper limit is applied only to the high and medium
           ! density classes. Tall building districts cover small areas (city cores) where roof fractions
           ! above the limit are plausible, and they still give realistic roughness lengths.
-          plan_ai = max(lun%wtlunit_roof(l), plan_ai_min)
+          plan_ai = lun%wtlunit_roof(l)
           if (lun%itype(l) == isturb_hd .or. lun%itype(l) == isturb_md) then
              plan_ai = min(plan_ai, plan_ai_max)
           end if
 
           ! Frontal area index for infinitely long canyons, averaged over all street orientations by
-          ! multiplying by a 2/pi factor (Porson et al. (2010), Eq. 7 and 8). Restrict this value
-          ! to that of "real cities" as shown in Figure 1 in Grimmond and Oke (1999).
-          frontal_ai = max((2._r8 / rpi) * (1._r8 - plan_ai) * lun%canyon_hwr(l), frontal_ai_min)
+          ! multiplying by a 2/pi factor (Porson et al. (2010), Eq. 7 and 8).
+          ! Note that the roughness length tends to zero as the frontal area index tends to zero (small
+          ! canyon_hwr), as it does as the plan area index tends to one. Surface datasets with very low
+          ! canyon_hwr should be checked for very small roughness lengths.
+          frontal_ai = (2._r8 / rpi) * (1._r8 - plan_ai) * lun%canyon_hwr(l)
 
           ! Calculate displacement height
           if (use_vancouver) then
