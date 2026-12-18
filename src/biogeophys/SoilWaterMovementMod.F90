@@ -1407,12 +1407,17 @@ contains
 
          ! check for over-saturated layers and move excess upward
          do j = nlayers,2,-1
+            ! Liquid soil moisture content must be at least watmin
             over_saturation_flux   = max(h2osoi_liq(c,j)-max(eff_porosity(c,j)*m_to_mm*dz(c,j),watmin),0._r8)/dtime
             h2osoi_liq(c,j)   = h2osoi_liq(c,j)   - over_saturation_flux*dtime
             h2osoi_liq(c,j-1) = h2osoi_liq(c,j-1) + over_saturation_flux*dtime
          end do
 
          ! if top layer is oversaturated, send excess to h2osfc via qflx_exfl
+         !
+         ! Note that this is the same calculation that is done in the layer loop above,
+         ! except that, rather than sending the oversaturation flux to the above layer, we
+         ! will instead send it elsewhere via qflx_exfl.
          j = 1
          qflx_exfl(c) = max(h2osoi_liq(c,j)-max(eff_porosity(c,j)*m_to_mm*dz(c,j),watmin),0._r8)/dtime
          h2osoi_liq(c,j) = h2osoi_liq(c,j) - qflx_exfl(c)*dtime

@@ -142,6 +142,8 @@ contains
                  waterstatebulk_inst, waterfluxbulk_inst, &
                  wateratm2lndbulk_inst)
 
+         ! After updating soil moisture states (in PerchedLateralFlow), need to
+         ! recalculate perched water table.
          call PerchedWaterTable(bounds, &
               num_hydrologyc, filter_hydrologyc, &
               num_urbanc, filter_urbanc, &
@@ -155,6 +157,8 @@ contains
                  waterstatebulk_inst, waterfluxbulk_inst, &
                  wateratm2lndbulk_inst)
 
+         ! After updating soil moisture states (in SubsurfaceLateralFlow), need to
+         ! recalculate water table.
          call ThetaBasedWaterTable(bounds, &
               num_hydrologyc, filter_hydrologyc, &
               num_urbanc, filter_urbanc, &

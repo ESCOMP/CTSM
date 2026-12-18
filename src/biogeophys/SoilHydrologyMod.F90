@@ -2104,7 +2104,6 @@ contains
      real(r8) :: zwt_during_drainage              ! temporary accounting of water table changes during removal of subsurface drainage (m)
      real(r8) :: larea                            ! area of hillslope in landunit
      integer  :: c0, c_src, c_dst                 ! indices
-     real(r8), parameter :: oversaturation_threshold = 1.e-12_r8 ! oversaturation check
 
      !-----------------------------------------------------------------------
 
@@ -2499,15 +2498,8 @@ contains
           
           ! add in ice check
           xs1(c) = max(h2osoi_ice(c,1)-(pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)),0._r8)
-
-!!$          if( xs1(c) > oversaturation_threshold) then
-!!$             write(iulog,*) 'xs1ice_err1  ',c, xs1(c)
-!!$             write(iulog,*) 'xs1ice_err2 ',c, h2osoi_ice(c,1),h2osoi_liq(c,1),watsat(c,1)*dzmm(c,1),eff_porosity(c,1)
-!!$             call endrun(subgrid_index=c, &
-!!$                  subgrid_level=subgrid_level_column, &
-!!$                  msg="xs1ice_err in soilhydrologymod")
-!!$          endif
           h2osoi_ice(c,1) = min(max(0._r8,pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)), h2osoi_ice(c,1))
+          ! xs1 should probably be negligible, but in case it isn't, handle it as an outflux
           qflx_ice_runoff_xs(c) = xs1(c) / dtime
        end do
 
