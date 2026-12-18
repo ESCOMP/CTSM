@@ -1,0 +1,5 @@
+# Single point at the f09 gridcell containing Lake Tahoe (39.11N, 120W; 5% deep lake, 22 m).
+# In an 80-year f09 run this was the only lake gridcell where the snow-on-unfrozen-lake
+# melt branch in LakeHydrologyMod fired (see ESCOMP/CTSM#4356, #4358).
+./xmlchange PTS_LAT=39.109947,PTS_LON=240.0
+./xmlchange --force CLM_FORCE_COLDSTART=on
