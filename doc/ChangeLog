@@ -1,4 +1,144 @@
 ===============================================================
+Tag name: ctsm5.4.072
+Originator(s): slevis (Samuel Levis,UCAR/TSS, slevis@ucar.edu)
+Date: Thu Dec 10 12:25:38 PM MST 2026
+One-line Summary: Merge claude-bug-fixes to master
+
+Purpose and description of changes
+----------------------------------
+
+PRs involved:
+#4341 Set orb_iyear_align for PLUMBER2 and NEON usermods so HIST runs use the model year's orbit
+#4343 Fix DWT_SLASH_CFLUX: weight per-column-area root fluxes by old column weight
+#4384 Exclude special landunits from MEGAN diagnostic history averages
+#4387 Accumulate pft weights in diagnostic
+
+Bugs fixed
+----------
+List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
+Resolves #4340 orb_iyear set incorrectly for supported single point cases
+Resolves #4342 DWT_SLASH_CFLUX history diagnostic calculated incorrectly
+Resolves #3525 Change history averaging of GAMMAS for MEGAN
+Resolves #4386 PCT_NAT_VEG reporting incorrectly in Hillslope runs
+
+Notes of particular relevance for users
+---------------------------------------
+
+Contributors:
+ olyson worked on #4341
+
+Testing summary:
+----------------
+ [PASS means all tests PASS; OK means tests PASS other than expected fails.]
+
+  regular tests (aux_clm: https://github.com/ESCOMP/CTSM/wiki/System-Testing-Guide#pre-merge-system-testing):
+
+    derecho ----- OK
+    izumi ------- OK
+
+If the tag used for baseline comparisons was NOT the previous tag, note that here:
+ Tests were run in this order, first for PR #4341, and second for PRs #4343, #4384, #4387 combined:
+ ./run_sys_tests -s aux_clm -c ctsm5.4.071 -g claude-bug-fixes.n01_ctsm5.4.071
+ ./run_sys_tests -s aux_clm -c claude-bug-fixes.n01_ctsm5.4.071 -g claude-bug-fixes.n02_ctsm5.4.071
+ and the ctsm5.4.072 baseline was softlinked to claude-bug-fixes.n02_ctsm5.4.071.
+
+Answer changes
+--------------
+
+Changes answers relative to baseline: Yes
+
+  Summarize any changes to answers, i.e.,
+    - what code configurations: various
+    - what platforms/compilers: all
+    - nature of change: larger than roundoff (1) in diagnostic output as detailed in PRs #4343, #4384, #4387 and (2) in transient PLUMBER2, NEON, and NEON-FATES cases through a small change in orbital parameters (insolation) as detailed in PR #4341.
+
+Other details
+-------------
+Pull Requests that document the changes (include PR ids):
+ https://github.com/ESCOMP/ctsm/pull/4416
+
+===============================================================
+===============================================================
+Tag name: ctsm5.4.071
+Originator(s): erik (Erik Kluzek,UCAR/TSS,+1 303 497 1326)
+Date: Mon Dec  7 01:42:52 AM MST 2026
+One-line Summary: Merge b4b-dev to master
+
+Purpose and description of changes
+----------------------------------
+
+Merge b4b-dev to master.
+
+- Add ability to do FATES simulations with the spinup script.
+- Add instructions for AI coding tools.
+- Updates to the tech note for: glaciers, urban, and albedos and radiation.
+- Have automatic doc-build not run on forks
+
+Bugs fixed
+----------
+List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
+   Resolves Add "no AI agents" etc. to CONTRIBUTING.md #3907
+   Resolves file-issue-on-failure workflow job shouldn't fire on forks #4372
+   Resolves Review 2.13. Glaciers #3859
+
+Notes of particular relevance for users
+---------------------------------------
+
+Caveats for users (e.g., need to interpolate initial conditions):
+  Updates to CONTRIBUTING file regarding use of LLM's for coding.
+
+Changes to documentation:
+  Tech Note updated in Glacier, Urban and albedos and radiation chapters.
+  New images for the Urban chapter.
+  Updates to the documentation workflows
+
+Contributors: @samsrabin @adrifoster @olyson @minallah
+
+Notes of particular relevance for developers:
+---------------------------------------------
+Caveats for developers (e.g., code that is duplicated that requires double maintenance):
+   Templates for PR's and issues updated
+
+Testing summary: regular
+----------------
+
+ [PASS means all tests PASS; OK means tests PASS other than expected fails.]
+
+  build-namelist tests (if CLMBuildNamelist.pm has changed):
+
+    derecho - PASS
+
+  python testing (if python or CIME code has changed; see instructions in python/README.md; document testing done):
+
+    derecho - PASS
+
+  regular tests (aux_clm: https://github.com/ESCOMP/CTSM/wiki/System-Testing-Guide#pre-merge-system-testing):
+
+    derecho ----- OK
+    izumi ------- OK
+
+If the tag used for baseline comparisons was NOT the previous tag, note that here:
+
+
+Answer changes
+--------------
+
+Changes answers relative to baseline: No bit-for-bit
+
+Other details
+-------------
+
+Pull Requests that document the changes (include PR ids):
+(https://github.com/ESCOMP/ctsm/pull)
+  CTSM glaciers documentation #4062
+  Fix urban chapter tech note errors from original CLMU4 tech note #4325
+  Prevent more workflow (job) runs on forks #4374
+  add FATES capability to the SP spin up stability script #4376
+  Update section 2.16.2 (Albedos and Radiative Fluxes) of the CLMU tech note chapter #4381
+  Add instructions for the use of AI coding tools #4286
+
+===============================================================
+===============================================================
 Tag name: ctsm5.4.070
 Originator(s): glemieux (Greg Lemieux)
 Date: Tue Nov 24 10:54:00 AM MST 2026
