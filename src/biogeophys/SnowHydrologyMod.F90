@@ -2173,8 +2173,11 @@ contains
 
     dtime = get_step_size_real()
 
-    ! Check the mass of ice lens of snow, when the total is less than a small value,
-    ! combine it with the underlying neighbor.
+    ! Check the ice mass of each snow layer. If it is less than a small value
+    ! (layer_minimum_mass), combine the layer with a neighbor: the layer below for
+    ! layers above the bottom (j < 0), or the layer above for the bottom layer (j = 0).
+    ! If only one snow layer remains, it is not combined here; it is handled by the
+    ! "all snow gone" check below.
 
     dzminloc(:) = dzmin(:) ! dzmin will stay constant between timesteps
 
@@ -2202,7 +2205,7 @@ contains
        c = filter_snowc(fc)
        do j = msn_old(c)+1,0
 
-          ! if j=0 and only one snow layer remains, do nothing.  It will be removed in later loop.
+          ! if j=0 and only one snow layer remains, do nothing. It may be removed in later loop.
           if( j == 0 .and. snl(c) >= -1 ) then
              exit
           endif
@@ -2243,7 +2246,7 @@ contains
              mss_dst4(c,j_dst)  = mss_dst4(c,j_dst)   + mss_dst4(c,j_src)
 
              ! NOTE: Temperature, and similarly snw_rds, of the
-             ! underlying snow layer are NOT adjusted in this case.
+             ! destination snow layer are NOT adjusted in this case.
              ! Because the layer being eliminated has a small mass,
              ! this should not make a large difference, but it
              ! would be more thorough to do so.
