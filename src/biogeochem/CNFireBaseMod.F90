@@ -71,6 +71,8 @@ module CNFireBaseMod
       real(r8) :: max_rh30_affecting_fuel = 90._r8     ! Value above which 30-day running relative humidity has no effect on fuel combustibility (%)
       real(r8) :: defo_fire_precip_thresh_bet = 4.0_r8     ! Max running mean daily precip (mm/d) allowing deforestation fire for broadleaf evergreen trees
       real(r8) :: defo_fire_precip_thresh_bdt = 1.8_r8     ! Max running mean daily precip (mm/d) allowing deforestation fire for broadleaf deciduous trees
+      real(r8) :: defo_fire_burns_per_conv_area = 2.0_r8  ! Number of times a deforestation conversion region must burn to reach maximum deforestation fire carbon emissions (unitless)
+                                                       ! Hard-coded approximation ("about twice" per "Deforestation fires" in the CLM Technical Note) based on fire emissions of up to 80% of the conversion flux, a tropical-tree conversion fraction of ~0.6, and stem combustion completeness of ~0.3. Not recomputed from pconv or cc_dstem, so changing those does not update it.
       real(r8) :: borpeat_fire_soilmoist_denom = 0.3  ! Denominator of exponential in soil moisture term of equation relating that and temperature to boreal peat fire (unitless)
       real(r8) :: nonborpeat_fire_precip_denom = 1.0  ! Denominator of precipitation in equation relating that to non-boreal peat fire (unitless)
       end type
@@ -597,6 +599,7 @@ contains
 
          cmb_cmplt_fact_litter               => cnfire_const%cmb_cmplt_fact_litter                                , & ! Input:  [real(r8) (:)     ]  Combustion completion factor for litter (unitless)
          cmb_cmplt_fact_cwd                  => cnfire_const%cmb_cmplt_fact_cwd                                   , & ! Input:  [real(r8) (:)     ]  Combustion completion factor for CWD (unitless)
+         defo_fire_burns_per_conv_area       => cnfire_const%defo_fire_burns_per_conv_area                        , & ! Input:  [real(r8)         ]  Number of times a deforestation conversion region must burn to reach maximum deforestation fire carbon emissions (unitless)
          
          nind                                => dgvs_inst%nind_patch                                              , & ! Input:  [real(r8) (:)     ]  number of individuals (#/m2)                      
          
@@ -606,11 +609,11 @@ contains
          fbac                                => cnveg_state_inst%fbac_col                                         , & ! Input:  [real(r8) (:)     ]  total burned area out of conversion (/sec)
          baf_crop                            => cnveg_state_inst%baf_crop_col                                     , & ! Input:  [real(r8) (:)     ]  BAF for cropland                                  
          baf_peatf                           => cnveg_state_inst%baf_peatf_col                                    , & ! Input:  [real(r8) (:)     ]  BAF for peatlabd                                  
-         trotr1_col                          => cnveg_state_inst%trotr1_col                                       , & ! Input:  [real(r8) (:)     ]  patch weight of BET on the column (0-1)           
-         trotr2_col                          => cnveg_state_inst%trotr2_col                                       , & ! Input:  [real(r8) (:)     ]  patch weight of BDT on the column (0-1)           
-         dtrotr_col                          => cnveg_state_inst%dtrotr_col                                       , & ! Input:  [real(r8) (:)     ]  ann. decreased frac. coverage of BET+BDT (0-1) on GC
-         lfc                                 => cnveg_state_inst%lfc_col                                          , & ! Input:  [real(r8) (:)     ]  conv. area frac. of BET+BDT that haven't burned before
-         lfc2                                => cnveg_state_inst%lfc2_col                                         , & ! Output: [real(r8) (:)     ]  conv. area frac. of BET+BDT burned this dt (/sec)
+         trotr1_col                          => cnveg_state_inst%trotr1_col                                       , & ! Input:  [real(r8) (:)     ]  patch weight of tropical BET on the column (0-1)
+         trotr2_col                          => cnveg_state_inst%trotr2_col                                       , & ! Input:  [real(r8) (:)     ]  patch weight of tropical BDT on the column (0-1)
+         dtrotr_col                          => cnveg_state_inst%dtrotr_col                                       , & ! Input:  [real(r8) (:)     ]  lost area of tropical BET+BDT this timestep (fraction of gridcell, 0-1)
+         lfc                                 => cnveg_state_inst%lfc_col                                          , & ! Input:  [real(r8) (:)     ]  area of tropical BET+BDT that is being converted this year that hasn't yet burned (fraction of gridcell, 0-1)
+         lfc2                                => cnveg_state_inst%lfc2_col                                         , & ! Output: [real(r8) (:)     ]  conv. area frac. of tropical BET+BDT burned this dt (/sec)
          
          leafcmax                            => cnveg_carbonstate_inst%leafcmax_patch                             , & ! Output: [real(r8) (:)     ]  (gC/m2) ann max leaf C                            
          leafc                               => cnveg_carbonstate_inst%leafc_patch                                , & ! Input:  [real(r8) (:)     ]  (gC/m2) leaf C                                    
@@ -1306,10 +1309,14 @@ contains
            if( .not. (kmo == 1 .and. kda == 1 .and. mcsec == 0) )then
               if( trotr1_col(c)+trotr2_col(c) > 0.6_r8 .and. dtrotr_col(c) > 0._r8 .and. &
                    lfc(c) > 0._r8 .and. fbac1(c) == 0._r8) then
-                 lfc2(c) = max(0._r8, min(lfc(c), (farea_burned(c)-baf_crop(c) - &
-                      baf_peatf(c))/2.0_r8*dt))/(dtrotr_col(c)*dayspyr*secspday/dt)/dt
-                 lfc(c)  = lfc(c) - max(0._r8, min(lfc(c), (farea_burned(c)-baf_crop(c) - &
-                      baf_peatf(c))*dt/2.0_r8))
+                 ! Only deforestation fire consumes the conversion-region fuel lfc. Here
+                 ! fbac1 == 0, so fbac holds the natural, crop and peat burned area and
+                 ! farea_burned - fbac is the deforestation fire alone. (Li2024 allows
+                 ! lightning fires in tropical closed forests, so farea_burned - baf_crop -
+                 ! baf_peatf would also count natural fire.)
+                 lfc2(c) = max(0._r8, min(lfc(c), (farea_burned(c)-fbac(c)) &
+                      /defo_fire_burns_per_conv_area*dt))/(dtrotr_col(c)*dayspyr*secspday/dt)/dt
+                 lfc(c)  = lfc(c) - max(0._r8, min(lfc(c), (farea_burned(c)-fbac(c))*dt/defo_fire_burns_per_conv_area))
               end if
            end if
         end do
