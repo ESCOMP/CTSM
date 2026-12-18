@@ -34,6 +34,7 @@ module SoilHydrologyMod
   use ColumnType        , only : column_type, col
   use PatchType         , only : patch
   use DistParamType     , only : distparams => distributed_parameters
+  use UrbanParamsType   , only : IsACDehumidificationEnabled
 
   !
   ! !PUBLIC TYPES:
@@ -273,9 +274,9 @@ contains
      !
      ! !LOCAL VARIABLES:
      integer :: fc, c
-     real(r8) :: qflx_evap ! evaporation for this column
-     real(r8) :: fsno      ! copy of frac_sno
-
+     real(r8) :: qflx_evap            ! evaporation for this column
+     real(r8) :: frac_sno_fluxes_copy ! copy of frac_sno_fluxes (fraction of ground covered by snow for heat flux calculations)
+ 
      character(len=*), parameter :: subname = 'SetQflxInputs'
      !-----------------------------------------------------------------------
 
@@ -293,7 +294,7 @@ contains
           qflx_ev_h2osfc          =>    waterfluxbulk_inst%qflx_ev_h2osfc_col         , & ! Input:  [real(r8) (:)]  evaporation flux from h2osfc (W/m**2) [+ to atm]
           qflx_sat_excess_surf    =>    waterfluxbulk_inst%qflx_sat_excess_surf_col   , & ! Input:  [real(r8) (:)]  surface runoff due to saturated surface (mm H2O /s)
 
-          frac_sno                =>    waterdiagnosticbulk_inst%frac_sno_eff_col          , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow (0 to 1)
+          frac_sno_fluxes         =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col    , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow for heat flux calculations (0 to 1)
           frac_h2osfc             =>    waterdiagnosticbulk_inst%frac_h2osfc_col          & ! Input:  [real(r8) (:)   ]  fraction of ground covered by surface water (0 to 1)
           )
 
@@ -307,11 +308,11 @@ contains
         ! ------------------------------------------------------------------------
 
         if (snl(c) >= 0) then
-           fsno=0._r8
+           frac_sno_fluxes_copy=0._r8
            ! if no snow layers, sublimation is removed from h2osoi_ice in drainage
            qflx_evap=qflx_liqevap_from_top_layer(c)
         else
-           fsno=frac_sno(c)
+           frac_sno_fluxes_copy=frac_sno_fluxes(c)
            qflx_evap=qflx_ev_soil(c)
         endif
 
@@ -319,7 +320,7 @@ contains
         qflx_top_soil_to_h2osfc(c) = frac_h2osfc(c) * (qflx_top_soil(c)  - qflx_sat_excess_surf(c))
 
         ! remove evaporation (snow treated in SnowHydrology)
-        qflx_in_soil(c) = qflx_in_soil(c) - (1.0_r8 - fsno - frac_h2osfc(c))*qflx_evap
+        qflx_in_soil(c) = qflx_in_soil(c) - (1.0_r8 - frac_sno_fluxes_copy - frac_h2osfc(c))*qflx_evap
         qflx_top_soil_to_h2osfc(c) =  qflx_top_soil_to_h2osfc(c)  - frac_h2osfc(c) * qflx_ev_h2osfc(c)
 
      end do
@@ -460,6 +461,7 @@ contains
           qflx_liqevap_from_top_layer => waterfluxbulk_inst%qflx_liqevap_from_top_layer_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]    
           qflx_floodc      =>    waterfluxbulk_inst%qflx_floodc_col      , & ! Input:  [real(r8) (:)   ]  column flux of flood water from RTM               
           qflx_sat_excess_surf => waterfluxbulk_inst%qflx_sat_excess_surf_col , & ! Input:  [real(r8) (:)   ]  surface runoff due to saturated surface (mm H2O /s)
+          qflx_condensate_from_ac => waterfluxbulk_inst%qflx_condensate_from_ac_col, & ! Input: [real(r8) (:)   ] condensate from air-conditioning (mm H2O /s)
 
           xs_urban         =>    soilhydrology_inst%xs_urban_col     , & ! Output: [real(r8) (:)   ]  excess soil water above urban ponding limit
 
@@ -501,8 +503,14 @@ contains
                    pondmx_urban/dtime)
               qflx_surf(c) = xs_urban(c)
            end if
-           ! send flood water flux to runoff for all urban columns
-           qflx_surf(c) = qflx_surf(c)  + qflx_floodc(c)
+           ! Send flood water flux and air-conditioning condensate (the latter exists only
+           ! when prognosed indoor humidity and AC dehumidification are enabled) 
+           ! to runoff for all urban columns
+           if (IsACDehumidificationEnabled()) then
+              qflx_surf(c) = qflx_surf(c) + qflx_floodc(c) + qflx_condensate_from_ac(c)
+           else
+              qflx_surf(c) = qflx_surf(c) + qflx_floodc(c)
+           end if
         else if (col%itype(c) == icol_sunwall .or. col%itype(c) == icol_shadewall) then
            qflx_surf(c) = 0._r8
         end if
@@ -2029,6 +2037,7 @@ contains
      real(r8) :: xs(bounds%begc:bounds%endc)             ! water needed to bring soil moisture to watmin (mm)
      real(r8) :: dzmm(bounds%begc:bounds%endc,1:nlevsoi) ! layer thickness (mm)
      integer  :: jwt(bounds%begc:bounds%endc)            ! index of the soil layer right above the water table (-)
+     integer  :: jsc(bounds%begc:bounds%endc)            ! index of the soil layer containing the stream channel bottom (-)
      real(r8) :: drainage(bounds%begc:bounds%endc)       ! subsurface drainage (mm/s)
      real(r8) :: xsi(bounds%begc:bounds%endc)            ! excess soil water above saturation at layer i (mm)
      real(r8) :: xs1(bounds%begc:bounds%endc)            ! excess soil water above saturation at layer 1 (mm)
@@ -2036,6 +2045,7 @@ contains
      real(r8) :: icefracsum                              ! summation of icefrac*dzmm of layers below water table (-)
      real(r8) :: ice_imped_col(bounds%begc:bounds%endc)  ! column average hydraulic conductivity reduction due to presence of soil ice (-)
      real(r8) :: ice_imped(bounds%begc:bounds%endc,1:nlevsoi) ! hydraulic conductivity reduction due to presence of soil ice (-)
+     real(r8) :: ice_imped_stream(bounds%begc:bounds%endc)    ! stream channel hydraulic conductivity reduction due to presence of soil ice (-)
      real(r8) :: available_h2osoi_liq                    ! available soil liquid water in a layer
      real(r8) :: h2osoi_vol                              ! volumetric water content (mm3/mm3)
      real(r8) :: drainage_tot                            ! total drainage to be removed from column (mm)
@@ -2098,7 +2108,22 @@ contains
 
        dtime = get_step_size_real()
 
-       ! Convert layer thicknesses from m to mm
+       ! Initialize
+
+       do fc = 1, num_hydrologyc
+          c = filter_hydrologyc(fc)
+          qflx_drain(c)    = 0._r8 
+          qflx_rsub_sat(c) = 0._r8
+          drainage(c)      = 0._r8
+          qflx_latflow_in(c) = 0._r8
+          qflx_latflow_out(c) = 0._r8
+          qflx_net_latflow(c) = 0._r8
+          volumetric_discharge(c) = 0._r8
+          qflx_latflow_out_vol(c) = 0._r8
+      end do
+
+      ! Convert layer thicknesses from m to mm and
+      ! calculate ice impedance factor
 
        do j = 1,nlevsoi
           do fc = 1, num_hydrologyc
@@ -2111,28 +2136,14 @@ contains
           end do
        end do
 
-       ! Initial set
-
-       do fc = 1, num_hydrologyc
-          c = filter_hydrologyc(fc)
-          qflx_drain(c)    = 0._r8 
-          qflx_rsub_sat(c) = 0._r8
-          drainage(c)      = 0._r8
-          qflx_latflow_in(c) = 0._r8
-          qflx_latflow_out(c) = 0._r8
-          qflx_net_latflow(c) = 0._r8
-          volumetric_discharge(c)       = 0._r8
-          qflx_latflow_out_vol(c) = 0._r8
-      end do
-
       ! The layer index of the first unsaturated layer, 
       ! i.e., the layer right above the water table
 
       do fc = 1, num_hydrologyc
          c = filter_hydrologyc(fc)
-         jwt(c) = nlevsoi
+         jwt(c) = nbedrock(c)
          ! allow jwt to equal zero when zwt is in top layer
-         do j = 1,nlevsoi
+         do j = 1,nbedrock(c)
             if(zwt(c) <= zi(c,j)) then
                jwt(c) = j-1
                exit
@@ -2145,10 +2156,16 @@ contains
          c = filter_hydrologyc(fc)
          dzsum = 0._r8
          icefracsum = 0._r8
-         do j = max(jwt(c),1), nlevsoi
+         SHR_ASSERT( jwt(c) >= 0, "jwt < 0"//errmsg(sourcefile, __LINE__))
+         SHR_ASSERT( jwt(c) <= nbedrock(c), "jwt > nbedrock"//errmsg(sourcefile, __LINE__))
+         do j = max(jwt(c),1), nbedrock(c)
             dzsum  = dzsum + dzmm(c,j)
             icefracsum = icefracsum + icefrac(c,j) * dzmm(c,j)
          end do
+         ! Assert that dzsum isn't zero or negative, which it should never be
+         ! But, this prevents against the possible divide by zero
+         SHR_ASSERT( dzsum > 0._r8, "dzsum <= 0"//errmsg( sourcefile, __LINE__))
+         SHR_ASSERT( icefracsum >= 0._r8, "icefracsum < 0"//errmsg( sourcefile, __LINE__))
          ice_imped_col(c)=10._r8**(-distparams%e_ice%param_val(col%gridcell(c))*(icefracsum/dzsum))
       enddo
 
@@ -2196,6 +2213,16 @@ contains
                      head_gradient = head_gradient - 1._r8/k_anisotropic
                   endif
                endif
+               ! locate stream channel bottom
+               jsc(c) = nbedrock(c)
+               do j = 1,nbedrock(c)
+                  if( (stream_channel_depth) <= zi(c,j)) then
+                     jsc(c) = j
+                     exit
+                  end if
+               enddo
+               ! select minimum value of ice impedance
+               ice_imped_stream(c) = minval(ice_imped(c,1:jsc(c)))
             else
                call endrun(msg="head_gradient_method must be kinematic or darcy"//errmsg(sourcefile, __LINE__))  
             end if
@@ -2250,7 +2277,7 @@ contains
                endif
             else
                ! transmissivity of losing stream (c_src == ispval)
-               transmis = (1.e-3_r8*ice_imped(c,jwt(c)+1)*hksat(c,jwt(c)+1))*stream_water_depth
+               transmis = (1.e-3_r8*ice_imped_stream(c)*hksat(c,jsc(c)))*stream_water_depth
             endif
             ! adjust transmissivity by 'anisotropy factor'
             transmis = k_anisotropic*transmis
