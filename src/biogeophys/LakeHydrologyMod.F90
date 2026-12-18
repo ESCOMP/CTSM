@@ -156,7 +156,6 @@ contains
          forc_rain            =>  b_wateratm2lnd_inst%forc_rain_downscaled_col , & ! Input:  [real(r8) (:)   ]  rain rate [mm/s]                        
          forc_snow            =>  b_wateratm2lnd_inst%forc_snow_downscaled_col , & ! Input:  [real(r8) (:)   ]  snow rate [mm/s]                        
          qflx_floodg          =>  b_wateratm2lnd_inst%forc_flood_grc           , & ! Input:  [real(r8) (:)   ]  gridcell flux of flood water from RTM   
-         
          watsat               =>  soilstate_inst%watsat_col             , & ! Input:  [real(r8) (:,:) ]  volumetric soil water at saturation (porosity)
          
          t_lake               =>  temperature_inst%t_lake_col           , & ! Input:  [real(r8) (:,:) ]  lake temperature (Kelvin)             
@@ -211,10 +210,11 @@ contains
          qflx_infl            =>  b_waterflux_inst%qflx_infl_col          , & ! Output: [real(r8) (:)   ]  infiltration (mm H2O /s)                
          qflx_qrgwl           =>  b_waterflux_inst%qflx_qrgwl_col         , & ! Output: [real(r8) (:)   ]  qflx_surf at glaciers, wetlands, lakes  
          qflx_runoff          =>  b_waterflux_inst%qflx_runoff_col        , & ! Output: [real(r8) (:)   ]  total runoff (qflx_drain+qflx_surf+qflx_qrgwl) (mm H2O /s)
-         qflx_ice_runoff_snwcp => b_waterflux_inst%qflx_ice_runoff_snwcp_col, & ! Output: [real(r8) (:)] solid runoff from snow capping (mm H2O /s)
-         qflx_rain_plus_snomelt => b_waterflux_inst%qflx_rain_plus_snomelt_col , & ! Output: [real(r8) (:)   ] rain plus snow melt falling on the soil (mm/s)
-         qflx_top_soil        =>  b_waterflux_inst%qflx_top_soil_col      , & ! Output: [real(r8) (:)   ]  net water input into soil from top (mm/s)
-         
+         qflx_ice_runoff_snwcp    => b_waterflux_inst%qflx_ice_runoff_snwcp_col         , & ! Output: [real(r8) (:)] solid runoff from snow capping (mm H2O /s)
+         qflx_rain_plus_snomelt   => b_waterflux_inst%qflx_rain_plus_snomelt_col        , & ! Output: [real(r8) (:)   ] rain plus snow melt falling on the soil (mm/s)
+         qflx_top_soil            => b_waterflux_inst%qflx_top_soil_col                 , & ! Output: [real(r8) (:)   ]  net water input into soil from top (mm/s)
+         qflx_h2osno_liq_residual => b_waterflux_inst%qflx_h2osno_liq_residual_col      , & ! Output: [real(r8) (:)   ]  col liquid water from removal of explicit snowpack (mm/s)
+      
          eflx_snomelt         =>  energyflux_inst%eflx_snomelt_col      , & ! Output: [real(r8) (:)   ]  snow melt heat flux (W/m**2)
          eflx_sh_tot          =>  energyflux_inst%eflx_sh_tot_patch     , & ! Output: [real(r8) (:)   ]  total sensible heat flux (W/m**2) [+ to atm]
          eflx_sh_grnd         =>  energyflux_inst%eflx_sh_grnd_patch    , & ! Output: [real(r8) (:)   ]  sensible heat flux from ground (W/m**2) [+ to atm]
@@ -241,14 +241,15 @@ contains
     ! CanopyHydrologyMod.)
     do i = water_inst%bulk_and_tracers_beg, water_inst%bulk_and_tracers_end
        associate(w => water_inst%bulk_and_tracers(i))
-       call SumFlux_FluxesOntoGround(bounds, &
-            num_lakec, filter_lakec, &
-            ! Inputs
-            forc_snow      = w%wateratm2lnd_inst%forc_snow_downscaled_col(begc:endc), &
-            forc_rain      = w%wateratm2lnd_inst%forc_rain_downscaled_col(begc:endc), &
-            ! Outputs
-            qflx_snow_grnd = w%waterflux_inst%qflx_snow_grnd_col(begc:endc), &
-            qflx_liq_grnd  = w%waterflux_inst%qflx_liq_grnd_col(begc:endc))
+
+         call SumFlux_FluxesOntoGround(bounds, &
+              num_lakec, filter_lakec, &
+              ! Inputs
+              forc_snow      = w%wateratm2lnd_inst%forc_snow_downscaled_col(begc:endc), &
+              forc_rain      = w%wateratm2lnd_inst%forc_rain_downscaled_col(begc:endc), &
+              ! Outputs
+              qflx_snow_grnd = w%waterflux_inst%qflx_snow_grnd_col(begc:endc), &
+              qflx_liq_grnd  = w%waterflux_inst%qflx_liq_grnd_col(begc:endc))
        end associate
     end do
 
@@ -675,14 +676,18 @@ contains
        qflx_surf(c)          = 0._r8
        qflx_drain(c)         = 0._r8
 
-       ! Insure water balance using qflx_qrgwl
+       ! Ensure water balance using qflx_qrgwl
        ! qflx_snwcp_ice(c) has been computed in routine SnowCapping
-       qflx_qrgwl(c)     = forc_rain(c) + forc_snow(c) - qflx_evap_tot(p) - qflx_snwcp_ice(c) - &
+       qflx_qrgwl(c)     = forc_rain(c) + forc_snow(c) + qflx_floodg(g) - &
+            qflx_evap_tot(p) - qflx_snwcp_ice(c) - &
             qflx_snwcp_discarded_ice(c) - qflx_snwcp_discarded_liq(c) - &
-            (endwb(c)-begwb(c))/dtime + qflx_floodg(g)
+            (endwb(c)-begwb(c))/dtime
+       
        qflx_floodc(c)    = qflx_floodg(g)
        qflx_runoff(c)    = qflx_drain(c) + qflx_qrgwl(c)
-       qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snow_drain(c)
+
+       qflx_rain_plus_snomelt(c) = qflx_liq_grnd(c) + qflx_snow_drain(c) + &
+            qflx_h2osno_liq_residual(c)
        qflx_top_soil(c)  = qflx_rain_plus_snomelt(c)
        qflx_ice_runoff_snwcp(c) = qflx_snwcp_ice(c)
 
@@ -733,7 +738,6 @@ contains
 
     real(r8) , intent(in)    :: forc_rain( bounds%begc: )         ! atm rain rate [mm/s]
     real(r8) , intent(in)    :: forc_snow( bounds%begc: )         ! atm snow rate [mm/s]
-
     real(r8) , intent(inout) :: qflx_snow_grnd( bounds%begc: )    ! snow on ground after interception (mm H2O/s)
     real(r8) , intent(inout) :: qflx_liq_grnd( bounds%begc: )     ! liquid on ground after interception (mm H2O/s)
     !
