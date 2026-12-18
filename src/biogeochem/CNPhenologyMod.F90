@@ -1402,7 +1402,7 @@ contains
 
          crit_onset_gdd_sf                   =>    pftcon%crit_onset_gdd_sf                                    , & ! Input:  scale factor for crit_onset_gdd (unitless)
          ndays_on                            =>    pftcon%ndays_on                                             , & ! Input:  number of days to complete leaf onset (days)
-         rain_threshold                      =>    pftcon%rain_threshold                                       , & ! Input:  minimum precipitation over the previous 10 days for stress-deciduous leaf onset (mm)
+         pheno_rain_threshold                =>    pftcon%pheno_rain_threshold                                 , & ! Input:  minimum precipitation over the previous 10 days for stress-deciduous leaf onset (mm)
 
          soilpsi                             =>    soilstate_inst%soilpsi_col                                  , & ! Input:  [real(r8)  (:,:) ]  soil water potential in each soil layer (MPa)   
          
@@ -1634,7 +1634,7 @@ contains
                additional_onset_condition = .true.
                if(CNParamsShareInst%constrain_stress_deciduous_onset) then
                   ! if additional constraint condition not met,  set to false
-                  if ((prec10(p) * (3600.0_r8*10.0_r8*24.0_r8)) < rain_threshold(ivt(p))) then
+                  if ((prec10(p) * (3600.0_r8*10.0_r8*24.0_r8)) < pheno_rain_threshold(ivt(p))) then
                      additional_onset_condition = .false.
                   endif
                endif

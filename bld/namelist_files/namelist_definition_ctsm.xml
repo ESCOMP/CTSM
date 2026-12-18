@@ -2652,7 +2652,7 @@ If TRUE, weight btran (vegetation soil moisture availability) by the active laye
 <!-- stress deciduous onset trigger    -->
 <entry id="constrain_stress_deciduous_onset" type="logical" category="clm_physics"
        group="bgc_shared" valid_values="" >
-If TRUE use additional stress deciduous onset trigger: leaf onset also requires total precipitation over the previous 10 days to reach the PFT-specific rain_threshold (mm) on the parameter file
+If TRUE use additional stress deciduous onset trigger: leaf onset also requires total precipitation over the previous 10 days to reach the PFT-specific pheno_rain_threshold (mm) on the parameter file
 </entry>
 
 <entry id="use_nguardrail" type="logical" category="clm_physics"

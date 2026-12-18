@@ -183,7 +183,7 @@ module pftconMod
      real(r8), allocatable :: wood_density  (:)   ! wood density (kg/m3)
      real(r8), allocatable :: crit_onset_gdd_sf(:)! scale factor for crit_onset_gdd
      real(r8), allocatable :: ndays_on(:)         ! number of days to complete leaf onset
-     real(r8), allocatable :: rain_threshold(:)   ! stress-deciduous onset: minimum precipitation over the previous 10 days (mm); used only if constrain_stress_deciduous_onset is true
+     real(r8), allocatable :: pheno_rain_threshold(:) ! stress-deciduous onset: minimum precipitation over the previous 10 days (mm); used only if constrain_stress_deciduous_onset is true
 
      ! MIMICS
      real(r8), allocatable :: mimics_fi(:)
@@ -589,7 +589,7 @@ contains
     allocate( this%mimics_fi(2) )
     allocate( this%crit_onset_gdd_sf (0:mxpft) )
     allocate( this%ndays_on      (0:mxpft) )
-    allocate( this%rain_threshold (0:mxpft) )
+    allocate( this%pheno_rain_threshold (0:mxpft) )
 
     allocate(indices_cfts(cft_size))
  
@@ -938,7 +938,7 @@ contains
     call ncd_io('ndays_on', this%ndays_on, 'read', ncid, readvar=readv, posNOTonfile=.true.)
     if ( .not. readv ) call endrun(msg=' ERROR: error in reading in pft data'//errMsg(sourcefile, __LINE__))
 
-    call ncd_io('rain_threshold', this%rain_threshold, 'read', ncid, readvar=readv, posNOTonfile=.true.)
+    call ncd_io('pheno_rain_threshold', this%pheno_rain_threshold, 'read', ncid, readvar=readv, posNOTonfile=.true.)
     if ( .not. readv ) call endrun(msg=' ERROR: error in reading in pft data'//errMsg(sourcefile, __LINE__))
 
     call ncd_io('pftpar20', this%pftpar20, 'read', ncid, readvar=readv, posNOTonfile=.true.)
@@ -1753,7 +1753,7 @@ contains
     deallocate( this%mimics_fi)
     deallocate( this%crit_onset_gdd_sf)
     deallocate( this%ndays_on)
-    deallocate( this%rain_threshold)
+    deallocate( this%pheno_rain_threshold)
 
     ! TODO? Move these to their own function? They're not members of this class.
     if (allocated(indices_cfts)) then
