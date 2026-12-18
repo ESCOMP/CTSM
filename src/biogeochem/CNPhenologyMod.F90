@@ -1388,7 +1388,6 @@ contains
     real(r8):: crit_onset_gdd  ! degree days for onset trigger
     real(r8):: soilt           ! temperature of top soil layer
     real(r8):: psi             ! water stress of top soil layer
-    real(r8):: rain_threshold  ! rain threshold for leaf on [mm]
     logical :: additional_onset_condition ! additional condition for leaf onset
     !-----------------------------------------------------------------------
 
@@ -1403,6 +1402,7 @@ contains
 
          crit_onset_gdd_sf                   =>    pftcon%crit_onset_gdd_sf                                    , & ! Input:  scale factor for crit_onset_gdd (unitless)
          ndays_on                            =>    pftcon%ndays_on                                             , & ! Input:  number of days to complete leaf onset (days)
+         rain_threshold                      =>    pftcon%rain_threshold                                       , & ! Input:  minimum precipitation over the previous 10 days for stress-deciduous leaf onset (mm)
 
          soilpsi                             =>    soilstate_inst%soilpsi_col                                  , & ! Input:  [real(r8)  (:,:) ]  soil water potential in each soil layer (MPa)   
          
@@ -1523,9 +1523,6 @@ contains
 
       avg_dayspyr = get_average_days_per_year()
 
-      ! specify rain threshold for leaf onset
-      rain_threshold = 20._r8
-
       do fp = 1,num_soilp
          p = filter_soilp(fp)
          c = patch%column(p)
@@ -1637,7 +1634,7 @@ contains
                additional_onset_condition = .true.
                if(CNParamsShareInst%constrain_stress_deciduous_onset) then
                   ! if additional constraint condition not met,  set to false
-                  if ((prec10(p) * (3600.0_r8*10.0_r8*24.0_r8)) < rain_threshold) then
+                  if ((prec10(p) * (3600.0_r8*10.0_r8*24.0_r8)) < rain_threshold(ivt(p))) then
                      additional_onset_condition = .false.
                   endif
                endif
