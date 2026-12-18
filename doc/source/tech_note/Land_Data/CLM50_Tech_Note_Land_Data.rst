@@ -8,7 +8,7 @@ Land Data
 Introduction
 ------------
 
-The purpose of this document is to fully describe the data that supports version 5.0 of the Community Land Model (CLM5). This data is used to prescribe the nature of the land surface and how that nature changes through time under human land use land cover change (LULCC). The sources, scientific justification, generation methods and evaluation of these parameterizations can be found in the referenced scientific papers. This Chapter along with the rest of the CLM Technote (:ref:`Lawrence et al. 2018 <Lawrenceetal2018a>`) and User's Guide together provide the user with the scientific description and operating instructions for CLM.
+The purpose of this Chapter is to fully describe the data that supports version 5.0 of the Community Land Model (CLM5). This data is used to prescribe the nature of the land surface and how that nature changes through time under human land use land cover change (LULCC). The sources, scientific justification, generation methods and evaluation of these parameterizations can be found in the referenced scientific papers. This Chapter along with the rest of the CLM Technote (:ref:`Lawrence et al. 2018 <Lawrenceetal2018a>`) and User's Guide together provide the user with the scientific description and operating instructions for CLM.
 
 .. _land-data-clm-land-data-history:
 
