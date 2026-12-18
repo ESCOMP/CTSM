@@ -148,7 +148,7 @@ contains
     integer             :: ier             ! error status
     real(r8)            :: sumvf           ! sum of view factors for wall or road
     real(r8), parameter :: alpha = 4.43_r8 ! coefficient used to calculate z_d_town
-    real(r8), parameter :: beta = 1.0_r8   ! coefficient used to calculate z_d_town
+    real(r8), parameter :: beta = 1.0_r8   ! drag correction factor (b) used to calculate z_0_town (Macdonald et al. 1998, Eq. 26)
     real(r8), parameter :: C_d = 1.2_r8    ! drag coefficient as used in Grimmond and Oke (1999)
     ! Upper limit of plan area index for real cities (Grimmond and Oke 1999, Fig. 1)
     real(r8), parameter :: plan_ai_max = 0.62_r8    ! maximum plan area index, high and medium density (-)
