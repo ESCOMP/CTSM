@@ -353,6 +353,7 @@ contains
               soilhydrology_inst, b_waterstate_inst)
       end if
 
+      ! After updating soil moisture states, need to recalculate water table.
       if (use_aquifer_layer()) then
          call WaterTable(bounds, num_hydrologyc, filter_hydrologyc, &
               soilhydrology_inst, soilstate_inst, temperature_inst, b_waterstate_inst, &
