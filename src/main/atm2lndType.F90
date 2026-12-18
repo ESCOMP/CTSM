@@ -272,37 +272,6 @@ contains
 
     if (repartition_rain_snow) then
 
-       ! Make sure all of the repartitioning-related parameters are present
-
-       if (.not. present(precip_repartition_glc_all_snow_t)) then
-          call endrun(subname // &
-               ' ERROR: For repartition_rain_snow true, precip_repartition_glc_all_snow_t must be provided')
-       end if
-       if (.not. present(precip_repartition_glc_all_rain_t)) then
-          call endrun(subname // &
-               ' ERROR: For repartition_rain_snow true, precip_repartition_glc_all_rain_t must be provided')
-       end if
-       if (.not. present(precip_repartition_nonglc_all_snow_t)) then
-          call endrun(subname // &
-               ' ERROR: For repartition_rain_snow true, precip_repartition_nonglc_all_snow_t must be provided')
-       end if
-       if (.not. present(precip_repartition_nonglc_all_rain_t)) then
-          call endrun(subname // &
-               ' ERROR: For repartition_rain_snow true, precip_repartition_nonglc_all_rain_t must be provided')
-       end if
-
-       ! Do some other error checking
-
-       if (precip_repartition_glc_all_rain_t <= precip_repartition_glc_all_snow_t) then
-          call endrun(subname // &
-               ' ERROR: Must have precip_repartition_glc_all_snow_t < precip_repartition_glc_all_rain_t')
-       end if
-
-       if (precip_repartition_nonglc_all_rain_t <= precip_repartition_nonglc_all_snow_t) then
-          call endrun(subname // &
-               ' ERROR: Must have precip_repartition_nonglc_all_snow_t < precip_repartition_nonglc_all_rain_t')
-       end if
-
        ! Convert to the form of the parameters we want for the main code
 
        call compute_ramp_params( &
@@ -317,15 +286,10 @@ contains
             all_snow_t_k = params%precip_repartition_nonglc_all_snow_t%val, &
             frac_rain_slope = params%precip_repartition_nonglc_frac_rain_slope%val)
 
-    else  ! .not. repartition_rain_snow
-       params%precip_repartition_glc_all_snow_t = nan
-       params%precip_repartition_glc_frac_rain_slope = nan
-       params%precip_repartition_nonglc_all_snow_t = nan
-       params%precip_repartition_nonglc_frac_rain_slope = nan
     end if
 
   contains
-    elemental subroutine compute_ramp_params(all_snow_t_c, all_rain_t_c, &
+    subroutine compute_ramp_params(all_snow_t_c, all_rain_t_c, &
          all_snow_t_k, frac_rain_slope)
       real(r8), intent(in)  :: all_snow_t_c(:)  ! Temperature at which precip falls entirely as rain (deg C)
       real(r8), intent(in)  :: all_rain_t_c(:)  ! Temperature at which precip falls entirely as snow (deg C)

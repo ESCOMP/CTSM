@@ -34,7 +34,6 @@ module SurfaceWaterMod
   public :: UpdateFracH2oSfc     ! Determine fraction of land surfaces which are submerged
   public :: UpdateH2osfc         ! Calculate fluxes out of h2osfc and update the h2osfc state
   public :: pc_hillslope         ! Calculate pc parameter for hillslope columns
-  public :: readParams
 
   ! !PRIVATE MEMBER FUNCTIONS:
   private :: BulkDiag_FracH2oSfc          ! Determine fraction of land surfaces which are submerged
@@ -45,28 +44,6 @@ module SurfaceWaterMod
        __FILE__
 
 contains
-
-  !-----------------------------------------------------------------------
-  subroutine readParams( ncid )
-    !
-    ! !USES:
-    use ncdio_pio, only: file_desc_t
-    use paramUtilMod, only: readNcdioScalar
-    !
-    ! !ARGUMENTS:
-    implicit none
-    type(file_desc_t),intent(inout) :: ncid   ! pio netCDF file id
-    !
-    ! !LOCAL VARIABLES:
-    character(len=*), parameter :: subname = 'readParams_SurfaceWater'
-    !--------------------------------------------------------------------
-
-    ! Threshold probability for surface water (unitless)
-    call readNcdioScalar(ncid, 'pc', subname, params_inst%pc)
-    ! Connectivity exponent for surface water (unitless)
-    call readNcdioScalar(ncid, 'mu', subname, params_inst%mu)
-
-  end subroutine readParams
 
   !-----------------------------------------------------------------------
   real(r8) function pc_hillslope( hill_slope )
@@ -502,13 +479,13 @@ contains
           if(col%is_hillslope_column(c)) then
              pc = max(pc_hillslope(col%hill_slope(c)), 0.01_r8)
           else
-             pc = distparams%pc%param_val(col%gridcell(c)))
+             pc = distparams%pc%param_val(col%gridcell(c))
           endif
           
           if (frac_h2osfc_nosnow(c) <= pc) then
              frac_infclust=0.0_r8
           else
-             frac_infclust=(frac_h2osfc_nosnow(c)-pc)**params_inst%mu
+             frac_infclust=(frac_h2osfc_nosnow(c)-pc)**distparams%mu%param_val(col%gridcell(c))
           endif
        endif
 
@@ -548,7 +525,6 @@ contains
     !
     ! !USES:
     use ColumnType      , only: col
-    use SoilHydrologyMod, only: params_inst
     use SoilStateType   , only: soilstate_type
     !
     ! !ARGUMENTS:
@@ -598,7 +574,7 @@ contains
          else
 
             ! calculate surface soil layer hydraulic properties
-            ice_imped = 10._r8**(-params_inst%e_ice*icefrac(c))
+            ice_imped = 10._r8**(-distparams%e_ice%param_val(col%gridcell(c)))
             den = z(c,1)* m_to_mm
             hk1 = frac_h2osfc(c)*ice_imped*hk(c,1)
             smp1 = -sucsat(c,1)
