@@ -1191,9 +1191,6 @@ contains
          dtsub = dtime   ! length of the substep
          dtdone = 0._r8  ! substep completed
 
-         ! initialize exfiltration
-         qflx_exfl(c) = 0._r8
-
          ! initialize qcharge
          qcharge(c) = 0._r8
 
