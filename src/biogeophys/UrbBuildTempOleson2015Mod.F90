@@ -14,7 +14,7 @@ module UrbBuildTempOleson2015Mod
   use shr_kind_mod      , only : r8 => shr_kind_r8
   use decompMod         , only : bounds_type, subgrid_level_landunit
   use abortutils        , only : endrun
-  use perf_mod          , only : t_startf, t_stopf
+  use shr_log_mod       , only : errMsg => shr_log_errMsg
   use clm_varctl        , only : iulog
   use UrbanParamsType   , only : urbanparams_type
   use UrbanTimeVarType  , only : urbantv_type  
@@ -205,7 +205,7 @@ contains
 !  \ingroup doubleGEsolve
 
 ! !CALLED FROM:
-! subroutine SoilTemperature in this module
+! subroutine SoilTemperature in SoilTemperatureMod
 !
 ! !REVISION HISTORY:
 ! 08/17/12 Keith Oleson: Initial code
@@ -217,13 +217,11 @@ contains
     use clm_varcon      , only : rair, cpair, sb, hcv_roof, hcv_roof_enhanced, &
                                  hcv_floor, hcv_floor_enhanced, hcv_sunw, hcv_shdw, &
                                  em_roof_int, em_floor_int, em_sunw_int, em_shdw_int, &
-                                 dz_floor, dens_floor, cp_floor, vent_ach, &
+                                 dz_floor, cp_floor, vent_ach, &
                                  rh_building_max, hvap, rwat, cpwvap, secsphr, pct_to_frac
     use column_varcon   , only : icol_roof, icol_sunwall, icol_shadewall
-    use clm_varctl      , only : iulog
-    use abortutils      , only : endrun
     use clm_varpar      , only : nlevurb, nlevsno, nlevmaxurbgrnd
-    use UrbanParamsType , only : urban_hac, urban_hac_off, urban_hac_on, urban_wasteheat_on, &
+    use UrbanParamsType , only : urban_hac, urban_hac_on, urban_wasteheat_on, &
                                  urban_explicit_ac, IsBuildingHumidityEnabled, &
                                  IsACDehumidificationEnabled
     use QSatMod         , only : QSat
@@ -314,7 +312,7 @@ contains
     real(r8) :: enrgy_bal_shdw(bounds%begl:bounds%endl)    ! shadewall inside energy balance (W m-2)
     real(r8) :: enrgy_bal_floor(bounds%begl:bounds%endl)   ! floor inside energy balance (W m-2)
     real(r8) :: enrgy_bal_buildair(bounds%begl:bounds%endl)! building air energy balance (W m-2)
-    real(r8) :: sum                        ! sum of view factors for floor, wall, roof
+    real(r8) :: vfsum                      ! sum of view factors for floor, wall, roof
     integer  :: n                          ! number of linear equations (= neq)
     integer  :: nrhs                       ! number of right hand sides (= 1) 
     real(r8) :: a(neq,neq)                 ! n-by-n coefficient matrix a
@@ -342,13 +340,12 @@ contains
     clandunit         => col%landunit                      , & ! Input:  [integer (:)]  column's landunit
     ctype             => col%itype                         , & ! Input:  [integer (:)]  column type
     zi                => col%zi                            , & ! Input:  [real(r8) (:,:)]  interface level below a "z" level (m)
-    z                 => col%z                             , & ! Input:  [real(r8) (:,:)]  layer thickness (m)
+    z                 => col%z                             , & ! Input:  [real(r8) (:,:)]  layer depth (m)
     forc_pbot         => atm2lnd_inst%forc_pbot_not_downscaled_grc, & ! Input: [real(r8) (:)]  atmospheric pressure (Pa)
 
     ht_roof           => lun%ht_roof                       , & ! Input:  [real(r8) (:)]  height of urban roof (m) 
     canyon_hwr        => lun%canyon_hwr                    , & ! Input:  [real(r8) (:)]  ratio of building height to street hwidth (-)
     wtlunit_roof      => lun%wtlunit_roof                  , & ! Input:  [real(r8) (:)]  weight of roof with respect to landunit
-    wtroad_perv       => lun%wtroad_perv                   , & ! Input:  [real(r8) (:)]  weight of pervious road column to total road (-)
     urbpoi            => lun%urbpoi                        , & ! Input:  [logical (:)]  true => landunit is an urban point
 
     taf               => temperature_inst%taf_lun          , & ! Input:  [real(r8) (:)]  urban canopy air temperature (K)
@@ -501,23 +498,26 @@ contains
     do fl = 1,num_urbanl
        l = filter_urbanl(fl)
 
-       sum = vf_rf(l) + 2._r8*vf_wf(l)
-       if (abs(sum-1._r8) > 1.e-06_r8 ) then
-          write (iulog,*) 'urban floor view factor error',sum
+       vfsum = vf_rf(l) + 2._r8*vf_wf(l)
+       if (abs(vfsum-1._r8) > 1.e-06_r8 ) then
+          write (iulog,*) 'urban floor view factor error',vfsum
           write (iulog,*) 'clm model is stopping'
-          call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+          call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+               msg=errMsg(sourcefile, __LINE__))
        endif
-       sum = vf_rw(l) + vf_fw(l) + vf_ww(l)
-       if (abs(sum-1._r8) > 1.e-06_r8 ) then
-          write (iulog,*) 'urban wall view factor error',sum
+       vfsum = vf_rw(l) + vf_fw(l) + vf_ww(l)
+       if (abs(vfsum-1._r8) > 1.e-06_r8 ) then
+          write (iulog,*) 'urban wall view factor error',vfsum
           write (iulog,*) 'clm model is stopping'
-          call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+          call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+               msg=errMsg(sourcefile, __LINE__))
        endif
-       sum = vf_fr(l) + vf_wr(l) + vf_wr(l)
-       if (abs(sum-1._r8) > 1.e-06_r8 ) then
-          write (iulog,*) 'urban roof view factor error',sum
+       vfsum = vf_fr(l) + vf_wr(l) + vf_wr(l)
+       if (abs(vfsum-1._r8) > 1.e-06_r8 ) then
+          write (iulog,*) 'urban roof view factor error',vfsum
           write (iulog,*) 'clm model is stopping'
-          call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+          call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+               msg=errMsg(sourcefile, __LINE__))
        endif
 
     end do
@@ -718,7 +718,8 @@ contains
          write(iulog,*)'dgesv info: ',info
          write (iulog,*) 'dgesv error'
          write (iulog,*) 'clm model is stopping'
-         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+              msg=errMsg(sourcefile, __LINE__))
        end if
        ! Assign new temperatures
        t_roof_inner(l)  = result(1)
@@ -733,7 +734,7 @@ contains
        do fl = 1,num_urbanl
           l = filter_urbanl(fl)
           q_building(l) = qaf(l) * (vent_ach/secsphr * dtime) &
-               + q_building_bef(l) * (1 - vent_ach/secsphr * dtime)
+               + q_building_bef(l) * (1._r8 - vent_ach/secsphr * dtime)
        end do
     end if
 
@@ -898,7 +899,8 @@ contains
        if (abs(qrd_building(l)) > .10_r8 ) then
          write (iulog,*) 'urban inside building net longwave radiation balance error ',qrd_building(l)
          write (iulog,*) 'clm model is stopping'
-         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+              msg=errMsg(sourcefile, __LINE__))
        end if
 
        qcv_roof(l) = 0.5_r8*hcv_roofi(l)*(t_roof_inner(l) - t_building(l)) + 0.5_r8*hcv_roofi(l)*(t_roof_inner_bef(l) &
@@ -910,7 +912,8 @@ contains
        if (abs(enrgy_bal_roof(l)) > .10_r8 ) then
          write (iulog,*) 'urban inside roof energy balance error ',enrgy_bal_roof(l)
          write (iulog,*) 'clm model is stopping'
-         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+              msg=errMsg(sourcefile, __LINE__))
        end if
 
        qcv_sunw(l) = 0.5_r8*hcv_sunwi(l)*(t_sunw_inner(l) - t_building(l)) + 0.5_r8*hcv_sunwi(l)*(t_sunw_inner_bef(l) &
@@ -922,7 +925,8 @@ contains
        if (abs(enrgy_bal_sunw(l)) > .10_r8 ) then
          write (iulog,*) 'urban inside sunwall energy balance error ',enrgy_bal_sunw(l)
          write (iulog,*) 'clm model is stopping'
-         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+              msg=errMsg(sourcefile, __LINE__))
        end if
 
        qcv_shdw(l) = 0.5_r8*hcv_shdwi(l)*(t_shdw_inner(l) - t_building(l)) + 0.5_r8*hcv_shdwi(l)*(t_shdw_inner_bef(l) &
@@ -934,7 +938,8 @@ contains
        if (abs(enrgy_bal_shdw(l)) > .10_r8 ) then
          write (iulog,*) 'urban inside shadewall energy balance error ',enrgy_bal_shdw(l)
          write (iulog,*) 'clm model is stopping'
-         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+              msg=errMsg(sourcefile, __LINE__))
        end if
 
        qcv_floor(l) = 0.5_r8*hcv_floori(l)*(t_floor(l) - t_building(l)) + 0.5_r8*hcv_floori(l)*(t_floor_bef(l) &
@@ -944,7 +949,8 @@ contains
        if (abs(enrgy_bal_floor(l)) > .10_r8 ) then
          write (iulog,*) 'urban inside floor energy balance error ',enrgy_bal_floor(l)
          write (iulog,*) 'clm model is stopping'
-         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+              msg=errMsg(sourcefile, __LINE__))
        end if
 
        enrgy_bal_buildair(l) = (ht_roof(l)*rho_air(l)*cp_air(l)/dtime)*(t_building(l) - t_building_bef(l)) &
@@ -960,7 +966,8 @@ contains
        if (abs(enrgy_bal_buildair(l)) > .10_r8 ) then
          write (iulog,*) 'urban building air energy balance error ',enrgy_bal_buildair(l)
          write (iulog,*) 'clm model is stopping'
-         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+         call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+              msg=errMsg(sourcefile, __LINE__))
        end if
 
        ! Sensible and latent heat flux (if indoor humidity is prognosed) from ventilation. It is added as a flux to the canyon floor in SoilTemperatureMod.
@@ -1086,7 +1093,8 @@ contains
              write (iulog,*) 'error in dehumidification energy flux [W/m2 urban]: ',err_eflx_urban_ac_lat(l)
              write (iulog,*) 'error tolerance [W/m2 urban]: ',ac_latent_error_thresh
              write (iulog,*) 'clm model is stopping'
-             call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit)
+             call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
+                  msg=errMsg(sourcefile, __LINE__))
           end if
        end do
 
