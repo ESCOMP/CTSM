@@ -357,6 +357,11 @@ contains
             cpool_to_deadcrootc(p)         = nlc * f2 * f3 * (1._r8 - f4) * fcur
             cpool_to_deadcrootc_storage(p) = nlc * f2 * f3 * (1._r8 - f4) * (1._r8 - fcur)
          end if
+         if (pftcon%grass_stem(ivt(p))) then
+            ! grass live stem: all new stem is live, no coarse root
+            cpool_to_livestemc(p)          = nlc * f3 * fcur
+            cpool_to_livestemc_storage(p)  = nlc * f3 * (1._r8 - fcur)
+         end if
          if (is_prognostic_crop(ivt(p))) then ! skip 2 generic crops
             cpool_to_livestemc(p)          = nlc * f3 * f4 * fcur
             cpool_to_livestemc_storage(p)  = nlc * f3 * f4 * (1._r8 - fcur)
@@ -386,6 +391,10 @@ contains
             npool_to_livecrootn_storage(p) = (nlc * f2 * f3 * f4 / cnlw) * (1._r8 - fcur)
             npool_to_deadcrootn(p)         = (nlc * f2 * f3 * (1._r8 - f4) / cndw) * fcur
             npool_to_deadcrootn_storage(p) = (nlc * f2 * f3 * (1._r8 - f4) / cndw) * (1._r8 - fcur)
+         end if
+         if (pftcon%grass_stem(ivt(p))) then
+            npool_to_livestemn(p)          = (nlc * f3 / cnlw) * fcur
+            npool_to_livestemn_storage(p)  = (nlc * f3 / cnlw) * (1._r8 - fcur)
          end if
          if (is_prognostic_crop(ivt(p))) then ! skip 2 generic crops
             cng = graincn(ivt(p))
@@ -419,6 +428,9 @@ contains
 
             gresp_storage = gresp_storage + cpool_to_livecrootc_storage(p)
             gresp_storage = gresp_storage + cpool_to_deadcrootc_storage(p)
+         end if
+         if (pftcon%grass_stem(ivt(p))) then
+            gresp_storage = gresp_storage + cpool_to_livestemc_storage(p)
          end if
          if (is_prognostic_crop(ivt(p))) then ! skip 2 generic crops
             gresp_storage = gresp_storage + cpool_to_livestemc_storage(p)

@@ -191,6 +191,9 @@ contains
        mr = leaf_mr(p) + froot_mr(p)
        if (woody(ivt(p)) == 1.0_r8) then
           mr = mr + livestem_mr(p) + livecroot_mr(p)
+       else if (pftcon%grass_stem(ivt(p))) then
+          ! grass live stem MR is paid from cpool, so it must reduce availc
+          mr = mr + livestem_mr(p)
        else if (is_prognostic_crop(ivt(p))) then
           if (croplive(p)) then
              reproductive_mr_tot = 0._r8
@@ -538,6 +541,10 @@ contains
           c_allometry(p) = (1._r8+g1a)*(1._r8+f1+f5_tot+f3*(1._r8+f2))
           n_allometry(p) = 1._r8/cnl + f1/cnfr + f5_n_tot + (f3*f4*(1._r8+f2))/cnlw + &
                (f3*(1._r8-f4)*(1._r8+f2))/cndw
+       else if (pftcon%grass_stem(ivt(p))) then
+          ! grass with live stem: all new stem is live (f4 = 1), no coarse root (f2 = 0)
+          c_allometry(p) = (1._r8+g1a)*(1._r8+f1+f3)
+          n_allometry(p) = 1._r8/cnl + f1/cnfr + f3/cnlw
        else
           c_allometry(p) = 1._r8+g1a+f1+f1*g1a
           n_allometry(p) = 1._r8/cnl + f1/cnfr

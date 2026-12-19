@@ -240,6 +240,12 @@ module pftconMod
      real(r8), allocatable :: fr_flab       (:)   ! fine root litter labile fraction
      real(r8), allocatable :: fr_fcel       (:)   ! fine root litter cellulose fraction
      real(r8), allocatable :: fr_flig       (:)   ! fine root litter lignin fraction
+     real(r8), allocatable :: stem_f        (:,:) ! grass live stem litter fractions
+     real(r8), allocatable :: stem_flab     (:)   ! grass live stem litter labile fraction
+     real(r8), allocatable :: stem_fcel     (:)   ! grass live stem litter cellulose fraction
+     real(r8), allocatable :: stem_flig     (:)   ! grass live stem litter lignin fraction
+     real(r8), allocatable :: stem_nretrans (:)   ! fraction of grass live stem N retranslocated at senescence (no units)
+     logical , allocatable :: grass_stem    (:)   ! true if this grass PFT allocates C and N to live stem (derived: stem_leaf > 0)
      real(r8), allocatable :: leaf_long     (:)   ! leaf longevity (yrs)
      real(r8), allocatable :: evergreen     (:)   ! binary flag for evergreen leaf habit (0 or 1)
      real(r8), allocatable :: stress_decid  (:)   ! binary flag for stress-deciduous leaf habit (0 or 1)
@@ -520,6 +526,13 @@ contains
     allocate( this%lf_fcel       (0:mxpft) )      
     allocate( this%lf_flig       (0:mxpft) )      
     allocate( this%fr_flab       (0:mxpft) )      
+    allocate( this%stem_f        (0:mxpft, 1:ndecomp_pools) )
+    allocate( this%stem_flab     (0:mxpft) )
+    allocate( this%stem_fcel     (0:mxpft) )
+    allocate( this%stem_flig     (0:mxpft) )
+    allocate( this%stem_nretrans (0:mxpft) )
+    allocate( this%grass_stem    (0:mxpft) )
+    this%grass_stem(:) = .false.
     allocate( this%fr_fcel       (0:mxpft) )      
     allocate( this%fr_flig       (0:mxpft) )      
     allocate( this%leaf_long     (0:mxpft) )
@@ -899,6 +912,21 @@ contains
     call ncd_io('fr_flig', this%fr_flig, 'read', ncid, readvar=readv, posNOTonfile=.true.)    
     if ( .not. readv ) call endrun(msg=' ERROR: error in reading in pft data'//errMsg(sourcefile, __LINE__))
 
+    ! Grass live stem parameters. These are optional: if absent from the
+    ! parameter file they are set to zero. They are only used for grass PFTs
+    ! with stem_leaf > 0 (see grass_stem below).
+    call ncd_io('stem_flab', this%stem_flab, 'read', ncid, readvar=readv, posNOTonfile=.true.)
+    if ( .not. readv ) this%stem_flab(:) = 0._r8
+
+    call ncd_io('stem_fcel', this%stem_fcel, 'read', ncid, readvar=readv, posNOTonfile=.true.)
+    if ( .not. readv ) this%stem_fcel(:) = 0._r8
+
+    call ncd_io('stem_flig', this%stem_flig, 'read', ncid, readvar=readv, posNOTonfile=.true.)
+    if ( .not. readv ) this%stem_flig(:) = 0._r8
+
+    call ncd_io('stem_nretrans', this%stem_nretrans, 'read', ncid, readvar=readv, posNOTonfile=.true.)
+    if ( .not. readv ) this%stem_nretrans(:) = 0._r8
+
     ! Three hardwired fr_f* and lf_f* values: We pass them to 2d arrays for use
     ! in do-loops. While executing the next few lines, we do not yet have access
     ! to i_litr_min, i_litr_max.
@@ -909,11 +937,17 @@ contains
        this%fr_f(:,3) = 0.0_r8
        this%lf_f(:,2) = this%lf_fcel + this%lf_flig
        this%lf_f(:,3) = 0.0_r8
+       this%stem_f(:,1) = this%stem_flab
+       this%stem_f(:,2) = this%stem_fcel + this%stem_flig
+       this%stem_f(:,3) = 0.0_r8
     else
        this%fr_f(:,2) = this%fr_fcel
        this%fr_f(:,3) = this%fr_flig
        this%lf_f(:,2) = this%lf_fcel
        this%lf_f(:,3) = this%lf_flig
+       this%stem_f(:,1) = this%stem_flab
+       this%stem_f(:,2) = this%stem_fcel
+       this%stem_f(:,3) = this%stem_flig
     end if
 
     call ncd_io('leaf_long', this%leaf_long, 'read', ncid, readvar=readv, posNOTonfile=.true.)    
@@ -1424,6 +1458,28 @@ contains
              end if
           end do
        end do
+
+       ! Grass live stem: on for a grass PFT when stem_leaf > 0. Stems are live
+       ! only (no dead stem or coarse root) and turn over with the leaves.
+       do i = 0, mxpft
+          this%grass_stem(i) = .false.
+          if ( i >= nc3_arctic_grass .and. i <= nc4_grass .and. &
+               this%woody(i) == 0._r8 .and. this%stem_leaf(i) > 0._r8 ) then
+             this%grass_stem(i) = .true.
+             if ( this%livewdcn(i) <= 0._r8 ) then
+                call endrun(msg=' ERROR: grass with stem_leaf > 0 needs livewdcn > 0.'//&
+                     errMsg(sourcefile, __LINE__))
+             end if
+             if ( abs(this%stem_flab(i) + this%stem_fcel(i) + this%stem_flig(i) - 1.0_r8) > 1.e-7_r8 ) then
+                call endrun(msg=' ERROR: grass with stem_leaf > 0 needs stem_flab+stem_fcel+stem_flig = 1.'//&
+                     errMsg(sourcefile, __LINE__))
+             end if
+             if ( this%stem_nretrans(i) < 0._r8 .or. this%stem_nretrans(i) >= 1._r8 ) then
+                call endrun(msg=' ERROR: stem_nretrans outside of [0,1).'//&
+                     errMsg(sourcefile, __LINE__))
+             end if
+          end if
+       end do
     end if
 
     ! Get some additional information...
@@ -1682,6 +1738,12 @@ contains
     deallocate( this%fr_flab)
     deallocate( this%fr_fcel)
     deallocate( this%fr_flig)
+    deallocate( this%stem_f   )
+    deallocate( this%stem_flab)
+    deallocate( this%stem_fcel)
+    deallocate( this%stem_flig)
+    deallocate( this%stem_nretrans)
+    deallocate( this%grass_stem)
     deallocate( this%leaf_long)
     deallocate( this%evergreen)
     deallocate( this%stress_decid)

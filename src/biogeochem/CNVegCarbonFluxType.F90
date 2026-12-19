@@ -4669,11 +4669,16 @@ contains
        end do
     end if
 
+    ! live stem litterfall is used by prognostic crops and by grasses with live stem
+    do fi = 1,num_patch
+       i = filter_patch(fi)
+       this%livestemc_to_litter_patch(i)     = value_patch
+    end do
+
     if ( use_crop )then
        do fi = 1,num_patch
           i = filter_patch(fi)
           this%xsmrpool_to_atm_patch(i)         = value_patch
-          this%livestemc_to_litter_patch(i)     = value_patch
           this%leafc_to_biofuelc_patch(i)       = value_patch
           this%livestemc_to_biofuelc_patch(i)   = value_patch
           this%leafc_to_removedresiduec_patch(i)     = value_patch
@@ -5184,6 +5189,12 @@ contains
             this%gru_frootc_to_litter_patch(p)                + &
             this%gru_livecrootc_to_litter_patch(p)            + &
             this%gru_deadcrootc_to_litter_patch(p)
+
+       if ( pftcon%grass_stem(patch%itype(p)) )then
+          this%litfall_patch(p) =      &
+               this%litfall_patch(p) + &
+               this%livestemc_to_litter_patch(p)
+       end if
 
        if ( use_crop .and. is_prognostic_crop(patch%itype(p)) )then
           this%litfall_patch(p) =      &

@@ -522,8 +522,18 @@ contains
             end do
 
             ! wood gap mortality carbon fluxes
-            gap_mortality_c_to_cwdc(c,j)  = gap_mortality_c_to_cwdc(c,j)  + &
-                 (m_livestemc_to_litter(p) + m_deadstemc_to_litter(p))  * wtcol(p) * stem_prof(p,j)
+            if (pftcon%grass_stem(ivt(p))) then
+               ! grass live stem goes to litter, not CWD
+               do i = i_litr_min, i_litr_max
+                  gap_mortality_c_to_litr_c(c,j,i) = gap_mortality_c_to_litr_c(c,j,i) + &
+                       m_livestemc_to_litter(p) * pftcon%stem_f(ivt(p),i) * wtcol(p) * leaf_prof(p,j)
+               end do
+               gap_mortality_c_to_cwdc(c,j)  = gap_mortality_c_to_cwdc(c,j)  + &
+                    m_deadstemc_to_litter(p) * wtcol(p) * stem_prof(p,j)
+            else
+               gap_mortality_c_to_cwdc(c,j)  = gap_mortality_c_to_cwdc(c,j)  + &
+                    (m_livestemc_to_litter(p) + m_deadstemc_to_litter(p))  * wtcol(p) * stem_prof(p,j)
+            end if
             gap_mortality_c_to_cwdc(c,j) = gap_mortality_c_to_cwdc(c,j) + &
                  (m_livecrootc_to_litter(p) + m_deadcrootc_to_litter(p)) * wtcol(p) * croot_prof(p,j)
 
@@ -554,8 +564,18 @@ contains
             end do
 
             ! wood gap mortality nitrogen fluxes
-            gap_mortality_n_to_cwdn(c,j) = gap_mortality_n_to_cwdn(c,j)  + &
-                 (m_livestemn_to_litter(p) + m_deadstemn_to_litter(p))  * wtcol(p) * stem_prof(p,j)
+            if (pftcon%grass_stem(ivt(p))) then
+               ! grass live stem goes to litter, not CWD
+               do i = i_litr_min, i_litr_max
+                  gap_mortality_n_to_litr_n(c,j,i) = gap_mortality_n_to_litr_n(c,j,i) + &
+                       m_livestemn_to_litter(p) * pftcon%stem_f(ivt(p),i) * wtcol(p) * leaf_prof(p,j)
+               end do
+               gap_mortality_n_to_cwdn(c,j) = gap_mortality_n_to_cwdn(c,j)  + &
+                    m_deadstemn_to_litter(p) * wtcol(p) * stem_prof(p,j)
+            else
+               gap_mortality_n_to_cwdn(c,j) = gap_mortality_n_to_cwdn(c,j)  + &
+                    (m_livestemn_to_litter(p) + m_deadstemn_to_litter(p))  * wtcol(p) * stem_prof(p,j)
+            end if
             gap_mortality_n_to_cwdn(c,j) = gap_mortality_n_to_cwdn(c,j) + &
                  (m_livecrootn_to_litter(p) + m_deadcrootn_to_litter(p)) * wtcol(p) * croot_prof(p,j)
 

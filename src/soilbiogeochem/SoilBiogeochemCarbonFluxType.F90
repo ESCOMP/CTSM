@@ -869,7 +869,7 @@ contains
                      num_bgc_soilc, filter_bgc_soilc, num_soilp, filter_soilp, &
                      soilbiogeochem_decomp_cascade_ctransfer_col, &
                      soilbiogeochem_cwdc_col, soilbiogeochem_cwdn_col, &
-                     leafc_to_litter_patch, frootc_to_litter_patch)
+                     leafc_to_litter_patch, frootc_to_litter_patch, livestemc_to_litter_patch)
     !
     ! !DESCRIPTION:
     ! On the radiation time step, carbon summary calculations
@@ -891,6 +891,7 @@ contains
 
     real(r8), intent(in), optional :: leafc_to_litter_patch(:)
     real(r8), intent(in), optional :: frootc_to_litter_patch(:)
+    real(r8), intent(in), optional :: livestemc_to_litter_patch(bounds%begp:)  ! live stem C litterfall (gC/m2/s); used for grasses with live stem
     !
     ! !LOCAL VARIABLES:
     integer  :: c,j,k,l,p
@@ -902,6 +903,10 @@ contains
     real(r8) :: ligninNratio_froot_col(bounds%begc:bounds%endc)  ! lignin to N ratio of fine roots, column level
     real(r8) :: leafc_to_litter_col(bounds%begc:bounds%endc)  ! leaf C to litter C, column level
     real(r8) :: frootc_to_litter_col(bounds%begc:bounds%endc)  ! fine root C to litter C, column level
+    real(r8) :: ligninNratio_stem_patch(bounds%begp:bounds%endp)  ! lignin to N ratio of grass live stem litter, patch level
+    real(r8) :: ligninNratio_stem_col(bounds%begc:bounds%endc)  ! lignin to N ratio of grass live stem litter, column level
+    real(r8) :: stemc_to_litter_patch(bounds%begp:bounds%endp)  ! grass live stem C to litter C, patch level
+    real(r8) :: stemc_to_litter_col(bounds%begc:bounds%endc)  ! grass live stem C to litter C, column level
 
     !-----------------------------------------------------------------------
 
@@ -1035,6 +1040,10 @@ contains
     ! FATES does its own calculation
     if_mimics: if (decomp_method == mimics_decomp ) then
 
+       ligninNratio_stem_patch(bounds%begp:bounds%endp) = 0._r8
+       stemc_to_litter_patch(bounds%begp:bounds%endp) = 0._r8
+       ligninNratio_stem_col(bounds%begc:bounds%endc) = 0._r8
+       stemc_to_litter_col(bounds%begc:bounds%endc) = 0._r8
        if(num_soilp>0)then
           do fp = 1,num_soilp
              p = filter_soilp(fp)
@@ -1045,6 +1054,16 @@ contains
                ligninNratio_froot_patch(p) = pftcon%fr_flig(ivt(p)) * &
                     pftcon%frootcn(ivt(p)) * &
                     frootc_to_litter_patch(p)
+               ! Grass live stem litter. Its C:N is the stem C:N after retranslocation,
+               ! as lflitcn is for leaves.
+               if (present(livestemc_to_litter_patch)) then
+                  if (pftcon%grass_stem(ivt(p))) then
+                     stemc_to_litter_patch(p) = livestemc_to_litter_patch(p)
+                     ligninNratio_stem_patch(p) = pftcon%stem_flig(ivt(p)) * &
+                          pftcon%livewdcn(ivt(p)) / (1._r8 - pftcon%stem_nretrans(ivt(p))) * &
+                          livestemc_to_litter_patch(p)
+                  end if
+               end if
              end associate
           end do
           
@@ -1060,6 +1079,12 @@ contains
           call p2c(bounds, num_bgc_soilc, filter_bgc_soilc, &
                frootc_to_litter_patch(bounds%begp:bounds%endp), &
                frootc_to_litter_col(bounds%begc:bounds%endc))
+          call p2c(bounds, num_bgc_soilc, filter_bgc_soilc, &
+               ligninNratio_stem_patch(bounds%begp:bounds%endp), &
+               ligninNratio_stem_col(bounds%begc:bounds%endc))
+          call p2c(bounds, num_bgc_soilc, filter_bgc_soilc, &
+               stemc_to_litter_patch(bounds%begp:bounds%endp), &
+               stemc_to_litter_col(bounds%begc:bounds%endc))
           
        end if
 
@@ -1076,9 +1101,11 @@ contains
              end if
              this%litr_lig_c_to_n_col(c) = &
                   (ligninNratio_leaf_col(c) + ligninNratio_froot_col(c) + &
+                  ligninNratio_stem_col(c) + &
                   ligninNratio_cwd) / &
                   max(1.0e-3_r8, leafc_to_litter_col(c) + &
                   frootc_to_litter_col(c) + &
+                  stemc_to_litter_col(c) + &
                   soilbiogeochem_decomp_cascade_ctransfer_col(c,i_cwdl2))
           !else
              ! For FATES:

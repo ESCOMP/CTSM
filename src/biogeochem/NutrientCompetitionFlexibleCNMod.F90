@@ -406,6 +406,11 @@ contains
 
          f4   = flivewd(ivt(p))
          g1   = grperc(ivt(p))
+         ! grass live stem: all new stem is live, no coarse root
+         if (pftcon%grass_stem(ivt(p))) then
+            f2 = 0._r8
+            f4 = 1._r8
+         end if
          g2   = grpnow(ivt(p))
          fcur = fcur2(ivt(p))
 
@@ -497,6 +502,14 @@ contains
                             + cpool_to_deadcrootc(p) + cpool_to_deadcrootc_storage(p)
             end if
          end if
+         if (pftcon%grass_stem(ivt(p))) then
+            cpool_to_livestemc(p)          = nlc * f3 * fcur
+            cpool_to_livestemc_storage(p)  = nlc * f3 * (1._r8 - fcur)
+            if(use_matrixcn)then
+               cpool_to_veg = cpool_to_veg &
+                            + cpool_to_livestemc(p)  + cpool_to_livestemc_storage(p)
+            end if
+         end if
          if (is_prognostic_crop(ivt(p))) then ! skip 2 generic crops
             cpool_to_livestemc(p)          = nlc * f3 * f4 * fcur
             cpool_to_livestemc_storage(p)  = nlc * f3 * f4 * (1._r8 - fcur)
@@ -548,6 +561,12 @@ contains
                   matrix_alloc(p,ideadcroot_st) = cpool_to_deadcrootc_storage(p)  / cpool_to_veg
                end if
             end if
+            if (pftcon%grass_stem(ivt(p))) then
+               if(cpool_to_veg .ne. 0)then
+                  matrix_alloc(p,ilivestem)     = cpool_to_livestemc(p)  / cpool_to_veg
+                  matrix_alloc(p,ilivestem_st)  = cpool_to_livestemc_storage(p)  / cpool_to_veg
+               end if
+            end if
             if (is_prognostic_crop(ivt(p))) then ! skip 2 generic crops
                if(cpool_to_veg .ne. 0)then
                   matrix_alloc(p,ilivestem)     = cpool_to_livestemc(p)  / cpool_to_veg
@@ -585,6 +604,9 @@ contains
 
             gresp_storage = gresp_storage + cpool_to_livecrootc_storage(p)
             gresp_storage = gresp_storage + cpool_to_deadcrootc_storage(p)
+         end if
+         if (pftcon%grass_stem(ivt(p))) then
+            gresp_storage = gresp_storage + cpool_to_livestemc_storage(p)
          end if
          if (is_prognostic_crop(ivt(p))) then     ! skip 2 generic crops
             gresp_storage = gresp_storage + cpool_to_livestemc_storage(p)
@@ -710,6 +732,17 @@ contains
                end if
             end if
 
+            if (pftcon%grass_stem(ivt(p))) then
+               if (cnveg_nitrogenstate_inst%livestemn_storage_patch(p) == 0.0_r8) then
+                  ! to avoid division by zero, and also to make livestemcn_actual(p) a very large number if livestemc(p) is zero
+                  livestemcn_actual = cnveg_carbonstate_inst%livestemc_storage_patch(p) / n_min
+               else
+                  ! live stem CN ratio
+                  livestemcn_actual =  cnveg_carbonstate_inst%livestemc_storage_patch(p) / &
+                       cnveg_nitrogenstate_inst%livestemn_storage_patch(p)
+               end if
+            end if
+
             if (is_prognostic_crop(ivt(p))) then ! skip 2 generic crops
 
                if (cnveg_nitrogenstate_inst%livestemn_storage_patch(p) == 0.0_r8) then
@@ -792,6 +825,23 @@ contains
 
                   !cpool_to_livestemc(p) = cpool_to_livestemc(p) - cpool_to_livestemc_resp(p)
                   !cpool_to_livestemc_storage(p) = cpool_to_livestemc_storage(p) - cpool_to_livestemc_storage_resp(p)
+
+               end if
+
+            end if
+
+            if (pftcon%grass_stem(ivt(p))) then
+
+               livewdcn_max = livewdcn(ivt(p)) + 15.0_r8
+
+               ! if high stem CN ratio (i.e., high stem C compared to N) then turnover extra C
+               if (livestemcn_actual > livewdcn_max) then
+
+                  frac_resp =  (livestemcn_actual - livewdcn_max) / 10.0_r8
+                  frac_resp = min(1.0_r8, max(0.0_r8, frac_resp))
+
+                  cpool_to_livestemc_resp(p)          = frac_resp * cpool_to_livestemc(p)
+                  cpool_to_livestemc_storage_resp(p)  = frac_resp * cpool_to_livestemc_storage(p)
 
                end if
 
@@ -1053,6 +1103,11 @@ contains
        npool_to_deadcrootn_demand         = (nlc * f2 * f3 * (1._r8 - f4) / cndw) * fcur
        npool_to_deadcrootn_storage_demand = (nlc * f2 * f3 * (1._r8 - f4) / cndw) * (1._r8 - fcur)
     end if
+    if (pftcon%grass_stem(ivt)) then
+       ! grass live stem: all new stem is live, no coarse root
+       npool_to_livestemn_demand          = (nlc * f3 / cnlw) * fcur
+       npool_to_livestemn_storage_demand  = (nlc * f3 / cnlw) * (1._r8 - fcur)
+    end if
     if (is_prognostic_crop(ivt)) then ! skip 2 generic crops
 
        cng = graincn(ivt)
@@ -1085,6 +1140,10 @@ contains
             npool_to_livecrootn_demand + npool_to_livecrootn_storage_demand + npool_to_deadcrootn_demand + &
             npool_to_deadcrootn_storage_demand
 
+    end if
+    if (pftcon%grass_stem(ivt)) then
+       total_plant_Ndemand = total_plant_Ndemand + &
+            npool_to_livestemn_demand + npool_to_livestemn_storage_demand
     end if
     if (is_prognostic_crop(ivt)) then ! skip 2 generic crops
 
@@ -1124,6 +1183,10 @@ contains
           frNdemand_npool_to_deadcrootn = 0.0_r8
           frNdemand_npool_to_deadcrootn_storage = 0.0_r8
        end if
+       if (pftcon%grass_stem(ivt)) then
+          frNdemand_npool_to_livestemn = 0.0_r8
+          frNdemand_npool_to_livestemn_storage = 0.0_r8
+       end if
        if (is_prognostic_crop(ivt)) then ! skip 2 generic crops
 
           frNdemand_npool_to_livestemn = 0.0_r8
@@ -1156,6 +1219,10 @@ contains
           frNdemand_npool_to_livecrootn_storage = npool_to_livecrootn_storage_demand / total_plant_Ndemand
           frNdemand_npool_to_deadcrootn = npool_to_deadcrootn_demand / total_plant_Ndemand
           frNdemand_npool_to_deadcrootn_storage = npool_to_deadcrootn_storage_demand / total_plant_Ndemand
+       end if
+       if (pftcon%grass_stem(ivt)) then
+          frNdemand_npool_to_livestemn = npool_to_livestemn_demand / total_plant_Ndemand
+          frNdemand_npool_to_livestemn_storage = npool_to_livestemn_storage_demand / total_plant_Ndemand
        end if
        if (is_prognostic_crop(ivt)) then ! skip 2 generic crops
 
@@ -1195,6 +1262,10 @@ contains
        npool_to_livecrootn_storage = frNdemand_npool_to_livecrootn_storage * npool / dt
        npool_to_deadcrootn = frNdemand_npool_to_deadcrootn * npool / dt
        npool_to_deadcrootn_storage = frNdemand_npool_to_deadcrootn_storage * npool / dt
+    end if
+    if (pftcon%grass_stem(ivt)) then
+       npool_to_livestemn = frNdemand_npool_to_livestemn * npool / dt
+       npool_to_livestemn_storage = frNdemand_npool_to_livestemn_storage * npool / dt
     end if
     if (is_prognostic_crop(ivt)) then ! skip 2 generic crops
        npool_to_livestemn = frNdemand_npool_to_livestemn * npool / dt

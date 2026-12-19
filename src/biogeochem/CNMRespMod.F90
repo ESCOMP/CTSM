@@ -265,6 +265,8 @@ contains
          if (woody(ivt(p)) == 1) then
             livestem_mr(p) = livestemn(p)*br*tc
             livecroot_mr(p) = livecrootn(p)*br_root*tc
+         else if (pftcon%grass_stem(ivt(p))) then
+            livestem_mr(p) = livestemn(p)*br*tc
          else if (is_prognostic_crop(ivt(p))) then
             livestem_mr(p) = livestemn(p)*br*tc
             do k = 1, nrepr
