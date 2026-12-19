@@ -774,24 +774,39 @@ contains
              if ( .not. urban_valid(nl) .or. &
                   urbinp%canyon_hwr(nl,n)            <= 0._r8 .or. &
                   urbinp%em_improad(nl,n)            <= 0._r8 .or. &
+                  urbinp%em_improad(nl,n)            >  1._r8 .or. &
                   urbinp%em_perroad(nl,n)            <= 0._r8 .or. &
+                  urbinp%em_perroad(nl,n)            >  1._r8 .or. &
                   urbinp%em_roof(nl,n)               <= 0._r8 .or. &
+                  urbinp%em_roof(nl,n)               >  1._r8 .or. &
                   urbinp%em_wall(nl,n)               <= 0._r8 .or. &
+                  urbinp%em_wall(nl,n)               >  1._r8 .or. &
                   urbinp%ht_roof(nl,n)               <= 0._r8 .or. &
                   urbinp%thick_roof(nl,n)            <= 0._r8 .or. &
                   urbinp%thick_wall(nl,n)            <= 0._r8 .or. &
                   urbinp%t_building_min(nl,n)        <= 0._r8 .or. &
                   urbinp%wind_hgt_canyon(nl,n)       <= 0._r8 .or. &
+                  urbinp%wind_hgt_canyon(nl,n)       >  urbinp%ht_roof(nl,n) .or. &
                   urbinp%wtlunit_roof(nl,n)          <= 0._r8 .or. &
-                  urbinp%wtroad_perv(nl,n)           <= 0._r8 .or. &
+                  urbinp%wtlunit_roof(nl,n)          >= 1._r8 .or. &
+                  urbinp%wtroad_perv(nl,n)           <  0._r8 .or. &
+                  urbinp%wtroad_perv(nl,n)           >  1._r8 .or. &
                   any(urbinp%alb_improad_dir(nl,n,:) <= 0._r8) .or. &
+                  any(urbinp%alb_improad_dir(nl,n,:) >= 1._r8) .or. &
                   any(urbinp%alb_improad_dif(nl,n,:) <= 0._r8) .or. &
+                  any(urbinp%alb_improad_dif(nl,n,:) >= 1._r8) .or. &
                   any(urbinp%alb_perroad_dir(nl,n,:) <= 0._r8) .or. &
+                  any(urbinp%alb_perroad_dir(nl,n,:) >= 1._r8) .or. &
                   any(urbinp%alb_perroad_dif(nl,n,:) <= 0._r8) .or. &
+                  any(urbinp%alb_perroad_dif(nl,n,:) >= 1._r8) .or. &
                   any(urbinp%alb_roof_dir(nl,n,:)    <= 0._r8) .or. &
+                  any(urbinp%alb_roof_dir(nl,n,:)    >= 1._r8) .or. &
                   any(urbinp%alb_roof_dif(nl,n,:)    <= 0._r8) .or. &
+                  any(urbinp%alb_roof_dif(nl,n,:)    >= 1._r8) .or. &
                   any(urbinp%alb_wall_dir(nl,n,:)    <= 0._r8) .or. &
+                  any(urbinp%alb_wall_dir(nl,n,:)    >= 1._r8) .or. &
                   any(urbinp%alb_wall_dif(nl,n,:)    <= 0._r8) .or. &
+                  any(urbinp%alb_wall_dif(nl,n,:)    >= 1._r8) .or. &
                   any(urbinp%tk_roof(nl,n,:)         <= 0._r8) .or. &
                   any(urbinp%tk_wall(nl,n,:)         <= 0._r8) .or. &
                   any(urbinp%cv_roof(nl,n,:)         <= 0._r8) .or. &
@@ -812,9 +827,9 @@ contains
                    end if
                 end if
              end if
-             if (found) exit
           end if
        end do
+       if (found) exit
     end do
     if ( found ) then
        write(iulog,*) trim(caller), ' ERROR: no valid urban data for nl=',nindx
