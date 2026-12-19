@@ -125,7 +125,7 @@ contains
     !
     ! !LOCAL VARIABLES:
     character(len=*), parameter :: sub="UrbanFluxes"
-    integer  :: fp,fc,fl,f,p,c,l,g,j,pi,i     ! indices
+    integer  :: fp,fc,fl,f,p,c,l,g,j,i        ! indices
 
     real(r8) :: canyontop_wind(bounds%begl:bounds%endl)              ! wind at canyon top (m/s) 
     real(r8) :: canyon_u_wind(bounds%begl:bounds%endl)               ! u-component of wind speed inside canyon (m/s)
@@ -601,7 +601,7 @@ contains
                                                      eflx_heat_from_ac_shadewall(l) )
 
             else
-               write(iulog,*) 'c, ctype, pi = ', c, ctype(c), pi
+               write(iulog,*) 'c, ctype = ', c, ctype(c)
                write(iulog,*) 'Column indices for: shadewall, sunwall, road_imperv, road_perv, roof: '
                write(iulog,*) icol_shadewall, icol_sunwall, icol_road_imperv, icol_road_perv, icol_roof
                call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
