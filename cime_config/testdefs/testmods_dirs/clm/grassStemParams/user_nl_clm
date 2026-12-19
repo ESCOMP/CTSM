@@ -1,0 +1,2 @@
+! Grass live stem test parameters (local testing only; not for the PR)
+paramfile = '/glade/work/wwieder/grass_stem_params/ctsm60_params_grass_stem.c261218.nc'

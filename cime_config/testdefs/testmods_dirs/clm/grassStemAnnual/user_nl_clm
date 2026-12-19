@@ -1,0 +1,5 @@
+! Monthly patch-level output to follow the grass stem annual cycle
+hist_fincl2 = 'LIVESTEMC','LIVESTEMN','LEAFC','LEAFN','FROOTC','TLAI','NPP','LITFALLC'
+hist_dov2xy = .true.,.false.
+hist_nhtfrq = 0,0
+hist_mfilt  = 1,12
