@@ -1633,7 +1633,7 @@ contains
                 s2 = (h2osoi_liq(c,k_perch+1)/(dz(c,k_perch+1)*denh2o) &
                      + h2osoi_ice(c,k_perch+1)/(dz(c,k_perch+1)*denice))/watsat(c,k_perch+1)
 
-                if (s1 >= s2) then 
+                if (s1 >= s2) then
                    zwt_perched(c) = zi(c,k_perch-1)
                 else
                    m=(z(c,k_perch+1)-z(c,k_perch))/(s2-s1)
@@ -2436,7 +2436,7 @@ contains
                   qflx_drain_lyr(c,j) = drainage_layer/dtime
 
                   ! adjust water table for next layer's specific yield calculation
-                  if (drainage_total >= 0.) then 
+                  if (drainage_total >= 0.) then
                      exit
                   else
                      zwt_during_drainage = zi(c,j-1)
@@ -2464,7 +2464,7 @@ contains
                 qflx_drain_lyr(c,j) = drainage_layer/dtime
 
                 ! adjust water table for next layer's specific yield calculation
-                if (drainage_total <= 0.) then 
+                if (drainage_total <= 0.) then
                    exit
                 else
                    zwt_during_drainage = zi(c,j)
@@ -2501,9 +2501,9 @@ contains
 
           ! use definition from soilwatermovement
           xs1(c) = max(h2osoi_liq(c,1)-max(eff_porosity(c,1)*dzmm(c,1),watmin),0._r8)
-          
+
           h2osoi_liq(c,1) = h2osoi_liq(c,1) - xs1(c)
-          
+
           if (lun%urbpoi(col%landunit(c))) then
              qflx_rsub_sat(c) = xs1(c) / dtime
              qflx_rsub_sat(c) = qflx_rsub_sat(c) + qflx_exfl(c)
@@ -2513,7 +2513,7 @@ contains
              qflx_rsub_sat(c)     = 0._r8
              h2osfc(c) = h2osfc(c) + qflx_exfl(c)*dtime
           endif
-          
+
           ! add in ice check
           xs1(c) = max(h2osoi_ice(c,1)-(pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)),0._r8)
           h2osoi_ice(c,1) = min(max(0._r8,pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)), h2osoi_ice(c,1))

@@ -148,7 +148,7 @@ contains
               num_hydrologyc, filter_hydrologyc, &
               num_urbanc, filter_urbanc, &
               soilhydrology_inst, soilstate_inst, &
-              temperature_inst, waterstatebulk_inst, waterfluxbulk_inst) 
+              temperature_inst, waterstatebulk_inst, waterfluxbulk_inst)
 
          call SubsurfaceLateralFlow(bounds, &
                  num_hydrologyc, filter_hydrologyc, &
@@ -164,7 +164,7 @@ contains
               num_urbanc, filter_urbanc, &
               soilhydrology_inst, soilstate_inst, &
               waterstatebulk_inst, waterfluxbulk_inst)
-         
+
          if (use_hillslope_routing) then
             call HillslopeStreamOutflow(bounds,&
                  waterstatebulk_inst, waterfluxbulk_inst, &
