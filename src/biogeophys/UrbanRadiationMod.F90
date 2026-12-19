@@ -667,7 +667,7 @@ contains
             crit = max(road_a(l), sunwall_a(l), shadewall_a(l))
             if (crit < .001_r8) exit
          end do
-         if (iter >= n) then
+         if (iter > n) then
             write (iulog,*) 'urban net longwave radiation error: no convergence'
             write (iulog,*) 'clm model is stopping'
             call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
