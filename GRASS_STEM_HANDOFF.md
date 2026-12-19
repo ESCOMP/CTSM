@@ -250,14 +250,25 @@ At the C4 sites, a third chain, `<SITE>_gstemfire.{ad,postad,hist}`, is identica
    - LEAFC/TLAI change, since stem growth takes carbon from leaves.
    - NPP, LITFALLC, litter and soil C, TOTECOSYSC.
    - Fluxes against NEON tower data.
-4. **Decide on the forced annual stem shed** once the default-plan results are in; see "Deferred decision" above.
-5. **Setup scripts share executables** between base and gstem via `--keepexe`. That is correct now that all code has both fixes, but any later code change means rebuilding before rerunning. Use `setup_site_cases.sh` (CPER directory) for new sites.
-6. **Before a PR:**
+4. **Look at the NEON results, then consider new runs on `audit-all_grass-stem`.**
+   - **Review first:** the HIST results at KONZ, CPER, NOGP and BARR (base vs gstem, plus gstemfire at KONZ and CPER), including fluxes against the NEON tower data. Use these to decide whether further runs are worth it.
+   - **The branch:** `audit-all_grass-stem` (worktree `~/audit-all_grass-stem`) has the three grass-stem commits from this branch on top of `audit-all-fixes`, which bundles the audit bug fixes, 165 commits beyond ctsm5.4.073.
+   - **Why rerun:** all current NEON runs are built from `~/grass_stem` (ctsm5.4.073 plus grass stem only), so they don't include the audit fixes. New base and gstem chains on `audit-all_grass-stem` would show the grass-stem effect with those fixes in place.
+   - **What new runs need:**
+     - new case directories, so the current results are kept for comparison;
+     - new builds, since the source tree is different;
+     - `SRC` in `setup_site_cases.sh` (currently `/glade/u/home/$USER/grass_stem`) pointed at the new worktree;
+     - the same forcing choices: NOGP with PRISM 2018–2021, BARR with 2020–2024;
+     - the HIST `taxmode`/`dtlimit` settings, which the script already adds.
+   - **Keep the branches in sync:** `audit-all_grass-stem` has its own copy of this file. Any further grass-stem code changes made here need to be carried over to that branch too.
+5. **Decide on the forced annual stem shed** once the default-plan results are in; see "Deferred decision" above.
+6. **Setup scripts share executables** between base and gstem via `--keepexe`. That is correct now that all code has both fixes, but any later code change means rebuilding before rerunning. Use `setup_site_cases.sh` (CPER directory) for new sites.
+7. **Before a PR:**
    - Add the new parameters to the official parameter file with values that keep current behavior.
    - Consider a grass-stem test in `aux_clm`.
    - Remove the testmods that point at `/glade/work`.
    - Commit.
-7. **Known gaps, not changed:**
+8. **Known gaps, not changed:**
    - Patch-shrink, gross unrepresented land-use change and wood harvest treat grass live stem through existing paths: conversion flux, atmosphere, trees only.
    - `gresp_storage_to_xfer` is done only for woody PFTs. This is a pre-existing quirk.
    - CLM45default and Li2014 fire changes are compile-checked only.
