@@ -271,6 +271,10 @@ contains
          else
             f3 = stem_leaf(ivt(p))
          end if
+         ! grass live stem: stem:leaf ratio depends on TLAI
+         if (pftcon%grass_stem(ivt(p))) then
+            f3 = pftcon%GrassStemLeaf(ivt(p), canopystate_inst%tlai_patch(p))
+         end if
 
          f4   = flivewd(ivt(p))
          g1   = grperc(ivt(p))

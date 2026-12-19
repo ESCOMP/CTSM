@@ -1,2 +1,2 @@
-! Grass live stem test parameters (local testing only; not for the PR)
-paramfile = '/glade/work/wwieder/grass_stem_params/ctsm60_params_grass_stem.c261218.nc'
+! Grass live stem test parameters, LAI-dependent stem:leaf, PFTs 12-16 (local testing only; not for the PR)
+paramfile = '/glade/work/wwieder/grass_stem_params/ctsm60_params_grass_stem_dyn.c261219.nc'

@@ -437,7 +437,7 @@ contains
 
   !-----------------------------------------------------------------------
   subroutine calc_allometry(num_soilp, filter_soilp, &
-       cnveg_carbonflux_inst, cnveg_state_inst, cnveg_nitrogenstate_inst)
+       cnveg_carbonflux_inst, cnveg_state_inst, cnveg_nitrogenstate_inst, canopystate_inst)
     !
     ! !DESCRIPTION:
     ! Calculate c_allometry and n_allometry terms based on allocation fractions
@@ -448,6 +448,7 @@ contains
     type(cnveg_carbonflux_type)     , intent(in)    :: cnveg_carbonflux_inst
     type(cnveg_nitrogenstate_type)  , intent(in)    :: cnveg_nitrogenstate_inst
     type(cnveg_state_type)          , intent(inout) :: cnveg_state_inst
+    type(canopystate_type)          , intent(in)    :: canopystate_inst
     !
     ! !LOCAL VARIABLES:
     integer :: p, fp, k
@@ -476,6 +477,7 @@ contains
          graincn     => pftcon%graincn                         ,  & ! Input:  grain C:N (gC/gN)
          grperc      => pftcon%grperc                          , & ! Input:  parameter used below
          annsum_npp  => cnveg_carbonflux_inst%annsum_npp_patch ,  & ! Input:  [real(r8) (:)   ]  annual sum of NPP, for wood allocation
+         tlai        => canopystate_inst%tlai_patch            ,  & ! Input:  [real(r8) (:)   ]  one-sided LAI, for grass stem
          aleaf       => cnveg_state_inst%aleaf_patch           , & ! Input: [real(r8) (:)   ]  leaf allocation coefficient
          astem       => cnveg_state_inst%astem_patch           , & ! Input: [real(r8) (:)   ]  stem allocation coefficient
          aroot       => cnveg_state_inst%aroot_patch           , & ! Input: [real(r8) (:)   ]  root allocation coefficient
@@ -500,6 +502,10 @@ contains
           f3 = (2.7_r8/(1.0_r8+exp(-0.004_r8*(annsum_npp(p) - 300.0_r8)))) - 0.4_r8
        else
           f3 = stem_leaf(ivt(p))
+       end if
+       ! grass live stem: stem:leaf ratio depends on TLAI
+       if (pftcon%grass_stem(ivt(p))) then
+          f3 = pftcon%GrassStemLeaf(ivt(p), tlai(p))
        end if
 
        f4   = flivewd(ivt(p))

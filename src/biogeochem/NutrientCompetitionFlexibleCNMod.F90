@@ -406,9 +406,11 @@ contains
 
          f4   = flivewd(ivt(p))
          g1   = grperc(ivt(p))
-         ! grass live stem: all new stem is live, no coarse root
+         ! grass live stem: all new stem is live, no coarse root, and the
+         ! stem:leaf ratio depends on TLAI
          if (pftcon%grass_stem(ivt(p))) then
             f2 = 0._r8
+            f3 = pftcon%GrassStemLeaf(ivt(p), canopystate_inst%tlai_patch(p))
             f4 = 1._r8
          end if
          g2   = grpnow(ivt(p))

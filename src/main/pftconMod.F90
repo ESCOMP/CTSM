@@ -245,6 +245,8 @@ module pftconMod
      real(r8), allocatable :: stem_fcel     (:)   ! grass live stem litter cellulose fraction
      real(r8), allocatable :: stem_flig     (:)   ! grass live stem litter lignin fraction
      real(r8), allocatable :: stem_nretrans (:)   ! fraction of grass live stem N retranslocated at senescence (no units)
+     real(r8), allocatable :: stem_leaf_lai_low  (:) ! grass live stem: TLAI at or below which stem:leaf is 0 (m2/m2)
+     real(r8), allocatable :: stem_leaf_lai_high (:) ! grass live stem: TLAI at or above which stem:leaf is stem_leaf (m2/m2)
      logical , allocatable :: grass_stem    (:)   ! true if this grass or generic crop PFT has a live stem (stem_leaf > 0)
      real(r8), allocatable :: leaf_long     (:)   ! leaf longevity (yrs)
      real(r8), allocatable :: evergreen     (:)   ! binary flag for evergreen leaf habit (0 or 1)
@@ -316,6 +318,7 @@ module pftconMod
      procedure, public  :: InitForTesting ! version of Init meant for unit testing
      procedure, public  :: InitForTestingCollapseCropTypes ! version of Init meant for unit testing
      procedure, public  :: Clean
+     procedure, public  :: GrassStemLeaf  ! new stem C per new leaf C for a grass live stem PFT, from its TLAI
      procedure, private :: InitAllocate   
      procedure, private :: InitRead
      procedure, private :: set_is_pft_known_to_model   ! Set is_pft_known_to_model based on mergetoclmpft
@@ -531,6 +534,8 @@ contains
     allocate( this%stem_fcel     (0:mxpft) )
     allocate( this%stem_flig     (0:mxpft) )
     allocate( this%stem_nretrans (0:mxpft) )
+    allocate( this%stem_leaf_lai_low  (0:mxpft) )
+    allocate( this%stem_leaf_lai_high (0:mxpft) )
     allocate( this%grass_stem    (0:mxpft) )
     this%grass_stem(:) = .false.
     allocate( this%fr_fcel       (0:mxpft) )      
@@ -926,6 +931,14 @@ contains
 
     call ncd_io('stem_nretrans', this%stem_nretrans, 'read', ncid, readvar=readv, posNOTonfile=.true.)
     if ( .not. readv ) this%stem_nretrans(:) = 0._r8
+
+    ! TLAI thresholds for the grass stem:leaf allocation ratio (see GrassStemLeaf).
+    ! If both are zero (or absent) the ratio is the fixed stem_leaf.
+    call ncd_io('stem_leaf_lai_low', this%stem_leaf_lai_low, 'read', ncid, readvar=readv, posNOTonfile=.true.)
+    if ( .not. readv ) this%stem_leaf_lai_low(:) = 0._r8
+
+    call ncd_io('stem_leaf_lai_high', this%stem_leaf_lai_high, 'read', ncid, readvar=readv, posNOTonfile=.true.)
+    if ( .not. readv ) this%stem_leaf_lai_high(:) = 0._r8
 
     ! Three hardwired fr_f* and lf_f* values: We pass them to 2d arrays for use
     ! in do-loops. While executing the next few lines, we do not yet have access
@@ -1479,6 +1492,12 @@ contains
                 call endrun(msg=' ERROR: stem_nretrans outside of [0,1).'//&
                      errMsg(sourcefile, __LINE__))
              end if
+             if ( (this%stem_leaf_lai_low(i) /= 0._r8 .or. this%stem_leaf_lai_high(i) /= 0._r8) .and. &
+                  (this%stem_leaf_lai_low(i) < 0._r8 .or. &
+                  this%stem_leaf_lai_high(i) <= this%stem_leaf_lai_low(i)) ) then
+                call endrun(msg=' ERROR: grass stem needs 0 <= stem_leaf_lai_low < stem_leaf_lai_high'//&
+                     ' (or both zero for a fixed stem_leaf).'//errMsg(sourcefile, __LINE__))
+             end if
           end if
        end do
     end if
@@ -1744,6 +1763,8 @@ contains
     deallocate( this%stem_fcel)
     deallocate( this%stem_flig)
     deallocate( this%stem_nretrans)
+    deallocate( this%stem_leaf_lai_low)
+    deallocate( this%stem_leaf_lai_high)
     deallocate( this%grass_stem)
     deallocate( this%leaf_long)
     deallocate( this%evergreen)
@@ -1823,6 +1844,41 @@ contains
        deallocate(indices_cfts_irrigated)
     end if
   end subroutine Clean
+
+  !-----------------------------------------------------------------------
+  function GrassStemLeaf(this, veg_type, tlai) result(stem_leaf_ratio)
+    !
+    ! !DESCRIPTION:
+    ! Allocation ratio of new stem C per new leaf C for a grass live stem PFT
+    ! (grass_stem true), as a function of the patch's total one-sided LAI. The
+    ! ratio is 0 at or below stem_leaf_lai_low, rises linearly with TLAI, and is
+    ! stem_leaf at or above stem_leaf_lai_high, so sparse grass puts no carbon
+    ! into stem. If both thresholds are zero, the ratio is the fixed stem_leaf.
+    !
+    ! Every allocation routine must get the grass stem:leaf ratio from here, so
+    ! that the allometry (and so the N demand) and the allocation fluxes in a
+    ! time step use the same value.
+    !
+    ! !ARGUMENTS
+    class(pftcon_type), intent(in) :: this
+    integer           , intent(in) :: veg_type  ! vegetation type (a grass_stem PFT)
+    real(r8)          , intent(in) :: tlai      ! patch total one-sided LAI (m2/m2)
+    real(r8) :: stem_leaf_ratio                 ! new stem C per new leaf C (gC/gC)
+    !
+    ! !LOCAL VARIABLES:
+    real(r8) :: lai_low, lai_high
+    !-----------------------------------------------------------------------
+
+    lai_low  = this%stem_leaf_lai_low(veg_type)
+    lai_high = this%stem_leaf_lai_high(veg_type)
+    if (lai_high > lai_low) then
+       stem_leaf_ratio = this%stem_leaf(veg_type) * &
+            min(1._r8, max(0._r8, (tlai - lai_low) / (lai_high - lai_low)))
+    else
+       stem_leaf_ratio = this%stem_leaf(veg_type)
+    end if
+
+  end function GrassStemLeaf
 
   !-----------------------------------------------------------------------
   elemental logical function is_bare(veg_type)
