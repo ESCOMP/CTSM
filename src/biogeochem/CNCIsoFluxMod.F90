@@ -405,6 +405,12 @@ contains
            iso_cnveg_cs%cpool_patch                         , cnveg_cs%cpool_patch, &
            num_soilp                                        , filter_soilp, 1._r8, 0, isotope)
 
+      ! live stem litterfall: prognostic crops and grasses with live stem
+      call CIsoFluxCalc(&
+           iso_cnveg_cf%livestemc_to_litter_patch           , cnveg_cf%livestemc_to_litter_patch, &
+           iso_cnveg_cs%livestemc_patch                     , cnveg_cs%livestemc_patch, &
+           num_soilp                                        , filter_soilp, 1._r8, 0, isotope)
+
       if ( use_crop )then
          call CIsoFluxCalc(&
               iso_cnveg_cf%reproductivec_xfer_to_reproductivec_patch, &
@@ -496,11 +502,6 @@ contains
               iso_cnveg_cf%reproductivec_storage_to_xfer_patch, cnveg_cf%reproductivec_storage_to_xfer_patch, &
               iso_cnveg_cs%reproductivec_storage_patch        , cnveg_cs%reproductivec_storage_patch, &
               num_soilp                                       , filter_soilp, 1._r8, 0, isotope)
-
-         call CIsoFluxCalc(&
-              iso_cnveg_cf%livestemc_to_litter_patch        , cnveg_cf%livestemc_to_litter_patch, &
-              iso_cnveg_cs%livestemc_patch                  , cnveg_cs%livestemc_patch, &
-              num_soilp                                     , filter_soilp, 1._r8, 0, isotope)
 
          do fp = 1,num_soilp
             p = filter_soilp(fp)
@@ -1282,11 +1283,25 @@ contains
          pp = filter_soilp(fp)
          cc = patch%column(pp)
          do j = 1, nlevdecomp
-            iso_cnveg_cf%fire_mortality_c_to_cwdc_col(cc,j) = &
-                 iso_cnveg_cf%fire_mortality_c_to_cwdc_col(cc,j) + &
-                 (iso_cnveg_cf%m_deadstemc_to_litter_fire_patch(pp) + &
-                 iso_cnveg_cf%m_livestemc_to_litter_fire_patch(pp)) * &
-                 patch%wtcol(pp) * stem_prof(pp,j)
+            if (pftcon%grass_stem(ivt(pp))) then
+               ! grass live stem goes to litter, not CWD
+               iso_cnveg_cf%fire_mortality_c_to_cwdc_col(cc,j) = &
+                    iso_cnveg_cf%fire_mortality_c_to_cwdc_col(cc,j) + &
+                    iso_cnveg_cf%m_deadstemc_to_litter_fire_patch(pp) * &
+                    patch%wtcol(pp) * stem_prof(pp,j)
+               do i = i_met_lit, i_litr_max
+                  iso_cnveg_cf%m_c_to_litr_fire_col(cc,j,i) = &
+                       iso_cnveg_cf%m_c_to_litr_fire_col(cc,j,i) + &
+                       iso_cnveg_cf%m_livestemc_to_litter_fire_patch(pp) * pftcon%stem_f(ivt(pp),i) * &
+                       leaf_prof(pp,j) * patch%wtcol(pp)
+               end do
+            else
+               iso_cnveg_cf%fire_mortality_c_to_cwdc_col(cc,j) = &
+                    iso_cnveg_cf%fire_mortality_c_to_cwdc_col(cc,j) + &
+                    (iso_cnveg_cf%m_deadstemc_to_litter_fire_patch(pp) + &
+                    iso_cnveg_cf%m_livestemc_to_litter_fire_patch(pp)) * &
+                    patch%wtcol(pp) * stem_prof(pp,j)
+            end if
             iso_cnveg_cf%fire_mortality_c_to_cwdc_col(cc,j) = &
                  iso_cnveg_cf%fire_mortality_c_to_cwdc_col(cc,j) + &
                  (iso_cnveg_cf%m_deadcrootc_to_litter_fire_patch(pp) + &
@@ -1403,6 +1418,14 @@ contains
                     frootc_to_litter(p) * fr_f(ivt(p),i) * wtcol(p) * froot_prof(p,j)
             end do
 
+            if (pftcon%grass_stem(ivt(p))) then ! add grass live stem to litter
+               do i = i_litr_min, i_litr_max
+                  phenology_c_to_litr_c(c,j,i) = &
+                       phenology_c_to_litr_c(c,j,i) + &
+                       livestemc_to_litter(p) * pftcon%stem_f(ivt(p),i) * wtcol(p) * leaf_prof(p,j)
+               end do
+            end if
+
 !DML
             if (is_prognostic_crop(ivt(p))) then ! add livestemc to litter
                ! stem litter carbon fluxes
@@ -1512,8 +1535,16 @@ contains
              end do
 
              ! wood gap mortality carbon fluxes
-             gap_mortality_c_to_cwdc(c,j)  = gap_mortality_c_to_cwdc(c,j)  + &
-                  m_livestemc_to_litter(p)  * wtcol(p) * stem_prof(p,j)
+             if (pftcon%grass_stem(ivt(p))) then
+                ! grass live stem goes to litter, not CWD
+                do i = i_litr_min, i_litr_max
+                   gap_mortality_c_to_litr_c(c,j,i) = gap_mortality_c_to_litr_c(c,j,i) + &
+                        m_livestemc_to_litter(p) * pftcon%stem_f(ivt(p),i) * wtcol(p) * leaf_prof(p,j)
+                end do
+             else
+                gap_mortality_c_to_cwdc(c,j)  = gap_mortality_c_to_cwdc(c,j)  + &
+                     m_livestemc_to_litter(p)  * wtcol(p) * stem_prof(p,j)
+             end if
              gap_mortality_c_to_cwdc(c,j)  = gap_mortality_c_to_cwdc(c,j)  + &
                   m_deadstemc_to_litter(p)  * wtcol(p) * stem_prof(p,j)
              gap_mortality_c_to_cwdc(c,j) = gap_mortality_c_to_cwdc(c,j) + &

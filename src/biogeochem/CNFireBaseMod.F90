@@ -542,6 +542,8 @@ contains
    integer :: fp,fc                ! filter indices
    real(r8):: f                    ! rate for fire effects (1/s)
    real(r8):: m                    ! acceleration factor for fuel carbon
+   real(r8):: fm_ls_lit            ! fraction of unburned live stem sent to litter by fire mortality
+   real(r8):: fm_ls_dead           ! fraction of unburned live stem sent to dead stem by fire mortality
    real(r8):: dt                   ! time step variable (s)
    real(r8):: dayspyr              ! days per year
    logical :: transient_landcover  ! whether this run has any prescribed transient landcover
@@ -801,6 +803,17 @@ contains
         p = filter_soilp(fp)
         c = patch%column(p)
 
+        ! Live stem fire mortality: for woody PFTs part goes to litter (fm_droot,
+        ! see note below) and part to dead stem. Grass live stem has no dead
+        ! stem, so all of its fire mortality (fm_lstem) goes to litter.
+        if (pftcon%grass_stem(patch%itype(p))) then
+           fm_ls_lit  = fm_lstem(patch%itype(p))
+           fm_ls_dead = 0._r8
+        else
+           fm_ls_lit  = fm_droot(patch%itype(p))
+           fm_ls_dead = fm_lstem(patch%itype(p))-fm_droot(patch%itype(p))
+        end if
+
         if( .not. is_crop(patch%itype(p)) .and. cropf_col(c) < 1.0_r8)then
            ! For non-crop (bare-soil and natural vegetation)
            if (transient_landcover) then
@@ -930,7 +943,7 @@ contains
            ! EBK Oct/06/2017 see bug 2516 http://bugs.cgd.ucar.edu/show_bug.cgi?id=2516 (stem and root live or dead assumed to have the same transport)
            m_livestemc_to_litter_fire(p)               =  livestemc(p) * f * &
                 (1._r8 - cc_lstem(patch%itype(p))) * &
-                fm_droot(patch%itype(p))    
+                fm_ls_lit    
            m_livestemc_storage_to_litter_fire(p)       =  livestemc_storage(p) * f * &
              (1._r8 - cc_other(patch%itype(p))) * &
                 fm_other(patch%itype(p))
@@ -941,7 +954,7 @@ contains
            ! EBK Oct/06/2017 see bug 2516 http://bugs.cgd.ucar.edu/show_bug.cgi?id=2516
            m_livestemc_to_deadstemc_fire(p)            =  livestemc(p) * f * &
                 (1._r8 - cc_lstem(patch%itype(p))) * &
-                (fm_lstem(patch%itype(p))-fm_droot(patch%itype(p)))
+                fm_ls_dead
            ! NOTE: It looks incorrect to use fm_droot here, but it's used to represent fraction of transport from deadstem/deadcroot to litter
            ! EBK Oct/06/2017 see bug 2516 http://bugs.cgd.ucar.edu/show_bug.cgi?id=2516 (stem and root live or dead assumed to have the same transport)
            m_deadstemc_to_litter_fire(p)               =  deadstemc(p) * f * m * &
@@ -1003,7 +1016,7 @@ contains
            ! EBK Oct/06/2017 see bug 2516 http://bugs.cgd.ucar.edu/show_bug.cgi?id=2516 (stem and root live or dead assumed to have the same transport)
            m_livestemn_to_litter_fire(p)              =  livestemn(p) * f * &
                 (1._r8 - cc_lstem(patch%itype(p))) * &
-                fm_droot(patch%itype(p))
+                fm_ls_lit
            m_livestemn_storage_to_litter_fire(p)      =  livestemn_storage(p) * f * &
                 (1._r8 - cc_other(patch%itype(p))) * &
                 fm_other(patch%itype(p))   
@@ -1014,7 +1027,7 @@ contains
            ! EBK Oct/06/2017 see bug 2516 http://bugs.cgd.ucar.edu/show_bug.cgi?id=2516
            m_livestemn_to_deadstemn_fire(p)           =  livestemn(p) * f * &
                 (1._r8 - cc_lstem(patch%itype(p))) * &
-                (fm_lstem(patch%itype(p))-fm_droot(patch%itype(p)))
+                fm_ls_dead
            ! NOTE: It looks incorrect to use fm_droot here, but it's used to represent fraction of transport from deadstem/deadcroot to litter
            ! EBK Oct/06/2017 see bug 2516 http://bugs.cgd.ucar.edu/show_bug.cgi?id=2516 (stem and root live or dead assumed to have the same transport)
            m_deadstemn_to_litter_fire(p)              =  deadstemn(p) * f * m * &
@@ -1066,13 +1079,13 @@ contains
            m_leafc_xfer_to_litter_fire(p)         = leafc_xfer(p) * matrix_update_fic(p,ileafxf_to_iout_fic, &
                                                   f * (1._r8 - cc_other(patch%itype(p)))    * fm_other(patch%itype(p)),dt,cnveg_carbonflux_inst,.True.,.True.)
            m_livestemc_to_litter_fire(p)          = livestemc(p) * matrix_update_fic(p,ilivestem_to_iout_fic, &
-                                                  f * (1._r8 - cc_lstem(patch%itype(p)))    * fm_droot(patch%itype(p)),dt,cnveg_carbonflux_inst,.True.,.True.)
+                                                  f * (1._r8 - cc_lstem(patch%itype(p)))    * fm_ls_lit,dt,cnveg_carbonflux_inst,.True.,.True.)
            m_livestemc_storage_to_litter_fire(p)  = livestemc_storage(p) * matrix_update_fic(p,ilivestemst_to_iout_fic, &
                                                   f * (1._r8 - cc_other(patch%itype(p)))    * fm_other(patch%itype(p)),dt,cnveg_carbonflux_inst,.True.,.True.)
            m_livestemc_xfer_to_litter_fire(p)     = livestemc_xfer(p) * matrix_update_fic(p,ilivestemxf_to_iout_fic, &
                                                   f * (1._r8 - cc_other(patch%itype(p)))    * fm_other(patch%itype(p)),dt,cnveg_carbonflux_inst,.True.,.True.)
            m_livestemc_to_deadstemc_fire(p)       = livestemc(p) * matrix_update_fic(p,ilivestem_to_ideadstem_fic,&
-                                                  f * (1._r8 - cc_lstem(patch%itype(p)))    * (fm_lstem(patch%itype(p))-fm_droot(patch%itype(p))),dt,cnveg_carbonflux_inst,.True.,.True.)
+                                                  f * (1._r8 - cc_lstem(patch%itype(p)))    * fm_ls_dead,dt,cnveg_carbonflux_inst,.True.,.True.)
            m_deadstemc_to_litter_fire(p)          = deadstemc(p) * matrix_update_fic(p,ideadstem_to_iout_fic, &
                                                   f * (1._r8 - cc_dstem(patch%itype(p)))    * fm_droot(patch%itype(p)),dt,cnveg_carbonflux_inst,.True.,.True.)
            m_deadstemc_storage_to_litter_fire(p)  = deadstemc_storage(p) * matrix_update_fic(p,ideadstemst_to_iout_fic, &
@@ -1107,13 +1120,13 @@ contains
            m_leafn_xfer_to_litter_fire(p)         = leafn_xfer(p) * matrix_update_fin(p,ileafxf_to_iout_fin, &
                                                   f * (1._r8 - cc_other(patch%itype(p)))    * fm_other(patch%itype(p)),dt,cnveg_nitrogenflux_inst,.True.,.True.)
            m_livestemn_to_litter_fire(p)          = livestemn(p) * matrix_update_fin(p,ilivestem_to_iout_fin, &
-                                                  f * (1._r8 - cc_lstem(patch%itype(p)))    * fm_droot(patch%itype(p)),dt,cnveg_nitrogenflux_inst,.True.,.True.)
+                                                  f * (1._r8 - cc_lstem(patch%itype(p)))    * fm_ls_lit,dt,cnveg_nitrogenflux_inst,.True.,.True.)
            m_livestemn_storage_to_litter_fire(p)  = livestemn_storage(p) * matrix_update_fin(p,ilivestemst_to_iout_fin, &
                                                   f * (1._r8 - cc_other(patch%itype(p)))    * fm_other(patch%itype(p)),dt,cnveg_nitrogenflux_inst,.True.,.True.)
            m_livestemn_xfer_to_litter_fire(p)     = livestemn_xfer(p) * matrix_update_fin(p,ilivestemxf_to_iout_fin, &
                                                   f * (1._r8 - cc_other(patch%itype(p)))    * fm_other(patch%itype(p)),dt,cnveg_nitrogenflux_inst,.True.,.True.)
            m_livestemn_to_deadstemn_fire(p)       = livestemn(p) * matrix_update_fin(p,ilivestem_to_ideadstem_fin,&
-                                                  f * (1._r8 - cc_lstem(patch%itype(p)))    * (fm_lstem(patch%itype(p))-fm_droot(patch%itype(p))),dt,cnveg_nitrogenflux_inst,.True.,.True.)
+                                                  f * (1._r8 - cc_lstem(patch%itype(p)))    * fm_ls_dead,dt,cnveg_nitrogenflux_inst,.True.,.True.)
            m_deadstemn_to_litter_fire(p)          = deadstemn(p) * matrix_update_fin(p,ideadstem_to_iout_fin, &
                                                   f * (1._r8 - cc_dstem(patch%itype(p)))    * fm_droot(patch%itype(p)),dt,cnveg_nitrogenflux_inst,.True.,.True.)
            m_deadstemn_storage_to_litter_fire(p)  = deadstemn_storage(p) * matrix_update_fin(p,ideadstemst_to_iout_fin, &
@@ -1173,12 +1186,28 @@ contains
                 m_deadcrootn_to_litter_fire(p) * patch%wtcol(p) * croot_prof(p,j)
 
 
-           fire_mortality_c_to_cwdc(c,j) = fire_mortality_c_to_cwdc(c,j) + &
-                m_livestemc_to_litter_fire(p) * patch%wtcol(p) * stem_prof(p,j)
+           if (pftcon%grass_stem(patch%itype(p))) then
+              ! grass live stem goes to litter, not CWD
+              do i = i_met_lit, i_litr_max
+                 m_c_to_litr_fire(c,j,i) = m_c_to_litr_fire(c,j,i) + &
+                      m_livestemc_to_litter_fire(p) * pftcon%stem_f(patch%itype(p),i) * leaf_prof(p,j) * patch%wtcol(p)
+              end do
+           else
+              fire_mortality_c_to_cwdc(c,j) = fire_mortality_c_to_cwdc(c,j) + &
+                   m_livestemc_to_litter_fire(p) * patch%wtcol(p) * stem_prof(p,j)
+           end if
            fire_mortality_c_to_cwdc(c,j) = fire_mortality_c_to_cwdc(c,j) + &
                 m_livecrootc_to_litter_fire(p) * patch%wtcol(p) * croot_prof(p,j)
-           fire_mortality_n_to_cwdn(c,j) = fire_mortality_n_to_cwdn(c,j) + &
-                m_livestemn_to_litter_fire(p) * patch%wtcol(p) * stem_prof(p,j)
+           if (pftcon%grass_stem(patch%itype(p))) then
+              ! grass live stem goes to litter, not CWD
+              do i = i_met_lit, i_litr_max
+                 m_n_to_litr_fire(c,j,i) = m_n_to_litr_fire(c,j,i) + &
+                      m_livestemn_to_litter_fire(p) * pftcon%stem_f(patch%itype(p),i) * leaf_prof(p,j) * patch%wtcol(p)
+              end do
+           else
+              fire_mortality_n_to_cwdn(c,j) = fire_mortality_n_to_cwdn(c,j) + &
+                   m_livestemn_to_litter_fire(p) * patch%wtcol(p) * stem_prof(p,j)
+           end if
            fire_mortality_n_to_cwdn(c,j) = fire_mortality_n_to_cwdn(c,j) + &
                 m_livecrootn_to_litter_fire(p) * patch%wtcol(p) * croot_prof(p,j)
 
