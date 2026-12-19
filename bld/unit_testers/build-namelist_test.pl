@@ -636,6 +636,12 @@ my $finidat  = "thing.nc";
 system( "touch $finidat" );
 
 my %failtest = (
+            "namelist_opts_infile_conflict"
+                       =>{ options=>"--envxml_dir . -infile namelist_opts_conflict_user_nl_clm",
+                           namelst=>"",
+                           "CLM_NAMELIST_OPTS"=>"mksrf_lsmlon=96",
+                           phys=>"clm6_0",
+                           },
      "building humidity mode below range"
                                   =>{ options=>"-envxml_dir .",
                                      namelst=>"building_humidity_mode=-1",
@@ -1490,7 +1496,7 @@ foreach my $key ( keys(%failtest) ) {
    my $options  = $failtest{$key}{"options"};
    my $namelist = $failtest{$key}{"namelst"};
    my %settings;
-   foreach my $xmlvar ( "GLC_TWO_WAY_COUPLING", "LND_SETS_DUST_EMIS_DRV_FLDS", "CLM_CMIP_ERA", "CLM_NDEP_FROM_CPL") {
+   foreach my $xmlvar ( "GLC_TWO_WAY_COUPLING", "LND_SETS_DUST_EMIS_DRV_FLDS", "CLM_CMIP_ERA", "CLM_NDEP_FROM_CPL", "CLM_NAMELIST_OPTS" ) {
       if ( defined($failtest{$key}{$xmlvar}) ) {
          $settings{$xmlvar} = $failtest{$key}{$xmlvar};
       }
