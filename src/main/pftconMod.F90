@@ -245,7 +245,7 @@ module pftconMod
      real(r8), allocatable :: stem_fcel     (:)   ! grass live stem litter cellulose fraction
      real(r8), allocatable :: stem_flig     (:)   ! grass live stem litter lignin fraction
      real(r8), allocatable :: stem_nretrans (:)   ! fraction of grass live stem N retranslocated at senescence (no units)
-     logical , allocatable :: grass_stem    (:)   ! true if this grass PFT allocates C and N to live stem (derived: stem_leaf > 0)
+     logical , allocatable :: grass_stem    (:)   ! true if this grass or generic crop PFT has a live stem (stem_leaf > 0)
      real(r8), allocatable :: leaf_long     (:)   ! leaf longevity (yrs)
      real(r8), allocatable :: evergreen     (:)   ! binary flag for evergreen leaf habit (0 or 1)
      real(r8), allocatable :: stress_decid  (:)   ! binary flag for stress-deciduous leaf habit (0 or 1)
@@ -1459,11 +1459,12 @@ contains
           end do
        end do
 
-       ! Grass live stem: on for a grass PFT when stem_leaf > 0. Stems are live
-       ! only (no dead stem or coarse root) and turn over with the leaves.
+       ! Grass live stem: on for a grass or generic crop PFT when stem_leaf > 0.
+       ! Stems are live only (no dead stem or coarse root) and turn over with the
+       ! leaves.
        do i = 0, mxpft
           this%grass_stem(i) = .false.
-          if ( i >= nc3_arctic_grass .and. i <= nc4_grass .and. &
+          if ( i >= nc3_arctic_grass .and. i <= nc3irrig .and. &
                this%woody(i) == 0._r8 .and. this%stem_leaf(i) > 0._r8 ) then
              this%grass_stem(i) = .true.
              if ( this%livewdcn(i) <= 0._r8 ) then
