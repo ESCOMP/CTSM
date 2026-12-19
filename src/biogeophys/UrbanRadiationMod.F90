@@ -8,10 +8,8 @@ module UrbanRadiationMod
   !
   ! !USES:
   use shr_kind_mod      , only : r8 => shr_kind_r8
-  use shr_sys_mod       , only : shr_sys_flush 
   use shr_log_mod       , only : errMsg => shr_log_errMsg
   use decompMod         , only : bounds_type, subgrid_level_landunit
-  use clm_varpar        , only : numrad
   use clm_varctl        , only : iulog
   use abortutils        , only : endrun  
   use UrbanParamsType   , only : urbanparams_type
@@ -19,8 +17,6 @@ module UrbanRadiationMod
   use WaterDiagnosticBulkType    , only : waterdiagnosticbulk_type
   use TemperatureType   , only : temperature_type
   use SolarAbsorbedType , only : solarabs_type 
-  use SurfaceAlbedoType , only : surfalb_type
-  use UrbanParamsType   , only : urbanparams_type
   use EnergyFluxType    , only : energyflux_type
   use LandunitType      , only : lun                
   use ColumnType        , only : col                
@@ -47,20 +43,18 @@ contains
   subroutine UrbanRadiation (bounds                                   , &
        num_nourbanl, filter_nourbanl                                  , &
        num_urbanl, filter_urbanl                                      , &
-       num_urbanc, filter_urbanc                                      , &
        num_urbanp, filter_urbanp                                      , &
        atm2lnd_inst, waterdiagnosticbulk_inst, temperature_inst, urbanparams_inst, &
-       solarabs_inst, surfalb_inst, energyflux_inst)
+       solarabs_inst, energyflux_inst)
     !
     ! !DESCRIPTION: 
     ! Solar fluxes absorbed and reflected by roof and canyon (walls, road).
     ! Also net and upward longwave fluxes.
 
     ! !USES:
-    use clm_varcon          , only : spval, sb, tfrz
+    use clm_varcon          , only : spval, tfrz
     use column_varcon       , only : icol_road_perv, icol_road_imperv
     use column_varcon       , only : icol_roof, icol_sunwall, icol_shadewall
-    use clm_time_manager    , only : get_step_size_real
     !
     ! !ARGUMENTS:
     type(bounds_type)      , intent(in)    :: bounds    
@@ -68,8 +62,6 @@ contains
     integer                , intent(in)    :: filter_nourbanl(:) ! non-urban landunit filter
     integer                , intent(in)    :: num_urbanl         ! number of urban landunits in clump
     integer                , intent(in)    :: filter_urbanl(:)   ! urban landunit filter
-    integer                , intent(in)    :: num_urbanc         ! number of urban columns in clump
-    integer                , intent(in)    :: filter_urbanc(:)   ! urban column filter
     integer                , intent(in)    :: num_urbanp         ! number of urban patches in clump
     integer                , intent(in)    :: filter_urbanp(:)   ! urban pft filter
     type(atm2lnd_type)     , intent(in)    :: atm2lnd_inst
@@ -77,14 +69,11 @@ contains
     type(temperature_type) , intent(in)    :: temperature_inst
     type(urbanparams_type) , intent(in)    :: urbanparams_inst
     type(solarabs_type)    , intent(inout) :: solarabs_inst
-    type(surfalb_type)     , intent(in)    :: surfalb_inst
     type(energyflux_type)  , intent(inout) :: energyflux_inst
     !
     ! !LOCAL VARIABLES:
     integer  :: fp,fl,p,c,l,g              ! indices
-    real(r8) :: dtime                      ! land model time step (sec)
 
-    real(r8), parameter :: mpe    = 1.e-06_r8 ! prevents overflow for division by zero
     real(r8), parameter :: snoem  = 0.97_r8   ! snow emissivity (should use value from Biogeophysics1)
 
     real(r8) :: lwnet_roof(bounds%begl:bounds%endl)     ! net (outgoing-incoming) longwave radiation (per unit ground area), roof (W/m**2)
@@ -119,12 +108,10 @@ contains
 
          forc_solad         =>    atm2lnd_inst%forc_solad_not_downscaled_grc          , & ! Input:  [real(r8) (:,:) ]  direct beam radiation  (vis=forc_sols , nir=forc_soll ) (W/m**2)
          forc_solai         =>    atm2lnd_inst%forc_solai_grc                , & ! Input:  [real(r8) (:,:) ]  diffuse beam radiation (vis=forc_sols , nir=forc_soll ) (W/m**2)
-         forc_solar         =>    atm2lnd_inst%forc_solar_not_downscaled_grc          , & ! Input:  [real(r8) (:)   ]  incident solar radiation (W/m**2)                 
          forc_lwrad         =>    atm2lnd_inst%forc_lwrad_not_downscaled_grc , & ! Input:  [real(r8) (:)   ]  downward infrared (longwave) radiation (W/m**2)   
 
          frac_sno_albedo    =>    waterdiagnosticbulk_inst%frac_sno_albedo_col , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow for albedo calculations (0 to 1)       
 
-         t_ref2m            =>    temperature_inst%t_ref2m_patch             , & ! Input:  [real(r8) (:)   ]  2 m height surface air temperature (K)            
          t_grnd             =>    temperature_inst%t_grnd_col                , & ! Input:  [real(r8) (:)   ]  ground temperature (K)                            
 
          em_roof            =>    urbanparams_inst%em_roof                   , & ! Input:  [real(r8) (:)   ]  roof emissivity                                   
@@ -132,8 +119,6 @@ contains
          em_perroad         =>    urbanparams_inst%em_perroad                , & ! Input:  [real(r8) (:)   ]  pervious road emissivity                          
          em_wall            =>    urbanparams_inst%em_wall                   , & ! Input:  [real(r8) (:)   ]  wall emissivity                                   
 
-         albd               =>    surfalb_inst%albd_patch                    , & ! Input:  [real(r8) (:,:) ] pft surface albedo (direct)                         
-         albi               =>    surfalb_inst%albi_patch                    , & ! Input:  [real(r8) (:,:) ] pft surface albedo (diffuse)                        
          
          sabs_roof_dir      =>    solarabs_inst%sabs_roof_dir_lun            , & ! Output: [real(r8) (:,:) ]  direct  solar absorbed  by roof per unit ground area per unit incident flux
          sabs_roof_dif      =>    solarabs_inst%sabs_roof_dif_lun            , & ! Output: [real(r8) (:,:) ]  diffuse solar absorbed  by roof per unit ground area per unit incident flux
@@ -245,8 +230,6 @@ contains
               urbanparams_inst)
       end if
 
-      dtime = get_step_size_real()
-
       ! Determine variables needed for history output and communication with atm
       ! Loop over urban patches in clump
 
@@ -347,7 +330,7 @@ contains
 
     real(r8), intent(in)  :: t_roof( bounds%begl: )          ! roof temperature (K) [landunit]
     real(r8), intent(in)  :: t_improad( bounds%begl: )       ! impervious road temperature (K) [landunit]
-    real(r8), intent(in)  :: t_perroad( bounds%begl: )       ! ervious road temperature (K) [landunit]
+    real(r8), intent(in)  :: t_perroad( bounds%begl: )       ! pervious road temperature (K) [landunit]
     real(r8), intent(in)  :: t_sunwall( bounds%begl: )       ! sunlit wall temperature (K) [landunit]
     real(r8), intent(in)  :: t_shadewall( bounds%begl: )     ! shaded wall temperature (K) [landunit]
 
@@ -376,30 +359,20 @@ contains
     real(r8) :: improad_a(bounds%begl:bounds%endl)           ! absorbed longwave for improad (W/m**2)
     real(r8) :: improad_r(bounds%begl:bounds%endl)           ! reflected longwave for improad (W/m**2)
     real(r8) :: improad_r_sky(bounds%begl:bounds%endl)       ! improad_r to sky (W/m**2)
-    real(r8) :: improad_r_sunwall(bounds%begl:bounds%endl)   ! improad_r to sunlit wall (W/m**2)
-    real(r8) :: improad_r_shadewall(bounds%begl:bounds%endl) ! improad_r to shaded wall (W/m**2)
     real(r8) :: improad_e(bounds%begl:bounds%endl)           ! emitted longwave for improad (W/m**2)
     real(r8) :: improad_e_sky(bounds%begl:bounds%endl)       ! improad_e to sky (W/m**2)
-    real(r8) :: improad_e_sunwall(bounds%begl:bounds%endl)   ! improad_e to sunlit wall (W/m**2)
-    real(r8) :: improad_e_shadewall(bounds%begl:bounds%endl) ! improad_e to shaded wall (W/m**2)
 
     real(r8) :: perroad_a(bounds%begl:bounds%endl)           ! absorbed longwave for perroad (W/m**2)
     real(r8) :: perroad_r(bounds%begl:bounds%endl)           ! reflected longwave for perroad (W/m**2)
     real(r8) :: perroad_r_sky(bounds%begl:bounds%endl)       ! perroad_r to sky (W/m**2)
-    real(r8) :: perroad_r_sunwall(bounds%begl:bounds%endl)   ! perroad_r to sunlit wall (W/m**2)
-    real(r8) :: perroad_r_shadewall(bounds%begl:bounds%endl) ! perroad_r to shaded wall (W/m**2)
     real(r8) :: perroad_e(bounds%begl:bounds%endl)           ! emitted longwave for perroad (W/m**2)
     real(r8) :: perroad_e_sky(bounds%begl:bounds%endl)       ! perroad_e to sky (W/m**2)
-    real(r8) :: perroad_e_sunwall(bounds%begl:bounds%endl)   ! perroad_e to sunlit wall (W/m**2)
-    real(r8) :: perroad_e_shadewall(bounds%begl:bounds%endl) ! perroad_e to shaded wall (W/m**2)
 
     real(r8) :: road_a(bounds%begl:bounds%endl)              ! absorbed longwave for total road (W/m**2)
     real(r8) :: road_r(bounds%begl:bounds%endl)              ! reflected longwave for total road (W/m**2)
-    real(r8) :: road_r_sky(bounds%begl:bounds%endl)          ! total road_r to sky (W/m**2)
     real(r8) :: road_r_sunwall(bounds%begl:bounds%endl)      ! total road_r to sunlit wall (W/m**2)
     real(r8) :: road_r_shadewall(bounds%begl:bounds%endl)    ! total road_r to shaded wall (W/m**2)
     real(r8) :: road_e(bounds%begl:bounds%endl)              ! emitted longwave for total road (W/m**2)
-    real(r8) :: road_e_sky(bounds%begl:bounds%endl)          ! total road_e to sky (W/m**2)
     real(r8) :: road_e_sunwall(bounds%begl:bounds%endl)      ! total road_e to sunlit wall (W/m**2)
     real(r8) :: road_e_shadewall(bounds%begl:bounds%endl)    ! total road_e to shaded wall (W/m**2)
 
@@ -508,12 +481,8 @@ contains
          improad_a(l)           =     em_improad(l)  * lwdown_road(l) 
          improad_r(l)           = (1._r8-em_improad(l)) * lwdown_road(l) 
          improad_r_sky(l)       = improad_r(l) * vf_sr(l)
-         improad_r_sunwall(l)   = improad_r(l) * vf_wr(l)
-         improad_r_shadewall(l) = improad_r(l) * vf_wr(l)
          improad_e(l)           = em_improad(l) * sb * (t_improad(l)**4) 
          improad_e_sky(l)       = improad_e(l) * vf_sr(l)
-         improad_e_sunwall(l)   = improad_e(l) * vf_wr(l)
-         improad_e_shadewall(l) = improad_e(l) * vf_wr(l)
          road_a(l)              = road_a(l) + improad_a(l)*wtroad_imperv(l)
          road_r(l)              = road_r(l) + improad_r(l)*wtroad_imperv(l)
          road_e(l)              = road_e(l) + improad_e(l)*wtroad_imperv(l)
@@ -521,20 +490,14 @@ contains
          perroad_a(l)           =     em_perroad(l)  * lwdown_road(l)
          perroad_r(l)           = (1._r8-em_perroad(l)) * lwdown_road(l)
          perroad_r_sky(l)       = perroad_r(l) * vf_sr(l)
-         perroad_r_sunwall(l)   = perroad_r(l) * vf_wr(l)
-         perroad_r_shadewall(l) = perroad_r(l) * vf_wr(l)
          perroad_e(l)           = em_perroad(l) * sb * (t_perroad(l)**4) 
          perroad_e_sky(l)       = perroad_e(l) * vf_sr(l)
-         perroad_e_sunwall(l)   = perroad_e(l) * vf_wr(l)
-         perroad_e_shadewall(l) = perroad_e(l) * vf_wr(l)
          road_a(l)              = road_a(l) + perroad_a(l)*wtroad_perv(l)
          road_r(l)              = road_r(l) + perroad_r(l)*wtroad_perv(l)
          road_e(l)              = road_e(l) + perroad_e(l)*wtroad_perv(l)
 
-         road_r_sky(l)          = road_r(l) * vf_sr(l)
          road_r_sunwall(l)      = road_r(l) * vf_wr(l)
          road_r_shadewall(l)    = road_r(l) * vf_wr(l)
-         road_e_sky(l)          = road_e(l) * vf_sr(l)
          road_e_sunwall(l)      = road_e(l) * vf_wr(l)
          road_e_shadewall(l)    = road_e(l) * vf_wr(l)
 
@@ -636,14 +599,9 @@ contains
             ! step (3)
 
             improad_r_sky(l)       = improad_r(l) * vf_sr(l)
-            improad_r_sunwall(l)   = improad_r(l) * vf_wr(l)
-            improad_r_shadewall(l) = improad_r(l) * vf_wr(l)
 
             perroad_r_sky(l)       = perroad_r(l) * vf_sr(l)
-            perroad_r_sunwall(l)   = perroad_r(l) * vf_wr(l)
-            perroad_r_shadewall(l) = perroad_r(l) * vf_wr(l)
 
-            road_r_sky(l)          = road_r(l) * vf_sr(l)
             road_r_sunwall(l)      = road_r(l) * vf_wr(l)
             road_r_shadewall(l)    = road_r(l) * vf_wr(l)
 
