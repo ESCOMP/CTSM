@@ -2,4 +2,10 @@
 # In an 80-year f09 run this was the only lake gridcell where the snow-on-unfrozen-lake
 # melt branch in LakeHydrologyMod fired (see ESCOMP/CTSM#4356, #4358).
 ./xmlchange PTS_LAT=39.109947,PTS_LON=240.0
-./xmlchange --force CLM_FORCE_COLDSTART=on
+
+# Start in year 15 for an 1850 case as the frozen lake branch in LakeHydrologyMod happens in December of this year
+./xmlchange RUN_STARTDATE=0015-01-01
+
+# Use CRUJRA-2024b forcing as that's the forcing that shows this behavior
+./xmlchange --force DATM_MODE=CLMCRUJRA2024b
+
