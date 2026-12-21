@@ -122,8 +122,8 @@ contains
     real(r8) :: h2osno_total(bounds%begc:bounds%endc)           ! total snow water (mm H2O)
     real(r8) :: sumsnowice(bounds%begc:bounds%endc)             ! sum of snow ice if snow layers found above unfrozen lake [kg/m&2]
     logical  :: unfrozen(bounds%begc:bounds%endc)               ! true if top lake layer is unfrozen with snow layers above
-    real(r8) :: heatrem                                         ! used in case above [J/m^2]
-    real(r8) :: heatsum(bounds%begc:bounds%endc)                ! used in case above [J/m^2]
+    real(r8) :: heatrem                                         ! heat removed from snow, or remaining in top lake layer after melting snow [J/m^2]
+    real(r8) :: heatsum(bounds%begc:bounds%endc)                ! energy needed to warm the snow pack to freezing and melt all of it [J/m^2]
     real(r8) :: t_lake_bef                                      ! beginning lake temp for energy conservation check [K]
     real(r8) :: energy_diff                                     ! Difference in internal energy of lake [J/m^2]
     real(r8) :: qflx_dew_minus_sub_snow                         ! qflx_soliddew_to_top_layer - qflx_solidevap_from_top_layer [mm/s]
