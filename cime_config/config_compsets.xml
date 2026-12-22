@@ -167,10 +167,6 @@
   </compset>
 
   <compset>
-    <alias>I2000Clm60BgcCropGswp3RsGs</alias>
-    <lname>2000_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_SROF_SGLC_SWAV</lname>
-  </compset>
-  <compset>
     <alias>I2000Clm60BgcCropRsGs</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
@@ -228,10 +224,6 @@
     <lname>1850_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
-  <compset>
-    <alias>I1850Clm60BgcCropGswp3RsGs</alias>
-    <lname>1850_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_SROF_SGLC_SWAV</lname>
-  </compset>
   <compset>
     <alias>I1850Clm60BgcCropRsGs</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_SROF_SGLC_SWAV</lname>
@@ -324,10 +316,6 @@
   <compset>
     <alias>I2000Clm60FatesSpRsGs</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%FATES-SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
-  </compset>
-  <compset>
-    <alias>I2000Clm60FatesSpGswp3</alias>
-    <lname>2000_DATM%GSWP3v1_CLM60%FATES-SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
     <alias>I2000Clm60FatesSp</alias>
@@ -495,10 +483,6 @@
     <lname>SSP245_DATM%GSWP3v1_CLM50%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>ISSP245Clm60BgcCropGswp3</alias>
-    <lname>SSP245_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
-  </compset>
-  <compset>
     <alias>ISSP245Clm60BgcCrop</alias>
     <lname>SSP245_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
@@ -506,10 +490,6 @@
   <compset>
     <alias>ISSP370Clm50BgcCrop</alias>
     <lname>SSP370_DATM%GSWP3v1_CLM50%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
-  </compset>
-  <compset>
-    <alias>ISSP370Clm60BgcCropGswp3</alias>
-    <lname>SSP370_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
     <alias>ISSP370Clm60BgcCrop</alias>
@@ -665,10 +645,6 @@
     <science_support grid="ne30pg3_ne30pg3_mt233"/>
   </compset>
 
-  <compset>
-    <alias>IHistClm60BgcCropGswp3G</alias>
-    <lname>HIST_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_MOSART_CISM2%GRIS-EVOLVE_SWAV</lname>
-  </compset>
   <compset>
     <alias>IHistClm60BgcCropG</alias>
     <lname>HIST_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_CISM2%GRIS-EVOLVE_SWAV</lname>
