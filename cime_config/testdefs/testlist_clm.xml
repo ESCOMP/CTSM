@@ -76,7 +76,7 @@
       <option name="wallclock">00:40:00</option>
     </options>
   </test>
-  <test name="ERI_D_Ld9" grid="f10_f10_mt201" compset="I1850Clm60BgcCrujra" testmods="clm/default">
+  <test name="ERI_D_Ld9" grid="f10_f10_mt201" compset="I1850Clm60BgcGswp3" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="gnu" category="aux_clm"/>
       <machine name="derecho" compiler="gnu" category="ctsm_sci"/>
@@ -84,7 +84,7 @@
     </machines>
     <options>
       <option name="wallclock">00:40:00</option>
-      <option name="comment">Repeat last ERI_D_Ld9...default test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat last ERI_D_Ld9...default test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERI_D_Ld9" grid="f10_f10_mt201" compset="I1850Clm60Bgc" testmods="clm/default--clm/matrixcnOn">
@@ -110,7 +110,7 @@
       <option name="comment">No anthropogenic compset. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_D_Ld3_PS" grid="f09_t233" compset="I1850Clm60SpCrujraNoAnthroRtm" testmods="clm/decStart1851_noinitial--clm/nofireemis">
+  <test name="SMS_D_Ld3_PS" grid="f09_t233" compset="I1850Clm60SpGswp3NoAnthroRtm" testmods="clm/decStart1851_noinitial--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
@@ -119,7 +119,7 @@
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat no anthropogenic compset with t233 and Crujra while the defaults have not changed</option>
+      <option name="comment">Repeat no anthropogenic compset with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_D_Ld3_PS" grid="f09_t233" compset="I1850Clm60BgcNoAnthroRtm" testmods="clm/decStart1851_noinitial">
@@ -144,14 +144,14 @@
       <option name="comment">No anthropogenic compset for Bgc and ctsm_sci test list</option>
     </options>
   </test>
-  <test name="SMS_Ld3_PS" grid="f09_t233" compset="I1850Clm60BgcCrujraNoAnthroRtm" testmods="clm/decStart1851_noinitial">
+  <test name="SMS_Ld3_PS" grid="f09_t233" compset="I1850Clm60BgcGswp3NoAnthroRtm" testmods="clm/decStart1851_noinitial">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat no anthropogenic compset with t233 and Crujra while the defaults have not changed</option>
+      <option name="comment">Repeat no anthropogenic compset with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_D_Ld5_PS" grid="f09_f09_mt233" compset="I1850Clm60BgcCrop" testmods="clm/f09_ObscureStreamOpts">
@@ -212,7 +212,7 @@
       <option name="comment">Simple test use soil eroditability in CTSM for CAM5 tuning. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningModeLDust">
+  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropG" testmods="clm/clm60cam7LndTuningModeLDust">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -242,7 +242,7 @@
       <option name="comment">CESM3 development Exact restart test with Nearest Neighbor streams mapalgo and change in the processor count at f10</option>
     </options>
   </test>
-  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam6LndTuningMode">
+  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropG" testmods="clm/clm60cam6LndTuningMode">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="prealpha"/>
@@ -253,7 +253,7 @@
       <option name="comment">CESM3 development Exact restart test with change in the processor count at the standard coupled resolution</option>
     </options>
   </test>
-  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="IHistClm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningModeLDust">
+  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="IHistClm60BgcCropG" testmods="clm/clm60cam7LndTuningModeLDust">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -275,7 +275,7 @@
     </options>
   </test>
 
-  <test name="SMS_Ly3" grid="f10_f10_mt233" compset="IHistClm60BgcCropCrujra" testmods="clm-ciso_monthly_2013Start">
+  <test name="SMS_Ly3" grid="f10_f10_mt233" compset="IHistClm60BgcCrop" testmods="clm-ciso_monthly_2013Start">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -285,7 +285,7 @@
       <option name="comment">Testing a few years with CMIP6 carbon isotopes</option>
     </options>
   </test>
-  <test name="SMS_Ly3" grid="f10_f10_mt233" compset="IHistClm60BgcCropCrujra" testmods="clm-ciso_cmip7_monthly_2013Start">
+  <test name="SMS_Ly3" grid="f10_f10_mt233" compset="IHistClm60BgcCrop" testmods="clm-ciso_cmip7_monthly_2013Start">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -295,7 +295,7 @@
       <option name="comment">Testing a few years with CMIP7 carbon isotopes</option>
     </options>
   </test>
-  <test name="ERS_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningMode">
+  <test name="ERS_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropG" testmods="clm/clm60cam7LndTuningMode">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="prealpha"/>
@@ -306,7 +306,7 @@
       <option name="comment">CESM3 development simple exact restart test at the standard coupled resolution</option>
     </options>
   </test>
-  <test name="SMS_Lm1" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningMode">
+  <test name="SMS_Lm1" grid="ne30pg3_t233" compset="I1850Clm60BgcCropG" testmods="clm/clm60cam7LndTuningMode">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
@@ -347,14 +347,14 @@
       <option name="comment">CTSM science test list for the half degree grid with latest CLM version for 2000</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="hcru_hcru_mt13" compset="I2000Clm60SpCrujra" testmods="clm/default--clm/nofireemis">
+  <test name="SMS_Ld5" grid="hcru_hcru_mt13" compset="I2000Clm60SpGswp3" testmods="clm/default--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat CTSM science test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat CTSM science test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ld5" grid="hcru_hcru_mt13" compset="IHistClm60BgcCrop" testmods="clm/default">
@@ -367,14 +367,14 @@
       <option name="comment">CTSM science test list for the half degree grid with latest CLM version for historical</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="hcru_hcru_mt13" compset="IHistClm60BgcCropCrujra" testmods="clm/default">
+  <test name="SMS_Ld5" grid="hcru_hcru_mt13" compset="IHistClm60BgcCropGswp3" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat CTSM science test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat CTSM science test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="C96_C96_mt233" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -387,14 +387,14 @@
       <option name="comment">We have one C96 test in aux_clm; this is another that uses a different compset. No needn't run this additional C96 test with every tag, but include it in the less frequent ctsm_sci testing. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="C96_C96_mt233" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="C96_C96_mt233" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat C96 test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat C96 test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="mpasa480_mpasa480" compset="I1850Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -407,14 +407,14 @@
       <option name="comment">mpasa low resolution grid, tested in CAM, so do both 1850 and 2000 with latest CLM version and include in the CTSM science test list. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="mpasa480_mpasa480" compset="I1850Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="mpasa480_mpasa480" compset="I1850Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat mpasa low resolution test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat mpasa low resolution test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="mpasa480_mpasa480" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -427,14 +427,14 @@
       <option name="comment">mpasa low resolution grid, tested in CAM, so do both 1850 and 2000 with latest CLM version and include in the CTSM science test list. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="mpasa480_mpasa480" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="mpasa480_mpasa480" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat mpasa low resolution test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat mpasa low resolution test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="mpasa120_mpasa120" compset="IHistClm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -447,14 +447,14 @@
       <option name="comment">Test that the workhorse mpasa resolution functions for CAM, for both Hist and 2000 with latest CLM version. No need to run this test with every tag, but include it in the less frequent ctsm_sci testing. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="mpasa120_mpasa120" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="mpasa120_mpasa120" compset="IHistClm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat test of the workhorse mpasa resolution with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat test of the workhorse mpasa resolution with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="mpasa120_mpasa120" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -467,14 +467,14 @@
       <option name="comment">Test that the workhorse mpasa resolution functions for CAM, for both Hist and 2000 with latest CLM version. No need to run this test with every tag, but include it in the less frequent ctsm_sci testing. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="mpasa120_mpasa120" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="mpasa120_mpasa120" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat test of the workhorse mpasa resolution with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat test of the workhorse mpasa resolution with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="mpasa60_mpasa60" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningModeLDust--clm/nofireemis">
@@ -487,14 +487,14 @@
       <option name="comment">Higher resolution mpasa grid for CAM with latest CLM version. Include it in the less frequent ctsm_sci testing. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="mpasa60_mpasa60" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningModeLDust--clm/nofireemis">
+  <test name="SMS_Ln9" grid="mpasa60_mpasa60" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningModeLDust--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat higher resolution mpasa test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat higher resolution mpasa test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="mpasa15_mpasa15" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -507,24 +507,24 @@
       <option name="comment">Higher resolution mpasa grid for CAM with latest CLM version. Include it in the less frequent ctsm_sci testing. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="mpasa15_mpasa15" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="mpasa15_mpasa15" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat higher resolution mpasa test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat higher resolution mpasa test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="mpasa30_mpasa30" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="mpasa30_mpasa30" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">mpasa test with Crujra while Gswp is still the default, also nofireemis for Sp</option>
+      <option name="comment">mpasa test, also nofireemis for Sp</option>
     </options>
   </test>
   <test name="ERI_D_Ld9" grid="ne30_t233" compset="I2000Clm50BgcCru" testmods="clm/vrtlay">
@@ -601,14 +601,14 @@
       <option name="comment">Science support for 1850 with clm6_0 for Sp mode at f09</option>
     </options>
   </test>
-  <test name="SMS_Ld1" grid="f09_t233" compset="I1850Clm60SpCrujra" testmods="clm/default--clm/nofireemis">
+  <test name="SMS_Ld1" grid="f09_t233" compset="I1850Clm60SpGswp3" testmods="clm/default--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with t233 and Crujra while the defaults have not changed</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ld1" grid="f19_t233" compset="I1850Clm60Sp" testmods="clm/default--clm/nofireemis">
@@ -621,14 +621,14 @@
       <option name="comment">Science support for 1850 with clm6_0 for Sp mode at f19</option>
     </options>
   </test>
-  <test name="SMS_Ld1" grid="f19_t233" compset="I1850Clm60SpCrujra" testmods="clm/default--clm/nofireemis">
+  <test name="SMS_Ld1" grid="f19_t233" compset="I1850Clm60SpGswp3" testmods="clm/default--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ld1" grid="f09_t233" compset="I1850Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -641,14 +641,14 @@
       <option name="comment">Science support for 1850 with clm6_0 for Sp mode at f09 with CAM7. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ld1" grid="f09_t233" compset="I1850Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ld1" grid="f09_t233" compset="I1850Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with t233 and Crujra while the defaults have not changed</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ld1" grid="f19_t233" compset="I1850Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -661,14 +661,14 @@
       <option name="comment">Science support for 1850 with clm6_0 for Sp mode at f19 with CAM7. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ld1" grid="f19_t233" compset="I1850Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ld1" grid="f19_t233" compset="I1850Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERP_D_Ld3_PS" grid="f09_t233" compset="I2000Clm50Sp" testmods="clm/prescribed">
@@ -751,14 +751,14 @@
       <option name="comment">Include an excess ice test starting up from an finidat startup file with excessice output with extra output</option>
     </options>
   </test>
-  <test name="SMS_Lm12" grid="f09_t233" compset="I1850Clm60SpCrujra" testmods="clm/ExcessIceStartup_output_sp_exice">
+  <test name="SMS_Lm12" grid="f09_t233" compset="I1850Clm60Sp" testmods="clm/ExcessIceStartup_output_sp_exice">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">01:00:00</option>
-      <option name="comment">Repeat excess ice test with t233 and Crujra while the defaults have not changed</option>
+      <option name="comment">Repeat excess ice test with t233 while the defaults have not changed</option>
     </options>
   </test>
   <test name="SMS_Ln9_P256x3" grid="f19_t233" compset="IHistClm50Sp" testmods="clm/waccmx_offline2005Start">
@@ -854,14 +854,14 @@
       <option name="comment">Include an ERI test at production resolution in the ctsm_sci test list</option>
     </options>
   </test>
-  <test name="ERI_Ld9" grid="f09_t233" compset="I2000Clm60BgcCropCrujra" testmods="clm/default">
+  <test name="ERI_Ld9" grid="f09_t233" compset="I2000Clm60BgcCropGswp3" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:40:00</option>
-      <option name="comment">Repeat this ERI test with t233 and Crujra while the defaults have not changed</option>
+      <option name="comment">Repeat this ERI test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERI_C2_Ld9" grid="f10_f10_mt201" compset="I2000Clm60BgcCrop" testmods="clm/default">
@@ -884,7 +884,7 @@
       <option name="wallclock">00:20:00</option>
     </options>
   </test>
-  <test name="ERS_Ld3" grid="f10_f10_mt201" compset="I2000Clm60BgcCrujra" testmods="clm/ciso_cwd_hr">
+  <test name="ERS_Ld3" grid="f10_f10_mt201" compset="I2000Clm60BgcGswp3" testmods="clm/ciso_cwd_hr">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
@@ -892,7 +892,7 @@
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this ERS test with Crujra while Gswp is stil the default</option>
+      <option name="comment">Repeat this ERS test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERS_Ld3" grid="f10_f10_mt201" compset="I2000Clm60Bgc" testmods="clm/ciso_cwd_hr--clm/matrixcnOn">
@@ -916,7 +916,7 @@
       <option name="wallclock">00:20:00</option>
     </options>
   </test>
-  <test name="ERP_Ld9" grid="f45_t201" compset="I2000Clm60BgcCrujra" testmods="clm/default">
+  <test name="ERP_Ld9" grid="f45_t201" compset="I2000Clm60BgcGswp3" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
@@ -924,7 +924,7 @@
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this ERP test with Crujra while Gswp is stil the default</option>
+      <option name="comment">Repeat this ERP test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERP_D" grid="f10_f10_mt201" compset="IHistClm60Bgc" testmods="clm/decStart">
@@ -1025,14 +1025,14 @@
       <option name="comment">Science support for 1850 Clm6_0 physics for Bgc at f19</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f19_t233" compset="I1850Clm60BgcCrujra" testmods="clm/default">
+  <test name="SMS_Ld5" grid="f19_t233" compset="I1850Clm60BgcGswp3" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ld5" grid="f09_t233" compset="I1850Clm60Bgc" testmods="clm/default">
@@ -1045,14 +1045,14 @@
       <option name="comment">Science support for 1850 Clm6_0 physics for Bgc at f09</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f09_t233" compset="I1850Clm60BgcCrujra" testmods="clm/default">
+  <test name="SMS_Ld5" grid="f09_t233" compset="I1850Clm60BgcGswp3" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with t233 and Crujra while the defaults have not changed</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERP_D_Ld5" grid="ne30_t233" compset="I1850Clm50BgcCrop" testmods="clm/default">
@@ -1074,14 +1074,14 @@
       <option name="comment">Low resolution SE grid for running with CAM with latest CLM version in the CTSM science test list, tested in CAM, so test all of Hist, SSP5-8.5 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne3pg3_ne3pg3_mt201" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne3pg3_ne3pg3_mt201" compset="IHistClm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this low res SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this low res SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS" grid="ne3pg3_ne3pg3_mt201" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1094,27 +1094,27 @@
       <option name="comment">Low resolution SE grid for running with CAM with latest CLM version in the CTSM science test list, tested in CAM, so test all of Hist, SSP5-8.5 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne3pg3_ne3pg3_mt201" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne3pg3_ne3pg3_mt201" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this low res SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this low res SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
-  <test name="SMS" grid="ne3pg2_ne3pg2_mt233" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne3pg2_ne3pg2_mt233" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Low res SE grid test with Crujra while Gswp is still the default, also nofireemis for Sp</option>
+      <option name="comment">Low res SE grid test, also nofireemis for Sp</option>
     </options>
   </test>
-  <test name="SMS" grid="ne3pg2_ne3pg2_mt233" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne3pg2_ne3pg2_mt233" compset="IHistClm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -1134,14 +1134,14 @@
       <option name="comment">Medium resolution SE grid for running with CAM with latest CLM version in the CTSM science test list, test both 1850 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne16pg3_ne16pg3_mt233" compset="I1850Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne16pg3_ne16pg3_mt233" compset="I1850Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this medium res SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this medium res SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS" grid="ne16pg3_ne16pg3_mt233" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1154,14 +1154,14 @@
       <option name="comment">Medium resolution SE grid for running with CAM with latest CLM version in the CTSM science test list, test both 1850 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne16pg3_ne16pg3_mt233" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne16pg3_ne16pg3_mt233" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this medium res SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this medium res SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS" grid="ne16pg3_ne16pg3_mt233" compset="IHistClm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1174,14 +1174,14 @@
       <option name="comment">Medium resolution SE grid for running with CAM with latest CLM version in the CTSM science test list, test IHist. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne16pg3_ne16pg3_mt233" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne16pg3_ne16pg3_mt233" compset="IHistClm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this medium res SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this medium res SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS" grid="ne30_t233" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1194,14 +1194,14 @@
       <option name="comment">Workhorse SE grid for running with CAM with the latest CLM version in the CTSM science test list, tested in CAM, so test all of Hist, SSP5-8.5 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne30_t233" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne30_t233" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS" grid="ne30pg2_ne30pg2_mt233" compset="I1850Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1214,14 +1214,14 @@
       <option name="comment">Workhorse SE grid for running with CAM with the latest CLM version in the CTSM science test list, tested in CAM, so test all of Hist, SSP5-8.5 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne30pg2_ne30pg2_mt233" compset="I1850Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne30pg2_ne30pg2_mt233" compset="I1850Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS" grid="ne30pg2_ne30pg2_mt233" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1234,14 +1234,14 @@
       <option name="comment">Workhorse SE grid for running with CAM with the latest CLM version in the CTSM science test list, tested in CAM, so test all of Hist, SSP5-8.5 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne30pg2_ne30pg2_mt233" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne30pg2_ne30pg2_mt233" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
    <test name="SMS" grid="ne30pg3_ne30pg3_mt233" compset="IHistClm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1254,14 +1254,14 @@
       <option name="comment">Workhorse SE grid for running with CAM with the latest CLM version in the CTSM science test list, tested in CAM, so test all of Hist, SSP5-8.5 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-   <test name="SMS" grid="ne30pg3_ne30pg3_mt233" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+   <test name="SMS" grid="ne30pg3_ne30pg3_mt233" compset="IHistClm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS" grid="ne30pg3_ne30pg3_mt233" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1274,14 +1274,14 @@
       <option name="comment">Workhorse SE grid for running with CAM and with the latest CLM version in the CTSM science test list, tested in CAM, so test all of Hist, SSP5-8.5 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS" grid="ne30pg3_ne30pg3_mt233" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS" grid="ne30pg3_ne30pg3_mt233" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="ne120pg3_t13" compset="I2000Clm60Sp" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -1294,24 +1294,24 @@
       <option name="comment">High resolution SE grid for running with CAM and with the latest CLM version in the CTSM science test list, tested in CAM, so test all of Hist, SSP5-8.5 and 2000. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="ne120pg3_t13" compset="I2000Clm60SpCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="ne120pg3_t13" compset="I2000Clm60SpGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:60:00</option>
-      <option name="comment">Repeat this high res SE grid test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this high res SE grid test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="ne120pg3_t13" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
+  <test name="SMS_Ln9" grid="ne120pg3_t13" compset="IHistClm60Sp" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">high res SE grid test with Hist Crujra while Gswp is still the default, also nofireemis for Sp</option>
+      <option name="comment">high res SE grid test with Hist, also nofireemis for Sp</option>
     </options>
   </test>
   <!-- Historical clm5_0 physics BgcCrop science support -->
@@ -1356,14 +1356,14 @@
       <option name="comment">Science support for Historical clm6_0 physics with BgcCrop at f09</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f09_t233" compset="IHistClm60BgcCropCrujra" testmods="clm/default">
+  <test name="SMS_Ld5" grid="f09_t233" compset="IHistClm60BgcCropGswp3" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with t233 and Crujra while the default have not changed</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ld5" grid="f19_t233" compset="IHistClm60BgcCrop" testmods="clm/default">
@@ -1376,14 +1376,14 @@
       <option name="comment">Science support for Historical clm6_0 physics with BgcCrop at f19</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f19_t233" compset="IHistClm60BgcCropCrujra" testmods="clm/default">
+  <test name="SMS_Ld5" grid="f19_t233" compset="IHistClm60BgcCropGswp3" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERP_D_Ld5" grid="f10_f10_mt201" compset="IHistClm50BgcCrop" testmods="clm/allActive">
@@ -1773,7 +1773,7 @@
       <option name="comment">Repeat last ERP_D_P64x2_Ld3...coldStart test with matrixcnOn</option>
     </options>
   </test>
-  <test name="SMS_D" grid="1x1_brazil" compset="I1850Clm60BgcCropCrujraRsGs" testmods="clm/mimics_matrixcn">
+  <test name="SMS_D" grid="1x1_brazil" compset="I1850Clm60BgcCropRsGs" testmods="clm/mimics_matrixcn">
     <machines>
       <machine name="derecho" compiler="gnu" category="aux_clm"/>
       <machine name="derecho" compiler="gnu" category="matrixcn"/>
@@ -2261,14 +2261,14 @@
       <option name="comment">We have one C96 test in aux_clm; this is another that uses a different compset with latest CLM version. No need to run this additional C96 test with every tag, but include it in the less frequent ctsm_sci testing.</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="C96_C96_mt233" compset="IHistClm60BgcCropCrujra" testmods="clm/clm60cam7LndTuningMode">
+  <test name="SMS_Ln9" grid="C96_C96_mt233" compset="IHistClm60BgcCropGswp3" testmods="clm/clm60cam7LndTuningMode">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:10:00</option>
-      <option name="comment">Repeat this C96 test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this C96 test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERS_D_Ld10" grid="f10_f10_mt201" compset="IHistClm50Sp" testmods="clm/collapse_pfts_78_to_16_decStart_f10">
@@ -2311,7 +2311,7 @@
       <option name="comment">Among other extra outputs, ensure that writing the list of all history fields to a separate file does not cause failure</option>
     </options>
   </test>
-  <test name="ERP_P64x2_D_Ld3" grid="f10_f10_mt233" compset="IHistClm60BgcCropCrujra" testmods="clm/default--clm/all_outputs">
+  <test name="ERP_P64x2_D_Ld3" grid="f10_f10_mt233" compset="IHistClm60BgcCrop" testmods="clm/default--clm/all_outputs">
     <machines>
       <machine name="derecho" compiler="gnu" category="aux_clm"/>
       <machine name="derecho" compiler="gnu" category="prealpha"/>
@@ -2723,7 +2723,7 @@
       <option name="wallclock">00:20:00</option>
     </options>
   </test>
-  <test name="SMS" grid="f45_f45_mt201" compset="I2000Clm60FatesSpCrujra" testmods="clm/FatesColdDailyHist">
+  <test name="SMS" grid="f45_f45_mt201" compset="I2000Clm60FatesSp" testmods="clm/FatesColdDailyHist">
     <machines>
       <machine name="derecho" compiler="nvhpc" category="aux_clm"/>
       <machine name="derecho" compiler="nvhpc" category="fates"/>
@@ -2796,24 +2796,24 @@
       <option name="comment"  >POLARCAP test with clm50cam6. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="ne0POLARCAPne30x4_ne0POLARCAPne30x4_mt12" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
+  <test name="SMS_Ln9" grid="ne0POLARCAPne30x4_ne0POLARCAPne30x4_mt12" compset="IHistClm60SpGswp3" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat POLARCAP test with Crujra while Gswp is still the default. Also --nofireemis because this is a Sp compset</option>
+      <option name="comment">Repeat POLARCAP test with Gswp3 now that Crujra is the default. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="ne0NATLne30x8_ne0NATLne30x8_mt12" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
+  <test name="SMS_Ln9" grid="ne0NATLne30x8_ne0NATLne30x8_mt12" compset="IHistClm60Sp" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">NATL test with Crujra while Gswp is still the default. Also --nofireemis for Sp compsets</option>
+      <option name="comment">NATL test. Also --nofireemis for Sp compsets</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="ne0ARCTICne30x4_ne0ARCTICne30x4_mt12" compset="IHistClm50Sp" testmods="clm/clm50cam7LndTuningMode_1979Start--clm/nofireemis">
@@ -2846,14 +2846,14 @@
       <option name="comment">Repeat ARCTIC transient starting in 1979 for Clm60. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="ne0ARCTICne30x4_ne0ARCTICne30x4_mt12" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
+  <test name="SMS_Ln9" grid="ne0ARCTICne30x4_ne0ARCTICne30x4_mt12" compset="IHistClm60SpGswp3" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat ARCTIC test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat ARCTIC test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="ne0ARCTICGRISne30x8_ne0ARCTICGRISne30x8_mt12" compset="IHistClm50Sp" testmods="clm/clm50cam7LndTuningMode_1979Start--clm/nofireemis">
@@ -2886,14 +2886,14 @@
       <option name="comment">Repeat ARCTICGRIS transient starting in 1979 for Clm60. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="ne0ARCTICGRISne30x8_ne0ARCTICGRISne30x8_mt12" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
+  <test name="SMS_Ln9" grid="ne0ARCTICGRISne30x8_ne0ARCTICGRISne30x8_mt12" compset="IHistClm60SpGswp3" testmods="clm/clm60cam7LndTuningMode_1979Start--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat ARCTICGRIS test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat ARCTICGRIS test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="ne0ARCTICGRISne30x8_ne0ARCTICGRISne30x8_mt12" compset="I1850Clm60BgcCrop" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
@@ -2906,14 +2906,14 @@
       <option name="comment">Run ARCTICGRIS for 1850 case (do not run this expensive test with every tag, but include it in the less frequent ctsm_sci testing)"</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="ne0ARCTICGRISne30x8_ne0ARCTICGRISne30x8_mt12" compset="I1850Clm60BgcCropCrujra" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
+  <test name="SMS_Ln9" grid="ne0ARCTICGRISne30x8_ne0ARCTICGRISne30x8_mt12" compset="I1850Clm60BgcCropGswp3" testmods="clm/clm60cam7LndTuningMode--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:40:00</option>
-      <option name="comment">Repeat ARCTICGRIS test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat ARCTICGRIS test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="ne0CONUSne30x8_ne0CONUSne30x8_mt12" compset="IHistClm50Sp" testmods="clm/clm50cam7LndTuningMode_2013Start--clm/nofireemis">
@@ -2946,14 +2946,14 @@
       <option name="comment">Repeat CONUS transient starting in 2013 for Clm60. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ln9" grid="ne0CONUSne30x8_ne0CONUSne30x8_mt12" compset="IHistClm60SpCrujra" testmods="clm/clm60cam7LndTuningMode_2013Start--clm/nofireemis">
+  <test name="SMS_Ln9" grid="ne0CONUSne30x8_ne0CONUSne30x8_mt12" compset="IHistClm60SpGswp3" testmods="clm/clm60cam7LndTuningMode_2013Start--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat CONUS test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat CONUS test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <!-- Historical science support for clm5_0 workhorse resolutions -->
@@ -2988,14 +2988,14 @@
       <option name="comment">Science support for historical clm6_0 physics with Sp mode at f09. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f09_t233" compset="IHistClm60SpCrujra" testmods="clm/default--clm/nofireemis">
+  <test name="SMS_Ld5" grid="f09_t233" compset="IHistClm60SpGswp3" testmods="clm/default--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with t233 and Crujra while the defaults have not changed</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ld5" grid="f19_t233" compset="IHistClm60Sp" testmods="clm/default--clm/nofireemis">
@@ -3008,14 +3008,14 @@
       <option name="comment">Science support for historical clm6_0 physics with Sp mode at f19. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f19_t233" compset="IHistClm60SpCrujra" testmods="clm/default--clm/nofireemis">
+  <test name="SMS_Ld5" grid="f19_t233" compset="IHistClm60SpGswp3" testmods="clm/default--clm/nofireemis">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat this science support test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat this science support test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="SMS_Ln9" grid="ne30pg2_ne30pg2_mt233" compset="I1850Clm50Sp" testmods="clm/clm50cam6LndTuningMode--clm/nofireemis">
@@ -3479,17 +3479,17 @@
       <option name="comment">Transient production future scenario SSP5-8.5 case with isotopes with a december 2050 start</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f09_t233" compset="ISSP585Clm60BgcCropCrujra" testmods="clm/ciso_dec2050Start">
+  <test name="SMS_Ld5" grid="f09_t233" compset="ISSP585Clm60BgcCrop" testmods="clm/ciso_dec2050Start">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Transient production test with clm6, t233, and Crujra while the defaults have not changed</option>
+      <option name="comment">Transient production test with clm6 and t233 while the defaults have not changed</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f10_f10_mt201" compset="ISSP245Clm60BgcCropCrujra" testmods="clm/ciso_dec2050Start">
+  <test name="SMS_Ld5" grid="f10_f10_mt201" compset="ISSP245Clm60BgcCrop" testmods="clm/ciso_dec2050Start">
     <machines>
       <machine name="derecho" compiler="gnu" category="aux_clm"/>
       <machine name="derecho" compiler="gnu" category="prebeta"/>
@@ -3510,14 +3510,14 @@
       <option name="comment">Transient production future scenario SSP2-4.5 case with isotopes with a december 2050 start</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f09_t233" compset="ISSP245Clm60BgcCropCrujra" testmods="clm/ciso_dec2050Start">
+  <test name="SMS_Ld5" grid="f09_t233" compset="ISSP245Clm60BgcCrop" testmods="clm/ciso_dec2050Start">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Transient production test with clm6, t233, and Crujra while the defaults have not changed</option>
+      <option name="comment">Transient production test with clm6 and t233 while the defaults have not changed</option>
     </options>
   </test>
   <test name="SMS_Ld5" grid="f09_t233" compset="ISSP370Clm50BgcCrop" testmods="clm/ciso_dec2050Start">
@@ -3530,17 +3530,17 @@
       <option name="comment">Transient production future scenario SSP3-7.0 case with isotopes with a december 2050 start</option>
     </options>
   </test>
-  <test name="SMS_Ld5" grid="f09_t233" compset="ISSP370Clm60BgcCropCrujra" testmods="clm/ciso_dec2050Start">
+  <test name="SMS_Ld5" grid="f09_t233" compset="ISSP370Clm60BgcCrop" testmods="clm/ciso_dec2050Start">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Transient production test with clm6, t233, and Crujra while the defaults have not changed</option>
+      <option name="comment">Transient production test with clm6 and t233 while the defaults have not changed</option>
     </options>
   </test>
-  <test name="SMS_D_Ld5" grid="f09_t233" compset="ISSP245Clm60BgcCropCrujra" testmods="clm/default">
+  <test name="SMS_D_Ld5" grid="f09_t233" compset="ISSP245Clm60BgcCrop" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ssp"/>
@@ -3551,7 +3551,7 @@
       <option name="comment">Transient production with anomaly forcing future scenario SSP1-2.6 case</option>
     </options>
   </test>
-  <test name="SMS_D_Ld5" grid="f10_f10_mt201" compset="ISSP245Clm60BgcCropCrujra" testmods="clm/default">
+  <test name="SMS_D_Ld5" grid="f10_f10_mt201" compset="ISSP245Clm60BgcCrop" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ssp"/>
@@ -3573,7 +3573,7 @@
       <option name="comment"  >Transient production with future scenario SSP2-4.5 but NO anomaly forcing</option>
     </options>
   </test>
-  <test name="SMS_D_Ld5" grid="f10_f10_mt201" compset="ISSP245Clm60BgcCropCrujra" testmods="clm/datm_rcp45_anom_forc">
+  <test name="SMS_D_Ld5" grid="f10_f10_mt201" compset="ISSP245Clm60BgcCrop" testmods="clm/datm_rcp45_anom_forc">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ssp"/>
@@ -3674,7 +3674,7 @@
       <option name="comment">Add cesm tests for this since SSPMATRIX tests are sensitive to submodule changes</option>
     </options>
   </test>
-  <test name="SSPMATRIXCN_Ly17_PS" grid="ne30pg3_ne30pg3_mt233" compset="I1850Clm60BgcCropCrujra" testmods="clm-mosartNull--clm-ciso_monthly">
+  <test name="SSPMATRIXCN_Ly17_PS" grid="ne30pg3_ne30pg3_mt233" compset="I1850Clm60BgcCrop" testmods="clm-mosartNull--clm-ciso_monthly">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -3746,7 +3746,7 @@
       <option name="comment">5x5_amazon grid with FATES and latest CLM</option>
     </options>
   </test>
-  <test name="SMS_D_Mmpi-serial_Ld5" grid="5x5_amazon" compset="I2000Clm60FatesCrujraRsGs" testmods="clm/FatesCold">
+  <test name="SMS_D_Mmpi-serial_Ld5" grid="5x5_amazon" compset="I2000Clm60FatesGswp3RsGs" testmods="clm/FatesCold">
     <machines>
       <machine name="izumi" compiler="nag" category="aux_clm"/>
       <machine name="izumi" compiler="nag" category="aux_clm_mpi_serial"/>
@@ -3758,7 +3758,7 @@
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Repeat 5x5_amazon FATES test with Crujra while Gswp is still the default</option>
+      <option name="comment">Repeat 5x5_amazon FATES test with Gswp3 now that Crujra is the default</option>
     </options>
   </test>
   <test name="ERS_D_Ld20" grid="5x5_amazon" compset="I2000Clm50FatesRsGs" testmods="clm/FatesColdSeedDisp">
@@ -3915,7 +3915,7 @@
       <option name="wallclock">00:20:00</option>
     </options>
   </test>
-  <test name="ERI_D_Ld9" grid="f45_f45_mt201" compset="I2000Clm60FatesSpCrujra" testmods="clm/FatesColdSatPhenCamLndTuningMode">
+  <test name="ERI_D_Ld9" grid="f45_f45_mt201" compset="I2000Clm60FatesSp" testmods="clm/FatesColdSatPhenCamLndTuningMode">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="gnu" category="fates"/>
@@ -4446,7 +4446,7 @@
       <option name="wallclock">00:40:00</option>
     </options>
   </test>
-  <test name="SMS_D" grid="1x1_brazil" compset="I2000Clm60FatesSpCrujraRsGs" testmods="clm/FatesColdDailyHist">
+  <test name="SMS_D" grid="1x1_brazil" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdDailyHist">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="prebeta"/>
@@ -4461,7 +4461,7 @@
     </options>
   </test>
   <!-- DISABLING UNTIL COMPATIBLE (RGK 051925) https://github.com/ESCOMP/CTSM/issues/1784
-       <test name="SMS_D" grid="1x1_brazil" compset="I2000Clm60FatesSpCrujraRsGs" testmods="clm/FatesColdDryDepSatPhen">
+       <test name="SMS_D" grid="1x1_brazil" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdDryDepSatPhen">
        <machines>
        <machine name="derecho" compiler="gnu" category="aux_clm"/>
        <machine name="derecho" compiler="gnu" category="ctsm_release"/>
@@ -4471,7 +4471,7 @@
        <option name="comment">Run a test with dry deposition on and FatesSp</option>
        </options>
        </test>
-       <test name="SMS_D" grid="1x1_brazil" compset="I2000Clm60FatesSpCrujraRsGs" testmods="clm/FatesColdMeganSatPhen">
+       <test name="SMS_D" grid="1x1_brazil" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdMeganSatPhen">
        <machines>
        <machine name="derecho" compiler="gnu" category="aux_clm"/>
        <machine name="derecho" compiler="gnu" category="ctsm_release"/>
@@ -4482,7 +4482,7 @@
        </options>
        </test> -->
 
-  <test name="SMS_D_Ld3" grid="f09_t233" compset="I2000Clm60FatesSpCrujra" testmods="clm/FatesColdSatPhen_prescribed">
+  <test name="SMS_D_Ld3" grid="f09_t233" compset="I2000Clm60FatesSp" testmods="clm/FatesColdSatPhen_prescribed">
     <machines>
       <machine name="derecho" compiler="gnu" category="fates"/>
       <machine name="derecho" compiler="gnu" category="ctsm_release"/>
@@ -4492,7 +4492,7 @@
       <option name="comment">Test with prescribed LAI and soil moisture with FatesSp mode</option>
     </options>
   </test>
-  <test name="SMS_Lm1" grid="f45_f45_mt201" compset="I2000Clm60FatesSpCrujra" testmods="clm/FatesColdDailyHist">
+  <test name="SMS_Lm1" grid="f45_f45_mt201" compset="I2000Clm60FatesSp" testmods="clm/FatesColdDailyHist">
     <machines>
       <machine name="derecho" compiler="intel" category="fates"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -4502,7 +4502,7 @@
       <option name="comment">Smoke test that uses just the FatesSp compset.</option>
     </options>
   </test>
-  <test name="ERS_Ld30" grid="f45_f45_mt201" compset="I2000Clm60FatesSpCrujra" testmods="clm/FatesColdDailyHist">
+  <test name="ERS_Ld30" grid="f45_f45_mt201" compset="I2000Clm60FatesSp" testmods="clm/FatesColdDailyHist">
     <machines>
       <machine name="derecho" compiler="intel" category="fates"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -4512,7 +4512,7 @@
       <option name="comment">30 day exact restart test for FATES fixed biogeography reduced complexity mode on an f45 grid.</option>
     </options>
   </test>
-  <test name="ERP_P128x2_Ld30" grid="f45_f45_mt201" compset="I2000Clm60FatesSpCrujraRsGs" testmods="clm/FatesColdDailyHist">
+  <test name="ERP_P128x2_Ld30" grid="f45_f45_mt201" compset="I2000Clm60FatesSpRsGs" testmods="clm/FatesColdDailyHist">
     <machines>
       <machine name="derecho" compiler="intel" category="fates"/>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
@@ -4699,7 +4699,7 @@
     </options>
   </test>
 
-  <test name="SUBSETDATAPOINT_Ld5_D_Mmpi-serial" grid="CLM_USRDAT" compset="I2000Clm60BgcCropCrujraRsGs" testmods="clm-default">
+  <test name="SUBSETDATAPOINT_Ld5_D_Mmpi-serial" grid="CLM_USRDAT" compset="I2000Clm60BgcCropRsGs" testmods="clm-default">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="aux_clm_mpi_serial"/>
@@ -4713,7 +4713,7 @@
     </options>
   </test>
 
-  <test name="SUBSETDATAREGION_Ld5_D_Mmpi-serial" grid="CLM_USRDAT" compset="I2000Clm60BgcCropCrujraRsGs" testmods="clm-default">
+  <test name="SUBSETDATAREGION_Ld5_D_Mmpi-serial" grid="CLM_USRDAT" compset="I2000Clm60BgcCropRsGs" testmods="clm-default">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="aux_clm_mpi_serial"/>
@@ -5004,7 +5004,7 @@
     </options>
   </test>
 
-  <test name="RXCROPMATURITY_Lm61" grid="f09_t233" compset="IHistClm60BgcCropCrujra"  testmods="clm/cropMonthOutput">
+  <test name="RXCROPMATURITY_Lm61" grid="f09_t233" compset="IHistClm60BgcCrop"  testmods="clm/cropMonthOutput">
     <machines>
       <machine name="derecho" compiler="intel" category="ctsm_sci"/>
       <machine name="derecho" compiler="intel" category="rxcropmaturity"/>
@@ -5065,7 +5065,7 @@
     </options>
   </test>
 
-  <test name="SMS_D_Mmpi-serial_Ld5" grid="5x5_amazon" compset="I2000Clm60BgcCropCrujraRsGs" testmods="clm/HillslopeC">
+  <test name="SMS_D_Mmpi-serial_Ld5" grid="5x5_amazon" compset="I2000Clm60BgcCropRsGs" testmods="clm/HillslopeC">
     <machines>
       <machine name="derecho" compiler="gnu" category="aux_clm"/>
       <machine name="derecho" compiler="gnu" category="aux_clm_mpi_serial"/>
@@ -5078,7 +5078,7 @@
     </options>
   </test>
 
-  <test name="SMS_D_Ld5" grid="5x5_amazon" compset="I2000Clm60BgcCropCrujraRsGs" testmods="clm/HillslopeC">
+  <test name="SMS_D_Ld5" grid="5x5_amazon" compset="I2000Clm60BgcCropRsGs" testmods="clm/HillslopeC">
     <machines>
       <machine name="derecho" compiler="gnu" category="hillslope"/>
       <machine name="derecho" compiler="gnu" category="ctsm_release"/>
@@ -5223,7 +5223,7 @@
     </options>
   </test>
 
-  <test name="SETPARAMFILE_Ld5" grid="f10_f10_mt201" compset="I1850Clm60BgcCrujra" testmods="clm/default">
+  <test name="SETPARAMFILE_Ld5" grid="f10_f10_mt201" compset="I1850Clm60Bgc" testmods="clm/default">
     <machines>
       <machine name="derecho" compiler="gnu" category="aux_clm"/>
       <machine name="derecho" compiler="gnu" category="clm_pymods"/>
