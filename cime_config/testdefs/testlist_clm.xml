@@ -758,7 +758,7 @@
     </machines>
     <options>
       <option name="wallclock">01:00:00</option>
-      <option name="comment">Repeat excess ice test with t233 while the defaults have not changed</option>
+      <option name="comment">Repeat excess ice test with t233</option>
     </options>
   </test>
   <test name="SMS_Ln9_P256x3" grid="f19_t233" compset="IHistClm50Sp" testmods="clm/waccmx_offline2005Start">
@@ -3486,7 +3486,7 @@
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Transient production test with clm6 and t233 while the defaults have not changed</option>
+      <option name="comment">Transient production test with clm6 and t233</option>
     </options>
   </test>
   <test name="SMS_Ld5" grid="f10_f10_mt201" compset="ISSP245Clm60BgcCrop" testmods="clm/ciso_dec2050Start">
@@ -3517,7 +3517,7 @@
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Transient production test with clm6 and t233 while the defaults have not changed</option>
+      <option name="comment">Transient production test with clm6 and t233</option>
     </options>
   </test>
   <test name="SMS_Ld5" grid="f09_t233" compset="ISSP370Clm50BgcCrop" testmods="clm/ciso_dec2050Start">
@@ -3537,7 +3537,7 @@
     </machines>
     <options>
       <option name="wallclock">00:20:00</option>
-      <option name="comment">Transient production test with clm6 and t233 while the defaults have not changed</option>
+      <option name="comment">Transient production test with clm6 and t233</option>
     </options>
   </test>
   <test name="SMS_D_Ld5" grid="f09_t233" compset="ISSP245Clm60BgcCrop" testmods="clm/default">
