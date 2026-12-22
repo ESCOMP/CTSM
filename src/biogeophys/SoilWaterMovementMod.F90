@@ -1404,7 +1404,7 @@ contains
 
          ! check for over-saturated layers and move excess upward
          do j = nlayers,2,-1
-            ! Liquid soil moisture content must be at least watmin
+            ! Capacity is at least watmin, so this never reduces liquid below watmin
             over_saturation_flux   = max(h2osoi_liq(c,j)-max(eff_porosity(c,j)*m_to_mm*dz(c,j),watmin),0._r8)/dtime
             h2osoi_liq(c,j)   = h2osoi_liq(c,j)   - over_saturation_flux*dtime
             h2osoi_liq(c,j-1) = h2osoi_liq(c,j-1) + over_saturation_flux*dtime
