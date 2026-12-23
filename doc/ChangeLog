@@ -1,4 +1,239 @@
 ===============================================================
+Tag name: ctsm5.4.075
+Originator(s): slevis (Samuel Levis,UCAR/TSS, slevis@ucar.edu)
+Date: Wed Dec 23 10:57:42 AM MST 2026
+One-line Summary: Merge claude-bug-fixes tranche 2 to master
+
+Purpose and description of changes
+----------------------------------
+
+Includes these PRs:
+#4358 Lake: subtract the heat used to melt snow (not heatrem) from the top lake layer
+#4348 Fix three MEGAN VOC emission bugs (hash collision, shaded-leaf Cp, leaf-age fractions)
+#4332 Deploy crop grain-fill retranslocated N under FUN
+#4354 Li2024 fire: don’t double-count deforestation fire in fbac
+#4335 Do not till crop patches that have not been sown
+#4351 Fix two methane bugs: compounding unsaturated aerenchyma porosity, double-counted snow/pond resistance
+#4355 NO3 runoff: keep the mixing-zone fraction of the layer straddling depth_runoff_Nloss
+#4361 Peat Fire Bug: Reset accumulators before computing wf2 (top-0.17 m soil water fraction for peat fire)
+
+Bugs fixed
+----------
+List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
+#4358 resolves #4356
+#4348 resolves #4345
+and resolves #4346
+and resolves #4347
+#4332 resolves #4331
+#4354 resolves #4352
+#4335 resolves #4334
+#4351 resolves #4349
+and resolves #4350
+#4355 resolves #4353
+#4361 resolves #4359
+
+Notes of particular relevance for users
+---------------------------------------
+Changes made to namelist defaults (e.g., changed parameter values):
+ - <boreal_peatfire_c        fire_method="li2024crujra" >0.58d-4</boreal_peatfire_c>
+ + <boreal_peatfire_c        fire_method="li2024crujra" >0.50d-4</boreal_peatfire_c>
+
+Contributors:
+samsrabin ekluzek slevis wwieder
+
+Notes of particular relevance for developers:
+---------------------------------------------
+Changes to tests or testing:
+ - New tests in aux_clm:
+ SMS_Ly21_Mmpi-serial.f09_f09_mt233.I1850Clm60SpCrujraRsGs.derecho_intel.clm-f09_Crujra_ptsLakeTahoe_0015Start--clm-nofireemis
+ SMS_D_Ly1_Mmpi-serial.f09_f09_mt233.I1850Clm60SpCrujraRsGs.izumi_nag.clm-f09_Crujra_ptsLakeTahoe_0015Start--clm-nofireemis
+
+ - New unit tests: test_tillage_mults
+
+Testing summary:
+----------------
+
+ [PASS means all tests PASS; OK means tests PASS other than expected fails.]
+
+  build-namelist tests (if CLMBuildNamelist.pm has changed):
+
+    derecho - PASS
+
+  python testing (if python or CIME code has changed; see instructions in python/README.md; document testing done):
+
+    derecho - PASS
+
+  regular tests (aux_clm: https://github.com/ESCOMP/CTSM/wiki/System-Testing-Guide#pre-merge-system-testing):
+
+    derecho ----- OK
+    izumi ------- OK
+
+Answer changes
+--------------
+
+Changes answers relative to baseline: Yes
+
+  Summarize any changes to answers, i.e.,
+    - what code configurations: various
+    - what platforms/compilers: all
+    - nature of change: larger than roundoff, same climate
+
+ See the individual PRs listed above for the effects of each PRs and the tests performed for verification.
+
+Other details
+-------------
+Pull Requests that document the changes (include PR ids):
+ https://github.com/ESCOMP/ctsm/pull/4457
+
+===============================================================
+===============================================================
+Tag name: ctsm5.4.074
+Originator(s): slevis (Samuel Levis,UCAR/TSS, slevis@ucar.edu)
+Date: Thu Dec 17 03:29:33 PM MST 2026
+One-line Summary: Merge b4b-dev 20261217
+
+Purpose and description of changes
+----------------------------------
+
+Includes these PRs:
+#4371 Reuse litter transport matrix, skip idle FUN passes, and fuse soil potential reductions
+#4299 Technote Land Data
+#4288 Calculate and add new fields to clm history
+#4391 Explain purpose of PCT_*_MAX variables in the technote
+#4403 Block competing agent instruction files
+#4402 Docs docs: Casper preview may need SVG renderer
+#4380 Add scripts to unsupported/FATES_LULCC_tool for generating input files
+#4395 Revert change that made build_docs exit 0 with errors
+
+Bugs fixed
+----------
+List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
+
+Contributes to #4367
+Resolves #4240
+Resolves #3918
+Resolves #4396
+
+Notes of particular relevance for users
+---------------------------------------
+Changes to CTSM's user interface (e.g., new/renamed XML or namelist variables):
+ Added new history fields in prep. for CMIP7: VPD_CANLN and PSNSUNLN.
+ Added scripts to /unsupported for generating FATES LULCC input files.
+
+Changes to documentation:
+ For example, new technote section on Land Data + explanation of the purpose of the PCT_*_MAX variables.
+
+Contributors:
+g8j39
+lawrencepj1
+olyson
+samsrabin
+adrifoster
+slevis-lmwg
+
+Testing summary:
+----------------
+
+ [PASS means all tests PASS; OK means tests PASS other than expected fails.]
+
+  build-namelist tests (if CLMBuildNamelist.pm has changed):
+
+    derecho - PASS
+
+  python testing (if python or CIME code has changed; see instructions in python/README.md; document testing done):
+
+    derecho - OK
+
+  regular tests (aux_clm: https://github.com/ESCOMP/CTSM/wiki/System-Testing-Guide#pre-merge-system-testing):
+
+    derecho ----- OK
+    izumi ------- OK
+
+  any other testing (give details below):
+
+  ./build_docs -b _build -c -d
+     casper ---- PASS
+
+Answer changes
+--------------
+
+Changes answers relative to baseline: No
+
+ Fieldlists have changed.
+
+Other details
+-------------
+Pull Requests that document the changes (include PR ids):
+ https://github.com/ESCOMP/ctsm/pull/4454
+
+===============================================================
+===============================================================
+Tag name: ctsm5.4.073
+Originator(s): Sean Swenson,UCAR/TSS,+1 303 497 1761
+Date: Sun Dec 13 19:51:53 MST 2026
+One-line Summary: Ice impedance bugfix for baseflow
+
+Purpose and description of changes
+----------------------------------
+
+Bug fix for calculation of column ice fraction, which is used to calculate the ice impedance for baseflow.
+In the standard (flat) model this change is simply changing nlevsoi to nbedrock(c) in the following loop:
+do j = max(jwt(c),1), nlevsoi
+The reason for the change is that below nbedrock, the soil moisture is very low, thus the ice fraction is small, and the column ice fraction is too small; this leads to an over-calculation of baseflow when soils are frozen. The change is apparent mainly in high latitude locations with thin soils. Comparing the new/old code, the main change is a slightly shallower water table (due to less baseflow). Surface fluxes are not changed significantly.
+
+For the hillslope code, the change only affects losing streams when frozen soils are present. The change acts to find the smallest ice fraction in the layers near the stream channel. Previously, the ice fraction at the water table depth was used. In frozen soils, the water table is often not proximate to the stream channel, and the transfer of water from the stream to the soil column was too large. This change will have no effect on the standard model.
+
+Bugs fixed
+----------
+
+List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
+  - Resolves ice impedance shouldn't be calculated in bedrock #4436
+  - Resolves ice impediance for hillslope model #4437
+
+Notes of particular relevance for users
+---------------------------------------
+
+Contributors: @ekluzek
+
+Notes of particular relevance for developers:
+---------------------------------------------
+
+Testing summary: regular
+----------------
+ [PASS means all tests PASS; OK means tests PASS other than expected fails.]
+
+  regular tests (aux_clm: https://github.com/ESCOMP/CTSM/wiki/System-Testing-Guide#pre-merge-system-testing):
+
+    derecho ----- OK
+    izumi ------- OK
+
+If the tag used for baseline comparisons was NOT the previous tag, note that here:
+
+Answer changes
+--------------
+
+Changes answers relative to baseline:  Yes!
+
+  Summarize any changes to answers, i.e.,
+    - what code configurations: All
+    - what platforms/compilers: All
+    - nature of change: same climate, slightly lower baseflow and water table depth
+
+   If this tag changes climate list the run(s) done to evaluate the new
+   climate. Preferably in https://github.com/NCAR/LMWG_dev (or give details below)
+       - LMWG_dev issue number(s):
+           #195
+       - https://webext.cgd.ucar.edu/swensosc/ADF_unstruct_imped_fix_all_mods/plots/imped_fix_1980_2019_vs_control_1980_2009/website/
+
+Other details
+-------------
+
+Pull Requests that document the changes (include PR ids):
+(https://github.com/ESCOMP/ctsm/pull)
+    ctsm5.4.073: Ice imped bugfix #4316
+
+===============================================================
+===============================================================
 Tag name: ctsm5.4.072
 Originator(s): slevis (Samuel Levis,UCAR/TSS, slevis@ucar.edu)
 Date: Thu Dec 10 12:25:38 PM MST 2026

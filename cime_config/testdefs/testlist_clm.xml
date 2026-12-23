@@ -3426,13 +3426,21 @@
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="aux_clm_mpi_serial"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
+    </machines>
+    <options>
+      <option name="wallclock">01:20:00</option>
+      <option name="comment">Single point with a deep lake (Lake Tahoe gridcell at f09), so lake physics is checked in a cheap single-column test, this is setup to trigger a specific event that should happen in December of the first year, but run 21 years in case when it fires changes</option>
+    </options>
+  </test>
+  <test name="SMS_D_Ly1_Mmpi-serial" grid="f09_f09_mt233" compset="I1850Clm60SpCrujraRsGs" testmods="clm-f09_Crujra_ptsLakeTahoe_0015Start--clm-nofireemis">
+    <machines>
       <machine name="izumi" compiler="nag" category="aux_clm"/>
       <machine name="izumi" compiler="nag" category="aux_clm_mpi_serial"/>
       <machine name="izumi" compiler="nag" category="ctsm_release"/>
     </machines>
     <options>
       <option name="wallclock">01:20:00</option>
-      <option name="comment">Single point with a deep lake (Lake Tahoe gridcell at f09), so lake physics is checked in a cheap single-column test, this is setup to trigger a specific event that should happen in December of the first year, but run 21 years in case when it fires changes</option>
+      <option name="comment">Same as derecho's 21-year test, but on izumi doing 1 year in debug mode</option>
     </options>
   </test>
   <test name="SMS_D_Ld1_Mmpi-serial" grid="ne3_ne3_mt201" compset="I2000Clm50SpRsGs" testmods="clm/ptsROA">
