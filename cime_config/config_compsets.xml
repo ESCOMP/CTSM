@@ -80,20 +80,20 @@
     <lname>2000_DATM%GSWP3v1_CLM50%SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60SpRsGs</alias>
+    <alias>I2000Clm60SpGswp3RsGs</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60SpCrujraRsGs</alias>
+    <alias>I2000Clm60SpRsGs</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
 
   <compset>
-    <alias>I2000Clm60Sp</alias>
+    <alias>I2000Clm60SpGswp3</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60SpCrujra</alias>
+    <alias>I2000Clm60Sp</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
@@ -103,14 +103,22 @@
 
   <!-- compsets for mizuRoute -->
   <compset>
-    <alias>I2000Clm60SpMiz</alias>
+    <alias>I2000Clm60SpMizGswp3</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MIZUROUTE_DGLC%NOEVOLVE_SWAV</lname>
     <science_support grid="f09_f09_rHDMAlk_mg17"/>
   </compset>
+  <compset>
+    <alias>I2000Clm60SpMiz</alias>
+    <lname>2000_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_MIZUROUTE_DGLC%NOEVOLVE_SWAV</lname>
+  </compset>
 
   <compset>
-    <alias>I2000Clm60SpMizGs</alias>
+    <alias>I2000Clm60SpMizGswp3Gs</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MIZUROUTE_SGLC_SWAV</lname>
+  </compset>
+  <compset>
+    <alias>I2000Clm60SpMizGs</alias>
+    <lname>2000_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_MIZUROUTE_SGLC_SWAV</lname>
   </compset>
 
   <compset>
@@ -146,11 +154,11 @@
   </compset>
 
   <compset>
-    <alias>I2000Clm60BgcCrop</alias>
+    <alias>I2000Clm60BgcCropGswp3</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60BgcCropCrujra</alias>
+    <alias>I2000Clm60BgcCrop</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
@@ -159,16 +167,16 @@
   </compset>
 
   <compset>
-    <alias>I2000Clm60BgcCropCrujraRsGs</alias>
+    <alias>I2000Clm60BgcCropRsGs</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
 
   <compset>
-    <alias>I2000Clm60Bgc</alias>
+    <alias>I2000Clm60BgcGswp3</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%BGC_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60BgcCrujra</alias>
+    <alias>I2000Clm60Bgc</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%BGC_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
@@ -179,7 +187,7 @@
   </compset>
 
   <compset>
-    <alias>I1850Clm60SpCrujra</alias>
+    <alias>I1850Clm60Sp</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
@@ -199,11 +207,11 @@
 
   <!-- currently needed for CESM remove when no longer needed -->
   <compset>
-    <alias>I1850Clm60BgcCrop</alias>
+    <alias>I1850Clm60BgcCropGswp3</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I1850Clm60BgcCropCrujra</alias>
+    <alias>I1850Clm60BgcCrop</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
@@ -212,21 +220,21 @@
   </compset>
 
   <compset>
-    <alias>I1850Clm60Sp</alias>
+    <alias>I1850Clm60SpGswp3</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
   <compset>
-    <alias>I1850Clm60BgcCropCrujraRsGs</alias>
+    <alias>I1850Clm60BgcCropRsGs</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
 
   <compset>
-    <alias>I1850Clm60Bgc</alias>
+    <alias>I1850Clm60BgcGswp3</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%BGC_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I1850Clm60BgcCrujra</alias>
+    <alias>I1850Clm60Bgc</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%BGC_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
@@ -238,11 +246,11 @@
     <lname>1850_DATM%GSWP3v1_CLM50%BGC-CROP-CMIP6DECK_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I1850Clm60BgcCropCmip6</alias>
+    <alias>I1850Clm60BgcCropGswp3Cmip6</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%BGC-CROP-CMIP6DECK_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I1850Clm60BgcCropCrujraCmip6</alias>
+    <alias>I1850Clm60BgcCropCmip6</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%BGC-CROP-CMIP6DECK_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
@@ -253,11 +261,11 @@
     <lname>1850_DATM%GSWP3v1_CLM50%BGC-CROP-CMIP6WACCMDECK_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I1850Clm60BgcCropCmip6waccm</alias>
+    <alias>I1850Clm60BgcCropGswp3Cmip6waccm</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%BGC-CROP-CMIP6WACCMDECK_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I1850Clm60BgcCropCrujraCmip6waccm</alias>
+    <alias>I1850Clm60BgcCropCmip6waccm</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%BGC-CROP-CMIP6WACCMDECK_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
@@ -290,8 +298,12 @@
 
   <!---I FATES compsets -->
   <compset>
-    <alias>I2000Clm60Fates</alias>
+    <alias>I2000Clm60FatesGswp3</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%FATES_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
+  </compset>
+  <compset>
+    <alias>I2000Clm60Fates</alias>
+    <lname>2000_DATM%CRUJRA2024b_CLM60%FATES_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
     <alias>I2000Clm50Fates</alias>
@@ -302,17 +314,17 @@
     <lname>2000_DATM%CRUv7_CLM50%FATES_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60FatesSpCrujraRsGs</alias>
+    <alias>I2000Clm60FatesSpRsGs</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%FATES-SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60FatesSpCrujra</alias>
+    <alias>I2000Clm60FatesSp</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%FATES-SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
   </compset>
   <compset>
-    <alias>I2000Clm60FatesSpRsGs</alias>
+    <alias>I2000Clm60FatesSpGswp3RsGs</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%FATES-SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
 
@@ -321,11 +333,11 @@
     <lname>2000_DATM%GSWP3v1_CLM50%FATES_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60FatesRsGs</alias>
+    <alias>I2000Clm60FatesGswp3RsGs</alias>
     <lname>2000_DATM%GSWP3v1_CLM60%FATES_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
   <compset>
-    <alias>I2000Clm60FatesCrujraRsGs</alias>
+    <alias>I2000Clm60FatesRsGs</alias>
     <lname>2000_DATM%CRUJRA2024b_CLM60%FATES_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
 
@@ -335,22 +347,22 @@
    </compset>
 
   <compset>
-     <alias>I1850Clm60BgcNoAnthroRtm</alias>
+     <alias>I1850Clm60BgcGswp3NoAnthroRtm</alias>
      <lname>1850_DATM%GSWP3v1_CLM60%BGC-NOANTHRO_SICE_SOCN_RTM_DGLC%NOEVOLVE_SWAV</lname>
    </compset>
   <compset>
-     <alias>I1850Clm60BgcCrujraNoAnthroRtm</alias>
+     <alias>I1850Clm60BgcNoAnthroRtm</alias>
      <lname>1850_DATM%CRUJRA2024b_CLM60%BGC-NOANTHRO_SICE_SOCN_RTM_DGLC%NOEVOLVE_SWAV</lname>
      <science_support grid="f09_t233"/>
      <science_support grid="f09_f09_mt233"/>
    </compset>
 
   <compset>
-     <alias>I1850Clm60SpNoAnthroRtm</alias>
+     <alias>I1850Clm60SpGswp3NoAnthroRtm</alias>
      <lname>1850_DATM%GSWP3v1_CLM60%SP-NOANTHRO_SICE_SOCN_RTM_DGLC%NOEVOLVE_SWAV</lname>
    </compset>
   <compset>
-     <alias>I1850Clm60SpCrujraNoAnthroRtm</alias>
+     <alias>I1850Clm60SpNoAnthroRtm</alias>
      <lname>1850_DATM%CRUJRA2024b_CLM60%SP-NOANTHRO_SICE_SOCN_RTM_DGLC%NOEVOLVE_SWAV</lname>
      <science_support grid="f09_t233"/>
      <science_support grid="f09_f09_mt233"/>
@@ -373,11 +385,11 @@
   </compset>
 
   <compset>
-    <alias>IHistClm60Sp</alias>
+    <alias>IHistClm60SpGswp3</alias>
     <lname>HIST_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>IHistClm60SpCrujra</alias>
+    <alias>IHistClm60Sp</alias>
     <lname>HIST_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
@@ -386,25 +398,29 @@
   </compset>
 
   <compset>
-    <alias>IHistClm60SpRsGs</alias>
+    <alias>IHistClm60SpGswp3RsGs</alias>
     <lname>HIST_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
   <compset>
-    <alias>IHistClm60SpCrujraRsGs</alias>
+    <alias>IHistClm60SpRsGs</alias>
     <lname>HIST_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
 
   <compset>
-    <alias>IHistClm60Bgc</alias>
+    <alias>IHistClm60BgcGswp3</alias>
     <lname>HIST_DATM%GSWP3v1_CLM60%BGC_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
+  </compset>
+  <compset>
+    <alias>IHistClm60Bgc</alias>
+    <lname>HIST_DATM%CRUJRA2024b_CLM60%BGC_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
   <compset>
-    <alias>IHistClm60BgcCrop</alias>
+    <alias>IHistClm60BgcCropGswp3</alias>
     <lname>HIST_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>IHistClm60BgcCropCrujra</alias>
+    <alias>IHistClm60BgcCrop</alias>
     <lname>HIST_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
@@ -448,7 +464,7 @@
     <lname>SSP585_DATM%GSWP3v1_CLM50%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>ISSP585Clm60BgcCropCrujra</alias>
+    <alias>ISSP585Clm60BgcCrop</alias>
     <lname>SSP585_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
@@ -467,7 +483,7 @@
     <lname>SSP245_DATM%GSWP3v1_CLM50%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>ISSP245Clm60BgcCropCrujra</alias>
+    <alias>ISSP245Clm60BgcCrop</alias>
     <lname>SSP245_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
@@ -476,7 +492,7 @@
     <lname>SSP370_DATM%GSWP3v1_CLM50%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>ISSP370Clm60BgcCropCrujra</alias>
+    <alias>ISSP370Clm60BgcCrop</alias>
     <lname>SSP370_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
@@ -497,7 +513,7 @@
 
   <!-- Latest CLM version -->
   <compset>
-    <alias>ISSP585Clm60BgcCrop</alias>
+    <alias>ISSP585Clm60BgcCropGswp3</alias>
     <lname>SSP585_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_MOSART_DGLC%NOEVOLVE_SWAV</lname>
   </compset>
 
@@ -590,26 +606,38 @@
 
   <!-- Latest CLM version -->
   <compset>
-    <alias>I1850Clm60SpG</alias>
+    <alias>I1850Clm60SpGswp3G</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MOSART_CISM2%GRIS-EVOLVE_SWAV</lname>
   </compset>
+  <compset>
+    <alias>I1850Clm60SpG</alias>
+    <lname>1850_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_MOSART_CISM2%GRIS-EVOLVE_SWAV</lname>
+  </compset>
 
   <compset>
-    <alias>I1850Clm60SpGa</alias>
+    <alias>I1850Clm60SpGswp3Ga</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MOSART_CISM2%AIS-EVOLVE_SWAV</lname>
   </compset>
-
   <compset>
-    <alias>I1850Clm60SpGag</alias>
-    <lname>1850_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MOSART_CISM2%AIS-EVOLVE%GRIS-EVOLVE_SWAV</lname>
+    <alias>I1850Clm60SpGa</alias>
+    <lname>1850_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_MOSART_CISM2%AIS-EVOLVE_SWAV</lname>
   </compset>
 
   <compset>
-    <alias>I1850Clm60BgcCropG</alias>
+    <alias>I1850Clm60SpGswp3Gag</alias>
+    <lname>1850_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_MOSART_CISM2%AIS-EVOLVE%GRIS-EVOLVE_SWAV</lname>
+  </compset>
+  <compset>
+    <alias>I1850Clm60SpGag</alias>
+    <lname>1850_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_MOSART_CISM2%AIS-EVOLVE%GRIS-EVOLVE_SWAV</lname>
+  </compset>
+
+  <compset>
+    <alias>I1850Clm60BgcCropGswp3G</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%BGC-CROP_SICE_SOCN_MOSART_CISM2%GRIS-EVOLVE_SWAV</lname>
   </compset>
   <compset>
-    <alias>I1850Clm60BgcCropCrujraG</alias>
+    <alias>I1850Clm60BgcCropG</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_CISM2%GRIS-EVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
@@ -618,7 +646,7 @@
   </compset>
 
   <compset>
-    <alias>IHistClm60BgcCropCrujraG</alias>
+    <alias>IHistClm60BgcCropG</alias>
     <lname>HIST_DATM%CRUJRA2024b_CLM60%BGC-CROP_SICE_SOCN_MOSART_CISM2%GRIS-EVOLVE_SWAV</lname>
     <science_support grid="f09_t233"/>
     <science_support grid="f09_f09_mt233"/>
@@ -633,16 +661,20 @@
   </compset>
 
   <compset>
-    <alias>I1850Clm60SpRsGag</alias>
+    <alias>I1850Clm60SpGswp3RsGag</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_SROF_CISM2%AIS-EVOLVE%GRIS-EVOLVE_SWAV</lname>
+  </compset>
+  <compset>
+    <alias>I1850Clm60SpRsGag</alias>
+    <lname>1850_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_SROF_CISM2%AIS-EVOLVE%GRIS-EVOLVE_SWAV</lname>
   </compset>
 
   <compset>
-    <alias>I1850Clm60SpRsGs</alias>
+    <alias>I1850Clm60SpGswp3RsGs</alias>
     <lname>1850_DATM%GSWP3v1_CLM60%SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
   <compset>
-    <alias>I1850Clm60SpCrujraRsGs</alias>
+    <alias>I1850Clm60SpRsGs</alias>
     <lname>1850_DATM%CRUJRA2024b_CLM60%SP_SICE_SOCN_SROF_SGLC_SWAV</lname>
   </compset>
 
