@@ -1,4 +1,92 @@
 ===============================================================
+Tag name: ctsm5.4.075
+Originator(s): slevis (Samuel Levis,UCAR/TSS, slevis@ucar.edu)
+Date: Wed Dec 23 10:57:42 AM MST 2026
+One-line Summary: Merge claude-bug-fixes tranche 2 to master
+
+Purpose and description of changes
+----------------------------------
+
+Includes these PRs:
+#4358 Lake: subtract the heat used to melt snow (not heatrem) from the top lake layer
+#4348 Fix three MEGAN VOC emission bugs (hash collision, shaded-leaf Cp, leaf-age fractions)
+#4332 Deploy crop grain-fill retranslocated N under FUN
+#4354 Li2024 fire: don’t double-count deforestation fire in fbac
+#4335 Do not till crop patches that have not been sown
+#4351 Fix two methane bugs: compounding unsaturated aerenchyma porosity, double-counted snow/pond resistance
+#4355 NO3 runoff: keep the mixing-zone fraction of the layer straddling depth_runoff_Nloss
+#4361 Peat Fire Bug: Reset accumulators before computing wf2 (top-0.17 m soil water fraction for peat fire)
+
+Bugs fixed
+----------
+List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
+#4358 resolves #4356
+#4348 resolves #4345
+and resolves #4346
+and resolves #4347
+#4332 resolves #4331
+#4354 resolves #4352
+#4335 resolves #4334
+#4351 resolves #4349
+and resolves #4350
+#4355 resolves #4353
+#4361 resolves #4359
+
+Notes of particular relevance for users
+---------------------------------------
+Changes made to namelist defaults (e.g., changed parameter values):
+ - <boreal_peatfire_c        fire_method="li2024crujra" >0.58d-4</boreal_peatfire_c>
+ + <boreal_peatfire_c        fire_method="li2024crujra" >0.50d-4</boreal_peatfire_c>
+
+Contributors:
+samsrabin ekluzek slevis wwieder
+
+Notes of particular relevance for developers:
+---------------------------------------------
+Changes to tests or testing:
+ - New tests in aux_clm:
+ SMS_Ly21_Mmpi-serial.f09_f09_mt233.I1850Clm60SpCrujraRsGs.derecho_intel.clm-f09_Crujra_ptsLakeTahoe_0015Start--clm-nofireemis
+ SMS_D_Ly1_Mmpi-serial.f09_f09_mt233.I1850Clm60SpCrujraRsGs.izumi_nag.clm-f09_Crujra_ptsLakeTahoe_0015Start--clm-nofireemis
+
+ - New unit tests: test_tillage_mults
+
+Testing summary:
+----------------
+
+ [PASS means all tests PASS; OK means tests PASS other than expected fails.]
+
+  build-namelist tests (if CLMBuildNamelist.pm has changed):
+
+    derecho - PASS
+
+  python testing (if python or CIME code has changed; see instructions in python/README.md; document testing done):
+
+    derecho - PASS
+
+  regular tests (aux_clm: https://github.com/ESCOMP/CTSM/wiki/System-Testing-Guide#pre-merge-system-testing):
+
+    derecho ----- OK
+    izumi ------- OK
+
+Answer changes
+--------------
+
+Changes answers relative to baseline: Yes
+
+  Summarize any changes to answers, i.e.,
+    - what code configurations: various
+    - what platforms/compilers: all
+    - nature of change: larger than roundoff, same climate
+
+ See the individual PRs listed above for the effects of each PRs and the tests performed for verification.
+
+Other details
+-------------
+Pull Requests that document the changes (include PR ids):
+ https://github.com/ESCOMP/ctsm/pull/4457
+
+===============================================================
+===============================================================
 Tag name: ctsm5.4.074
 Originator(s): slevis (Samuel Levis,UCAR/TSS, slevis@ucar.edu)
 Date: Thu Dec 17 03:29:33 PM MST 2026
