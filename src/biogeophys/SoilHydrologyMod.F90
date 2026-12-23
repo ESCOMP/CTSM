@@ -984,6 +984,7 @@ contains
           qflx_drain         =>    waterfluxbulk_inst%qflx_drain_col         , & ! Output: [real(r8) (:)   ] sub-surface runoff (mm H2O /s)                    
           qflx_qrgwl         =>    waterfluxbulk_inst%qflx_qrgwl_col         , & ! Output: [real(r8) (:)   ] qflx_surf at glaciers, wetlands, lakes (mm H2O /s)
           qflx_rsub_sat      =>    waterfluxbulk_inst%qflx_rsub_sat_col      , & ! Output: [real(r8) (:)   ] soil saturation excess [mm h2o/s]                 
+          qflx_exfl          =>    waterfluxbulk_inst%qflx_exfl_col          , & ! Output: [real(r8) (:)   ]  exfiltration (mm/s)
           qflx_drain_perched =>    waterfluxbulk_inst%qflx_drain_perched_col , & ! Output: [real(r8) (:)   ] perched wt sub-surface runoff (mm H2O /s)         
 
           h2osoi_liq         =>    waterstatebulk_inst%h2osoi_liq_col        , & ! Output: [real(r8) (:,:) ] liquid water (kg/m2)                            
@@ -1090,7 +1091,7 @@ contains
                 h2osoi_liq(c,k) = h2osoi_liq(c,k) + rsub_top_layer
 
                 if (rsub_top_tot >= 0.) then 
-                   zwt(c) = zwt(c) - rsub_top_layer/eff_porosity(c,k)/1000._r8
+                   zwt(c) = zwt(c) - rsub_top_layer/max(watmin/(dz(c,k)*denh2o),eff_porosity(c,k))/1000._r8
                    exit
                 else
                    zwt(c) = zi(c,k)
@@ -1166,7 +1167,7 @@ contains
                    h2osoi_liq(c,k) = h2osoi_liq(c,k) + rsub_top_layer
 
                    if (rsub_top_tot >= 0.) then 
-                      zwt_perched(c) = zwt_perched(c) - rsub_top_layer/eff_porosity(c,k)/1000._r8
+                      zwt_perched(c) = zwt_perched(c) - rsub_top_layer/max(watmin/(dz(c,k)*denh2o),eff_porosity(c,k))/1000._r8
                       exit
                    else
                       zwt_perched(c) = zi(c,k)
@@ -1331,6 +1332,10 @@ contains
                 qflx_rsub_sat(c)     = xs1(c) / dtime
              endif
           endif
+
+          ! add exfiltration flux to oversaturation flux
+          qflx_rsub_sat(c) = qflx_rsub_sat(c) + qflx_exfl(c)
+          
           ! add in ice check
           xs1(c)          = max(max(h2osoi_ice(c,1),0._r8)-max(0._r8,(pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1))),0._r8)
           h2osoi_ice(c,1) = min(max(0._r8,pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)), h2osoi_ice(c,1))
@@ -1348,7 +1353,7 @@ contains
                 xs(c) = watmin - h2osoi_liq(c,j)
                 ! deepen water table if water is passed from below zwt layer
                 if(j == jwt(c)) then 
-                   zwt(c) = zwt(c) + xs(c)/eff_porosity(c,j)/1000._r8
+                   zwt(c) = zwt(c) + xs(c)/max(watmin/(dz(c,j)*denh2o),eff_porosity(c,j))/1000._r8
                 endif
              else
                 xs(c) = 0._r8
@@ -2516,8 +2521,8 @@ contains
 
           ! add in ice check
           xs1(c) = max(h2osoi_ice(c,1)-(pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)),0._r8)
-          h2osoi_ice(c,1) = min(max(0._r8,pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)), h2osoi_ice(c,1))
           qflx_ice_runoff_xs(c) = xs1(c) / dtime
+          h2osoi_ice(c,1) = h2osoi_ice(c,1) - qflx_ice_runoff_xs(c) * dtime
        end do
 
        ! Limit h2osoi_liq to be greater than or equal to watmin.
@@ -2529,10 +2534,6 @@ contains
              c = filter_hydrologyc(fc)
              if (h2osoi_liq(c,j) < watmin) then
                 xs(c) = watmin - h2osoi_liq(c,j)
-                ! deepen water table if water is passed from below zwt layer
-                if(j == jwt(c)) then 
-                   zwt(c) = zwt(c) + xs(c)/eff_porosity(c,j)/1000._r8
-                endif
              else
                 xs(c) = 0._r8
              end if
