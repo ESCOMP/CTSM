@@ -45,7 +45,7 @@ if $verbose; then
     echo "Running: make fetch-images"
     make fetch-images
 else
-    make fetch-images > /dev/null 2>&1
+    make fetch-images > /dev/null
 fi
 
 if $verbose; then
