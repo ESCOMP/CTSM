@@ -11,7 +11,7 @@ Introduction
 
 This chapter describes the physical parameterizations and numerical implementation of the Community Land Model Urban (CLMU) model as coupled to version 6 of the Community Land Model (CLM6.0). This chapter documents the global implementation of the urban model. Other model versions may exist for specific applications.
 
-Sections :numref:`sec-introduction`–:numref:`sec-hydrology` constitute the description of the urban parameterization when coupled to the Community Atmosphere Model (CAM) or the Community Earth System Model (CESM), while :numref:`sec-offline-mode` describes processes that pertain specifically to the operation of the urban parameterization in offline mode (uncoupled to an atmospheric model). :numref:`sec-evaluation` references efforts to evaluate the urban model. The original model formulation (CLMU4) and some quantitative and qualitative evaluation are also documented in :ref:`Oleson et al. (2010b) <Olesonetal2010b>`, :ref:`Oleson et al. (2008b) <Olesonetal2008b>`, and :ref:`Oleson et al. (2008c) <Olesonetal2008c>`. Note that CLMU and CLM6.0 have some parameterizations in common (e.g., snow and soil temperature and hydrology) and this chapter contains material duplicated from other chapters in this technical note where appropriate. This is done so that users interested in just the urban model do not have to go back and forth between chapters. Note also that much of the material in this chapter is taken directly from the CLMU4 technical note (:ref:`Oleson et al. (2010b) <Olesonetal2010b>`) and updated for developments since that time.
+Sections :numref:`sec-introduction`–:numref:`sec-hydrology` constitute the description of the urban parameterization when coupled to the Community Atmosphere Model (CAM) or the Community Earth System Model (CESM), while :numref:`sec-offline-mode` describes processes that pertain specifically to the operation of the urban parameterization in offline mode (uncoupled to an atmospheric model). :numref:`sec-evaluation` references efforts to evaluate the urban model. The original model formulation (CLMU4) and some quantitative and qualitative evaluation are also documented in :ref:`Oleson et al. (2010b) <Olesonetal2010b>`, :ref:`Oleson et al. (2008b) <Olesonetal2008b>`, and :ref:`Oleson et al. (2008c) <Olesonetal2008c>`. Note that CLMU and CLM6.0 have some parameterizations in common (e.g., snow and soil temperature and hydrology) and this chapter contains material duplicated from other chapters in this technical note where appropriate. This is done so that users interested in just the urban model do not have to go back and forth between chapters. Note also that much of the material in this chapter is taken directly from the CLMU4 technical note (:ref:`Oleson et al. 2010b <Olesonetal2010b>`) and updated for developments since that time.
 
 .. _sec-model-overview:
 
@@ -44,7 +44,7 @@ Characteristics of urban ecosystems and their effects on climate are summarized 
 
 The materials used for the construction of buildings and roads (e.g., dense concrete and asphalt) generally have higher heat capacity and thermal conductivity than some natural surfaces such as dry soils (:ref:`Oke 1987 <oke1987>`). This results in higher thermal admittance and contributes to the ability of urban surfaces to store sensible heat during the day and release it at night. The importance of thermal properties in contributing to differences between urban and rural sites depends on the types of materials used in urban construction, the contrast in thermal admittance between the urban region and surrounding rural environs, and the building geometry which establishes the relative surface area and importance of roof, walls, and canyon floor (:ref:`Oke et al. 1991 <okeetal1991>`).
 
-Energy consumption due to building heating and cooling, manufacturing, transportation, and human metabolism releases waste heat to the urban environment. Such anthropogenic sources of heat can be substantial in some cases and should be accounted for in studies of the urban energy budget. As an extreme example, :ref:`Ichinose et al. (1999) <ichinoseetal1999>` found that the total anthropogenic heat flux in central Tokyo exceeded 400 W m\ :sup:`-2` in daytime and a maximum value of 1590 W m\ :sup:`-2` in winter. The contribution of waste heat sources from building heating and cooling may depend on population density, external climate, and socio-economic factors such as human adaptability and comfort levels, and economic status. The presence of insulation, characterized by low thermal admittance, may reduce the contribution of waste heat from heating and cooling. Waste heat fluxes from transportation have a distinct diurnal cycle due to morning/evening rush hours (:ref:`Sailor and Lu, 2004 <sailorandlu2004>`). Generally, human metabolism contributes less than 5% of total anthropogenic flux in the U.S. (:ref:`Sailor and Lu, 2004 <sailorandlu2004>`).
+Energy consumption due to building heating and cooling, manufacturing, transportation, and human metabolism releases waste heat to the urban environment. Such anthropogenic sources of heat can be substantial in some cases and should be accounted for in studies of the urban energy budget. As an extreme example, :ref:`Ichinose et al. (1999) <ichinoseetal1999>` found that the total anthropogenic heat flux in central Tokyo exceeded 400 W m\ :sup:`-2` in daytime and a maximum value of 1590 W m\ :sup:`-2` in winter. The contribution of waste heat sources from building heating and cooling may depend on population density, external climate, and socio-economic factors such as human adaptability and comfort levels, and economic status. The presence of insulation, characterized by low thermal admittance, may reduce the contribution of waste heat from heating and cooling. Waste heat fluxes from transportation have a distinct diurnal cycle due to morning/evening rush hours (:ref:`Sailor and Lu 2004 <sailorandlu2004>`). Generally, human metabolism contributes less than 5% of total anthropogenic flux in the U.S. (:ref:`Sailor and Lu 2004 <sailorandlu2004>`).
 
 The urban surface is characterized by a preponderance of impervious surfaces, which reduce water storage capacity and surface moisture availability (:ref:`Oke 1982 <oke1982>`). The evapotranspiration flux in urban regions is thus generally lower compared to vegetated surfaces, which may increase surface and air temperatures. On the other hand, vegetated surfaces within urban areas are frequently irrigated (e.g., lawns and parks) resulting in more water availability and higher latent heat fluxes than might be expected from natural vegetation. The presence and amount of vegetated or pervious surfaces can influence the magnitude of the heat island effect (:ref:`Sailor 1995 <sailor1995>`, :ref:`Upmanis et al. 1998 <upmanisetal1998>`, :ref:`Avissar 1996 <avissar1996>`). Impervious surfaces also affect the hydrological cycle by reducing infiltration compared to rural areas, thereby converting more precipitation into surface runoff (:ref:`Oke 1987 <oke1987>`, :ref:`Bonan 2002 <bonan2002>`).
 
@@ -75,23 +75,23 @@ Turbulent [sensible heat (:math:`Q_{H,\, u}` ) and latent heat (:math:`Q_{E,\, u
 
 The heat and moisture fluxes from each surface interact with each other through a bulk air mass that represents air in the urban canopy layer for which specific humidity (:math:`q_{ac}` ) and temperature (:math:`T_{ac}` ) are prognosed (:numref:`sec-heat-and-momentum-fluxes`). We allow the roof to interact directly with the UCL instead of with the atmosphere. This allows for mixing of above-roof air with canyon air. The air temperature can be compared with that from surrounding vegetated/soil (rural) surfaces in the model to ascertain heat island characteristics. As with other landunits, the CLMU is forced either with output from a host atmospheric model (e.g., CAM) or observed forcing (e.g., reanalysis or field observations). The urban model produces sensible, latent heat, and momentum fluxes, emitted longwave, and reflected solar radiation, which are area-averaged with fluxes from non-urban "landunits" (e.g., vegetation, lakes) to supply grid cell averaged fluxes to the atmospheric model.
 
-The version of the urban model that was first released as a component of CLM4.0 is separately described in the urban technical note (:ref:`Oleson et al. (2010b) <Olesonetal2010b>`). The main changes in the urban model from CLM4.0 to CLM4.5 were 1) an expansion of the single urban landunit to up to three landunits per grid cell stratified by urban density types, 2) the number of urban layers for roofs and walls was no longer constrained to be equal to the number of ground layers, 3) space heating and air conditioning (AC) wasteheat factors were set to zero by default so that the user could customize these factors for their own application, 4) the elevation threshold used to eliminate urban areas in the surface dataset creation routines was increased from 2200 meters to 2600 meters, 5) hydrologic and thermal calculations for the pervious road followed CLM4.5 parameterizations.
+The version of the urban model that was first released as a component of CLM4.0 is separately described in the urban technical note (:ref:`Oleson et al. 2010b <Olesonetal2010b>`). The main changes in the urban model from CLM4.0 to CLM4.5 were 1) an expansion of the single urban landunit to up to three landunits per grid cell stratified by urban density types, 2) the number of urban layers for roofs and walls was no longer constrained to be equal to the number of ground layers, 3) space heating and air conditioning (AC) wasteheat factors were set to zero by default so that the user could customize these factors for their own application, 4) the elevation threshold used to eliminate urban areas in the surface dataset creation routines was increased from 2200 meters to 2600 meters, 5) hydrologic and thermal calculations for the pervious road followed CLM4.5 parameterizations.
 
 The main changes in the urban model from CLM4.5 to CLM5.0 were 1) a more sophisticated and realistic building space heating and AC submodel (summarized below) that prognoses interior building air temperature and includes more realistic space heating and AC wasteheat factors, 2) the maximum building temperature (which determines AC demand) was now read in from a file specified from the ``urbantv_streams`` namelist group instead of the surface dataset which allowed for dynamic control of this input variable. The maximum building temperatures that were defined in :ref:`Jackson et al. (2010) <Jacksonetal2010>` are only implemented beginning in year 1950 (thus AC is off in prior years) and AC is turned off in year 2100 (because the buildings are not suitable for AC in some extreme global warming scenarios), 3) the inclusion of an optional updated urban properties dataset and new scenario tool. These features are described in more detail in :ref:`Oleson and Feddema (2020) <OlesonFeddema2020>`. In addition, a module of heat stress indices calculated online in the model that can be used to assess human thermal comfort for rural and urban areas was added. This last development is described and evaluated by :ref:`Buzan et al. (2015) <Buzanetal2015>`.
 
-The main changes in the urban model from CLM5.0 to CLM6.0 are (see below) 1) an explicit AC scheme for the building energy model (BEM) that better captures AC energy flux (:ref:`Li et al. (2024) <Lietal2024a>`), 2) the addition of transient urban capability (annual changes in urban fraction over the course of a simulation) (:ref:`Fang et al. (2026) <Fangetal2026>`), 3) a slightly modified set of urban properties that were an option in CLM5.0 and are now used by default (:ref:`Oleson and Feddema (2020) <OlesonFeddema2020>`), 4) new datasets of urban extent (urban fraction of the grid cell) for 1700-2023 (2024- data expected soon also) based on CMIP7 LUH3 data, 5) an optional (off by default in CLM6.0) parameterization of interior building humidity and dehumidification energy demand (:ref:`Li et al. (2026) <Lietal2026>`).
+The main changes in the urban model from CLM5.0 to CLM6.0 are (see below) 1) an explicit AC scheme for the building energy model (BEM) that better captures AC energy flux (:ref:`Li et al. 2024 <Lietal2024a>`), 2) the addition of transient urban capability (annual changes in urban fraction over the course of a simulation) (:ref:`Fang et al. 2026 <Fangetal2026>`), 3) a slightly modified set of urban properties that were an option in CLM5.0 and are now used by default (:ref:`Oleson and Feddema 2020 <OlesonFeddema2020>`), 4) new datasets of urban extent (urban fraction of the grid cell) for 1700-2023 (2024- data expected soon also) based on CMIP7 LUH3 data, 5) an optional (off by default in CLM6.0) parameterization of interior building humidity and dehumidification energy demand (:ref:`Li et al. 2026 <Lietal2026>`).
 
 The building energy model introduced in :ref:`Oleson and Feddema (2020) <OlesonFeddema2020>` accounts for the conduction of heat through interior surfaces (roof, sunlit and shaded walls, and floors), convection (sensible heat exchange) between interior surfaces and building air, longwave radiation exchange between interior surfaces, and ventilation (natural infiltration and exfiltration). Idealized HAC systems are assumed where the system capacity is infinite and the system supplies the amount of energy needed to keep the indoor air temperature (:math:`T_{iB}`) within maximum and minimum emperatures (:math:`T_{iB,\, \max },\, T_{iB,\, \min }` ), thus explicitly resolving space heating and AC fluxes. Anthropogenic sources of waste heat (:math:`Q_{H,\, waste}` ) from HAC that account for inefficiencies in the heating and AC equipment and from energy lost in the conversion of primary energy sources to end use energy are derived from :ref:`Sivak (2013) <Sivak2013>`. These sources of waste heat are incorporated as modifications to the canyon energy budget.
 
-An explicit AC adoption parameterization for the BEM was developed for CLM6.0 (:ref:`Li et al. (2024) <Lietal2024a>`). An AC adoption parameter is introduced (:math:`p_{AC}` ). The AC flux is first calculated under saturated AC adoption (i.e., :math:`p_{AC}=100%` ). The actual AC flux removed from the indoor air is then scaled based on :math:`p_{AC}` and the waste heat added to the urban canyon due to AC energy use is also scaled by :math:`p_{AC}`. A global, spatially explicit dataset for the AC adoption rate was developed at country- and sub-country-level from sources such as the International Energy Agency (IEA), national surveys, scientific literature, and others.  For use with CLM, the AC adoption parameter was regridded to 0.9° latitude by 1.25° longitude and is read in for each of the three urban density classes using the file specified by the ``urbantv_streams`` namelist group (variables ``p_ac_MD``, ``p_ac_HD``, ``p_ac_TBD``). The maximum building interior temperature is also specified by the file in the ``urbantv_streams`` namelist group and is now considered to be the AC proxy setpoint in the parameterization and is set to 300K for all urban density classes (variables ``tbuildmax_MD``, ``tbuildmax_HD``, ``tbuildmax_TBD``). The explicit AC adoption parameterization in combination with the AC adoption rate dataset significantly improves CLMU's performance in model building AC energy flux, both in magnitude and spatial variability (:ref:`Li et al. (2024) <Lietal2024a>`).
+An explicit AC adoption parameterization for the BEM was developed for CLM6.0 (:ref:`Li et al. 2024 <Lietal2024a>`). An AC adoption parameter is introduced (:math:`p_{AC}` ). The AC flux is first calculated under saturated AC adoption (i.e., :math:`p_{AC}=100%` ). The actual AC flux removed from the indoor air is then scaled based on :math:`p_{AC}` and the waste heat added to the urban canyon due to AC energy use is also scaled by :math:`p_{AC}`. A global, spatially explicit dataset for the AC adoption rate was developed at country- and sub-country-level from sources such as the International Energy Agency (IEA), national surveys, scientific literature, and others.  For use with CLM, the AC adoption parameter was regridded to 0.9° latitude by 1.25° longitude and is read in for each of the three urban density classes using the file specified by the ``urbantv_streams`` namelist group (variables ``p_ac_MD``, ``p_ac_HD``, ``p_ac_TBD``). The maximum building interior temperature is also specified by the file in the ``urbantv_streams`` namelist group and is now considered to be the AC proxy setpoint in the parameterization and is set to 300K for all urban density classes (variables ``tbuildmax_MD``, ``tbuildmax_HD``, ``tbuildmax_TBD``). The explicit AC adoption parameterization in combination with the AC adoption rate dataset significantly improves CLMU's performance in model building AC energy flux, both in magnitude and spatial variability (:ref:`Li et al. 2024 <Lietal2024a>`).
 
 Global urban properties were originally developed by :ref:`Jackson et al. (2010) <Jacksonetal2010>`. For each of 33 distinct regions across the globe and four urban density classes [tall building district (TBD), and high, medium, and low density (HD, MD, LD)], thermal (e.g., heat capacity and thermal conductivity), radiative (e.g., albedo and emissivity) and morphological (e.g., height to width ratio, roof fraction, average building height, and pervious fraction of the canyon floor) properties for roof/wall/road, are provided for each of the density classes. Building interior minimum temperatures are prescribed based on climate and socioeconomic considerations.  As described in :ref:`Oleson and Feddema (2020) <OlesonFeddema2020>` the urban properties dataset in :ref:`Jackson et al. (2010) <Jacksonetal2010>` was modified with respect to wall and roof thermal properties to correct for biases in heat transfer due to layer and building type averaging. Further changes to the dataset reflect the need for scenario development, thus allowing for the creation of hypothetical wall types, and the easier interchange of wall facets.  This slightly modified dataset was an option in CLM5.0 and is now default in CLM6.0.
 
-The "raw" urban properties dataset used by the model is created from the urban properties tool which is available as part of the Toolbox for Human-Earth System Integration & Scaling (THESIS) tool set (https://github.com/NCAR/THESISUrbanPropertiesTool; :ref:`Oleson and Feddema (2020) <OlesonFeddema2020>`). The driver script (``urban_prop.csh``) specifies three input csv files (by default, ``mat_prop.csv``, ``lam_spec.csv``, and ``city_spec.csv``; (:numref:`Figure schematic of THESIS urban properties tool`)) that describe the morphological, radiative, and thermal properties of urban areas, plus the minimum building interior temperature, and generates a global dataset at 0.05° latitude by longitude in NetCDF format. This dataset, when combined with the urban extent data described below, is then ingested into the ``mksurfdata_esmf`` tool to create surface datasets at the desired spatial and temporal resolutions.
+The "raw" urban properties dataset used by the model is created from the urban properties tool which is available as part of the Toolbox for Human-Earth System Integration & Scaling (THESIS) tool set (https://github.com/NCAR/THESISUrbanPropertiesTool; :ref:`Oleson and Feddema 2020 <OlesonFeddema2020>`). The driver script (``urban_prop.csh``) specifies three input csv files (by default, ``mat_prop.csv``, ``lam_spec.csv``, and ``city_spec.csv``; (:numref:`Figure schematic of THESIS urban properties tool`)) that describe the morphological, radiative, and thermal properties of urban areas, plus the minimum building interior temperature, and generates a global dataset at 0.05° latitude by longitude in NetCDF format. This dataset, when combined with the urban extent data described below, is then ingested into the ``mksurfdata_esmf`` tool to create surface datasets at the desired spatial and temporal resolutions.
 
 Urban extent (circa-year 2000), defined for the four density classes, was originally provided by :ref:`Jackson et al. (2010) <Jacksonetal2010>` and derived from LandScan 2004, a population density dataset derived from census data, nighttime lights satellite observations, road proximity, and slope (:ref:`Dobson et al. 2000 <Dobsonetal2000>`). Note that the LD class is not used in CLM because it is highly rural (dominated by vegetation) and better modeled as a vegetated/soil surface. A very small minimum threshold of 0.1% of the grid cell by area is used to resolve urban areas. An elevation threshold of 2600 m is used to eliminate urban areas where the grid cell surface elevation is significantly higher than the elevation the cities are actually at because of the coarse spatial resolution of the model. This prevents overestimates of anthropogenic heating in winter due to unrealistically cold temperatures. This dataset was used for model versions CLM5.0 and earlier.
 
-A more up to date urban extent dataset was derived for use with CLM6.0 from a 0.05° urban landcover projection dataset (:ref:`Gao and O'Neill (2020) <GaoOneill2020>`) as described in :ref:`Fang et al. (2026) <Fangetal2026>` (code and auxiliary datasets available at https://figshare.com/s/4a890655b34498c1d082). The :ref:`Gao and O'Neill (2020) <GaoOneill2020>` dataset provides global urban land cover for 2000-2100 in decadal intervals for a historical baseline (year 2000) and five CMIP6 ScenarioMIP Shared Socioeconomic Pathways (SSPs) at 0.05° resolution (2010-2100). Briefly, because the :ref:`Gao and O'Neill (2020) <GaoOneill2020>` dataset only provides the data as a single urban class, the urban area in each grid cell is partitioned according to the ratio of the density types in that grid cell in the :ref:`Jackson et al. (2010) <Jacksonetal2010>` dataset. The decadal urban data are then linearly interpolated to generate annual urban data from 2015-2100. To provide data prior to 2015, the average urban fraction of the five SSP scenarios was calculated in 2010 and 2015.  Then annual urban fraction from 2000 to 2014 were obtained by interpolating betwen urban fraction in the historical baseline year 2000, and average SSP years 2010 and 2015. Finally, due to a lack of historical data, data for 1850-1999 were simply copied from year 2000 data.  The yearly :ref:`Gao and O'Neill (2020) <GaoOneill2020>` historical and SSP datasets are available for an intermediate model version (CTSM5.3) at 0.05° resolution.
+A more up to date urban extent dataset was derived for use with CLM6.0 from a 0.05° urban landcover projection dataset (:ref:`Gao and O'Neill 2020 <GaoOneill2020>`) as described in :ref:`Fang et al. (2026) <Fangetal2026>` (code and auxiliary datasets available at https://figshare.com/s/4a890655b34498c1d082). The :ref:`Gao and O'Neill (2020) <GaoOneill2020>` dataset provides global urban land cover for 2000-2100 in decadal intervals for a historical baseline (year 2000) and five CMIP6 ScenarioMIP Shared Socioeconomic Pathways (SSPs) at 0.05° resolution (2010-2100). Briefly, because the :ref:`Gao and O'Neill (2020) <GaoOneill2020>` dataset only provides the data as a single urban class, the urban area in each grid cell is partitioned according to the ratio of the density types in that grid cell in the :ref:`Jackson et al. (2010) <Jacksonetal2010>` dataset. The decadal urban data are then linearly interpolated to generate annual urban data from 2015-2100. To provide data prior to 2015, the average urban fraction of the five SSP scenarios was calculated in 2010 and 2015.  Then annual urban fraction from 2000 to 2014 were obtained by interpolating betwen urban fraction in the historical baseline year 2000, and average SSP years 2010 and 2015. Finally, due to a lack of historical data, data for 1850-1999 were simply copied from year 2000 data.  The yearly :ref:`Gao and O'Neill (2020) <GaoOneill2020>` historical and SSP datasets are available for an intermediate model version (CTSM5.3) at 0.05° resolution.
 
 However, it was deemed desirable to create a dataset consistent with CMIP7 landcover change protocols. CMIP7 provides urban fraction at 0.25° resolution for 1700-2023.  Again, since the dataset only provides the data as a single urban class, the urban area in each grid cell is partitioned according to the ratio of the density types in that grid cell in a year 2023 0.25° resolution version of the :ref:`Gao and O'Neill (2020) <GaoOneill2020>` dataset created as described above. An exception is that the TBD class is not allowed before year 1900 as skyscrapers, etc. had not yet begun to be built. In that case, the urban fraction was split proportionally between the HD and MD classes. Datasets for future scenarios, i.e., 2024-, will be created similarly when CMIP7 data is available.
 
@@ -196,7 +196,7 @@ The atmospheric model within CCSM requires fluxes of sensible and latent heat an
 
    :sup:`3`\ These are provided by the atmospheric model but not used by the urban model.
 
-   :sup:`4`\ Density of air (:math:`\rho_{atm}`) (kg m\ :sup:`-3`) is also required but is calculated directly from :math:`\rho_{atm} = \frac{P_{atm} - 0.378e_{atm}}{R_{da}T_{atm}}` where :math:`P_{atm}` is atmospheric pressure (Pa), :math:`e_{atm}` is atmospheric vapor pressure (Pa), :math:`R_{da}` is the gas constant for dry air (J kg\ :sup:`-1` K\ :sup:`-1`) (:numref:`table-physical-constants`), and :math:`T_{atm}` is the atmospheric temperature (K). The atmospheric vapor pressure :math:`e_{atm}` is derived from atmospheric specific humidity :math:`q_{atm}` (kg kg\ :sup:`-1`) as :math:`e_{atm} = \frac{q_{atm}P_{atm}}{0.622 + 0.378q_{atm}}`.
+   :sup:`4`\ Density of air (:math:`\rho_{atm}`) (kg m\ :sup:`-3`) is also required but is calculated directly from :math:`\rho_{atm} = (P_{atm} - 0.378e_{atm})/R_{da}T_{atm}` where :math:`P_{atm}` is atmospheric pressure (Pa), :math:`e_{atm}` is atmospheric vapor pressure (Pa), :math:`R_{da}` is the gas constant for dry air (J kg\ :sup:`-1` K\ :sup:`-1`) (:numref:`table-physical-constants`), and :math:`T_{atm}` is the atmospheric temperature (K). The atmospheric vapor pressure :math:`e_{atm}` is derived from atmospheric specific humidity :math:`q_{atm}` (kg kg\ :sup:`-1`) as :math:`e_{atm} = q_{atm}P_{atm}/(0.622 + 0.378q_{atm})`.
 
    :sup:`5`\ The O\ :sub:`2` partial pressure (Pa) is required but is calculated from molar ratio and the atmospheric pressure :math:`P_{atm}` as :math:`o_{i} =0.209P_{atm}`.
 
@@ -336,7 +336,7 @@ As described in section :numref:`sec-overview_history`, the model requires urban
      - -
      - %
    * - Canyon height to width ratio
-     - :math:`\frac{H}{W}`
+     - :math:`H/W`
      - -
    * - Roof fraction
      - :math:`W_{roof}`
@@ -509,7 +509,7 @@ Physical constants, shared by all of the components in the CCSM, are presented i
      - kg kmol\ :sup:`-1`
    * - Dry air gas constant
      - :math:`R_{da}`
-     - :math:`\frac{R_{gas}}{MW_{da}}`
+     - :math:`R_{gas}/MW_{da}`
      - J K\ :sup:`-1` kg\ :sup:`-1`
    * - Molecular weight of water vapor
      - :math:`MW_{wv}`
@@ -517,7 +517,7 @@ Physical constants, shared by all of the components in the CCSM, are presented i
      - kg kmol\ :sup:`-1`
    * - Water vapor gas constant
      - :math:`R_{wv}`
-     - :math:`\frac{R_{gas}}{MW_{wv}}`
+     - :math:`R_{gas}/MW_{wv}`
      - J K\ :sup:`-1` kg\ :sup:`-1`
    * - Von Karman constant
      - :math:`k`
@@ -608,7 +608,7 @@ where :math:`f_{u,sno}` is the fraction of the urban surface covered with snow w
 .. math::
    :label: eq-0485
 
-   f_{u,sno} = \frac{z_{u,sno}}{0.05} \leq 1
+   f_{u,sno} = \frac{z_{u,sno}}{0.05} \leq 1.
 
 The direct and diffuse "ground" albedos, :math:`\alpha_{g,\Lambda}^{\mu}` and :math:`\alpha_{g,\Lambda}`, where :math:`\Lambda` denotes either the visible (VIS) or near-infrared (NIR) waveband, are provided by the surface dataset (:numref:`table-input-data`), and :math:`z_{u,sno}` is the depth of snow (m) (:numref:`sec-snow`). An estimate of snow albedo is made based on the parameterization of :ref:`Marshall (1989) <marshall1989>` in which albedo depends on solar zenith angle, grain size, and soot content (e.g., as adopted by the Land Surface Model (LSM) (:ref:`Bonan 1996 <bonan1996>`)). Here, however, several simplifying assumptions are made due to uncertainties in how to apply such a parameterization to urban surfaces. A snow grain radius of 100 :math:`\mu m` (new powder snow, aged a few days) and a soot mass fraction of 1.5\ :math:`\times 10^{- 5}` (arrived at by noting that the LSM global soot mass fraction is 5\ :math:`\times 10^{- 6}` and :ref:`Chylek et al. (1987) <chyleketal1987>` observed that soot concentrations in urban snowpacks averaged three times the concentration in rural snowpacks) are assumed. Direct and diffuse albedos are assumed to be equal. This yields :math:`\alpha_{sno,VIS}^{\mu} = \alpha_{sno,VIS} = 0.66` and :math:`\alpha_{sno,NIR}^{\mu} = \alpha_{sno,NIR} = 0.56` which fall about in the middle of the range given by :ref:`Oke (1987) <oke1987>`.
 
@@ -617,89 +617,87 @@ The direct and diffuse "ground" albedos, :math:`\alpha_{g,\Lambda}^{\mu}` and :m
 Incident direct solar radiation
 -------------------------------
 
-Unlike the horizontal roof surface, the direct beam solar radiation received by the walls and the road must be adjusted for orientation and shadowing. The analytical solution given below follows :ref:`Masson (2000) <masson2000>`. First, let :math:`\theta` be the angle between the sun direction and the along-canyon axis and consider the case where the along-canyon axis is perpendicular to the sun direction (:math:`\theta = \frac{\pi}{2}`). In this case, as shown in :numref:`fig-solar-elevation-view`, if the solar zenith angle :math:`\mu` is greater than the critical solar zenith angle :math:`\mu_{0}` (:math:`\mu_{0} = \tan^{- 1}\left( \frac{W}{H} \right)`), the road is in full shade, and the sunlit wall is in partial sun. Conversely, if :math:`\mu` is less than :math:`{\overrightarrow{L}}_{uc} - \left( L_{uc} \uparrow - L_{atm} \downarrow \right) = 0`, the road is in partial sun and the sunlit wall is in full sun. Note that, radiatively, the pervious and impervious road are treated the same, although their albedos are specified separately and may differ (:numref:`table-input-data`).
+Unlike the horizontal roof surface, the direct beam solar radiation received by the walls and the road must be adjusted for orientation and shadowing. The analytical solution given below follows :ref:`Masson (2000) <masson2000>`. First, let :math:`\theta` be the angle between the sun direction and the along-canyon axis and consider the case where the along-canyon axis is perpendicular to the sun direction (:math:`\theta = \pi/2`). In this case, as shown in :numref:`fig-solar-elevation-view`, if the solar zenith angle :math:`\mu` is greater than the critical solar zenith angle :math:`\mu_{0}` (:math:`\mu_{0} = \tan^{- 1}\left( W/H \right)`), the road is in full shade, and the sunlit wall is in partial sun. Conversely, if :math:`\mu` is less than :math:`\mu_{0}`, the road is in partial sun and the sunlit wall is in full sun. Note that, radiatively, the pervious and impervious road are treated the same, although their albedos are specified separately and may differ (:numref:`table-input-data`).
 
-.. figure:: image4.jpeg
+.. figure:: solar_radiation.png
    :width: 5.08274in
    :height: 6.78125in
    :name: fig-solar-elevation-view
 
    Elevation (side) view of direct beam solar radiation incident on urban canyon surfaces for solar zenith angle :math:`\mu > \mu_{0}` (top) and :math:`\mu \leq \mu_{0}` (bottom). :math:`S_{atm} \downarrow_{\Lambda}^{\mu}` is the direct beam incident solar radiation incident on a horizontal surface from the atmosphere. The along-canyon axis is assumed to be perpendicular to the sun direction.
 
-If the direct beam solar radiation received by a horizontal surface (i.e., as received by the roof) is :math:`S_{atm} \downarrow_{\Lambda}^{\mu}`, then the solar radiation on the wall in full illumination (:math:`\mu \leq \mu_{0}`) is :math:`\frac{\left( S_{atm} \downarrow_{\Lambda}^{\mu}\cos i \right)}{\cos\mu}` where :math:`i` is the incidence angle (:numref:`fig-solar-elevation-view`). Since :math:`\cos i = \cos(90 - \mu) = \sin\mu`, the solar radiation on the sunlit wall is
+If the direct beam solar radiation received by a horizontal surface (i.e., as received by the roof) is :math:`S_{atm} \downarrow_{\Lambda}^{\mu}`, then the solar radiation on the wall in full illumination (:math:`\mu \leq \mu_{0}`) is :math:`\left( S_{atm} \downarrow_{\Lambda}^{\mu}\cos i \right)/\cos\mu` where :math:`i` is the incidence angle (:numref:`fig-solar-elevation-view`). Since :math:`\cos i = \cos(90 - \mu) = \sin\mu`, the solar radiation on the sunlit wall is
 
 .. math::
    :label: eq-0105
 
-   S_{sunwall} \downarrow_{\Lambda}^{\mu}\left( \theta = \frac{\pi}{2} \right) = \tan(\mu)S_{atm} \downarrow_{\Lambda}^{\mu} \mu \leq \mu_{0}
+   \begin{array}{lr}
+   S_{sunwall} \downarrow_{\Lambda}^{\mu}\left( \theta = \frac{\pi}{2} \right) = \tan(\mu)S_{atm} \downarrow_{\Lambda}^{\mu} & \mu \leq \mu_{0} \end{array}.
 
-Note that this is twice the radiation received by the wall in :ref:`Masson (2000) <masson2000>` because here we force the other (shaded) wall to receive no solar radiation (:math:`S_{shdwall} \downarrow_{\Lambda}^{\mu} = 0`). In the case of :math:`\mu > \mu_{0}`, the illuminated fraction is :math:`\frac{(H - y)}{H}` and :math:`S_{sunwall} \downarrow_{\Lambda}^{\mu} = \left\lbrack \frac{(H - y)}{H} \right\rbrack\tan\mu S_{atm} \downarrow_{\Lambda}^{\mu}`. Since :math:`\tan\mu = \frac{W}{(H - y)}` this simplifies to
+Note that this is twice the radiation received by the wall in :ref:`Masson (2000) <masson2000>` because here we force the other (shaded) wall to receive no solar radiation (:math:`S_{shdwall} \downarrow_{\Lambda}^{\mu} = 0`). In the case of :math:`\mu > \mu_{0}`, the illuminated fraction is :math:`(H - y)/H` and :math:`S_{sunwall} \downarrow_{\Lambda}^{\mu} = \left\lbrack (H - y)/H \right\rbrack\tan\mu S_{atm} \downarrow_{\Lambda}^{\mu}`. Since :math:`\tan\mu = W/(H - y)` this simplifies to
 
 .. math::
    :label: eq-0106
 
-   S_{sunwall} \downarrow_{\Lambda}^{\mu}\left( \theta = \frac{\pi}{2} \right) = \frac{W}{H}S_{atm} \downarrow_{\Lambda}^{\mu} \mu > \mu_{0}
+   \begin{array}{lr}
+   S_{sunwall} \downarrow_{\Lambda}^{\mu}\left( \theta = \frac{\pi}{2} \right) = \frac{W}{H}S_{atm} \downarrow_{\Lambda}^{\mu} & \mu > \mu_{0} \end{array}.
 
-Since the road is a horizontal surface, :math:`S_{road} \downarrow_{\Lambda}^{\mu} = \left\lbrack \frac{(W - x)}{W} \right\rbrack S_{atm} \downarrow_{\Lambda}^{\mu}` for :math:`\mu \leq \mu_{0}`. Since :math:`x = H\tan\mu`, the direct solar radiation incident on the road (pervious and impervious) is
+Since the road is a horizontal surface, :math:`S_{road} \downarrow_{\Lambda}^{\mu} = \left\lbrack (W - x)/W \right\rbrack S_{atm} \downarrow_{\Lambda}^{\mu}` for :math:`\mu \leq \mu_{0}`. Since :math:`x = H\tan\mu`, the direct solar radiation incident on the road (pervious and impervious) is
 
 
 
 .. math::
    :label: eq-0001
 
-   S_{road} \downarrow_{\Lambda}^{\mu}\left( \theta = \frac{\pi}{2} \right) = \left\{ \begin{aligned}
-   & 0 \mu > \mu_{0} \\
-   & \left( 1 - \frac{H}{W}\tan\mu \right)S_{atm} \downarrow_{\Lambda}^{\mu} \mu \leq \mu_{0}
-   \end{aligned} \right\}
+   S_{road} \downarrow_{\Lambda}^{\mu}\left( \theta = \frac{\pi}{2} \right) = \left\{\begin{array}{lr}
+   0 & \mu > \mu_{0} \\
+   \left( 1 - \frac{H}{W}\tan\mu \right)S_{atm} \downarrow_{\Lambda}^{\mu} & \mu \leq \mu_{0}
+   \end{array} \right\}.
 
-
-Equations :eq:`eq-0105` and :eq:`eq-0106` for the walls and equation :eq:`eq-0001` for the road can now be expanded to account for any canyon orientation (:math:`0 \leq \theta \leq \frac{\pi}{2}`). If :math:`\theta` is the angle between the sun direction and the along-canyon axis (:numref:`fig-solar-plan-view`), then the expression for the incidence angle is now :math:`\cos i = \sin\mu\sin\theta` and equation :eq:`eq-0105` becomes
+Equations :eq:`eq-0105` and :eq:`eq-0106` for the walls and equation :eq:`eq-0001` for the road can now be expanded to account for any canyon orientation (:math:`0 \leq \theta \leq \pi/2`). If :math:`\theta` is the angle between the sun direction and the along-canyon axis (:numref:`fig-solar-plan-view`), then the expression for the incidence angle is now :math:`\cos i = \sin\mu\sin\theta` and equation :eq:`eq-0105` becomes
 
 .. math::
    :label: eq-0107
 
-   S_{sunwall} \downarrow_{\Lambda}^{\mu}(\theta) = \sin\theta\tan\mu S_{atm} \downarrow_{\Lambda}^{\mu} \mu \leq \mu_{0}
+   \begin{array}{lr}
+   S_{sunwall} \downarrow_{\Lambda}^{\mu}(\theta) = \sin\theta\tan\mu S_{atm} \downarrow_{\Lambda}^{\mu} \mu \leq \mu_{0} \end{array}.
 
-.. figure:: image5.jpeg
-   :width: 3.748in
-   :height: 5.0in
+.. figure:: solar_radiation2.png
    :name: fig-solar-plan-view
 
    Plan view of direct beam solar radiation incident on urban canyon surfaces. :math:`S_{atm} \downarrow_{\Lambda}^{\mu}` is the direct beam incident solar radiation incident on a horizontal surface from the atmosphere. :math:`\theta` is the angle between the along-canyon axis and the sun direction.
 
-For the case of :math:`\mu > \mu_{0}`, :math:`S_{sunwall} \downarrow_{\Lambda}^{\mu}(\theta) = \left\lbrack \frac{(H - y)}{H} \right\rbrack\sin\theta\tan\mu S_{atm} \downarrow_{\Lambda}^{\mu}`. However, now :math:`\tan\mu = \frac{\left( \frac{W}{\sin\theta} \right)}{(H - y)}` and thus
+For the case of :math:`\mu > \mu_{0}`, :math:`S_{sunwall} \downarrow_{\Lambda}^{\mu}(\theta) = \left\lbrack (H - y)/H \right\rbrack\sin\theta\tan\mu S_{atm} \downarrow_{\Lambda}^{\mu}`. However, now :math:`\tan\mu = \left( W/\sin\theta \right)/(H - y)` and thus
 
 .. math::
    :label: eq-0108
 
-   S_{sunwall} \downarrow_{\Lambda}^{\mu}(\theta) = \frac{W}{H}S_{atm} \downarrow_{\Lambda}^{\mu} \mu > \mu_{0}
+   \begin{array}{lr}
+   S_{sunwall} \downarrow_{\Lambda}^{\mu}(\theta) = \frac{W}{H}S_{atm} \downarrow_{\Lambda}^{\mu} & \mu > \mu_{0} \end{array}.
 
-Similarly, for the road (:math:`\mu \leq \mu_{0}`), :math:`S_{road} \downarrow_{\Lambda}^{\mu}(\theta) = \left\lbrack \frac{\left( \frac{W}{\sin\theta} - x \right)}{\left( \frac{W}{\sin\theta} \right)} \right\rbrack S_{atm} \downarrow_{\Lambda}^{\mu}` with :math:`x = H\tan\mu` simplifies to
-
-
+Similarly, for the road (:math:`\mu \leq \mu_{0}`), :math:`S_{road} \downarrow_{\Lambda}^{\mu}(\theta) = \left\lbrack \left(W/\sin\theta - x \right)/\left( W/\sin\theta \right) \right\rbrack S_{atm} \downarrow_{\Lambda}^{\mu}` with :math:`x = H\tan\mu` simplifies to
 
 .. math::
    :label: eq-0002
 
-   S_{road} \downarrow_{\Lambda}^{\mu}(\theta) = \left\{ \begin{aligned}
-   & 0 \mu > \mu_{0} \\
-   & \left( 1 - \frac{H}{W}\sin\theta\tan\mu \right)S_{atm} \downarrow_{\Lambda}^{\mu} \mu \leq \mu_{0}
-   \end{aligned} \right\}
-
+   S_{road} \downarrow_{\Lambda}^{\mu}(\theta) = \left\{\begin{array}{lr}
+   0 & \mu > \mu_{0} \\
+   \left( 1 - \frac{H}{W}\sin\theta\tan\mu \right)S_{atm} \downarrow_{\Lambda}^{\mu} & \mu \leq \mu_{0}
+   \end{array}\right\}.
 
 Note that the critical solar zenith angle is now
 
 .. math::
    :label: eq-0109
 
-   \mu_{0} = \tan^{- 1}\left( \frac{\frac{W}{\sin\theta}}{H} \right)
+   \mu_{0} = \tan^{- 1}\left( \frac{\frac{W}{\sin\theta}}{H} \right).
 
-Equations :eq:`eq-0107`, :eq:`eq-0108`, and :eq:`eq-0002` are integrated over all canyon orientations (:math:`0 \leq \theta \leq \frac{\pi}{2}`). The integration is done in two parts, first from :math:`\theta = 0` to :math:`\theta = \theta_{0}`, and second from :math:`\theta = \theta_{0}` to :math:`\theta = \frac{\pi}{2}`, where :math:`\theta_{0}` is the critical canyon orientation for which the road is no longer illuminated. This can be derived from Equation :eq:`eq-0109` and is
+Equations :eq:`eq-0107`, :eq:`eq-0108`, and :eq:`eq-0002` are integrated over all canyon orientations (:math:`0 \leq \theta \leq \pi/2`). The integration is done in two parts, first from :math:`\theta = 0` to :math:`\theta = \theta_{0}`, and second from :math:`\theta = \theta_{0}` to :math:`\theta = \pi/2`, where :math:`\theta_{0}` is the critical canyon orientation for which the road is no longer illuminated. This can be derived from Equation :eq:`eq-0109` and is
 
 .. math::
    :label: eq-0110
 
-   \theta_{0} = \sin^{- 1}\left\lbrack \min\left( \frac{W}{H\tan\mu},1 \right) \right\rbrack
+   \theta_{0} = \sin^{- 1}\left\lbrack \min\left( \frac{W}{H\tan\lbrack\max(\mu,1 \times 10^{- 6})\rbrack},1 \right) \right\rbrack.
 
 The integrations thus are
 
@@ -713,7 +711,7 @@ and
 .. math::
    :label: eq-0112
 
-   S_{road} \downarrow_{\Lambda}^{\mu} = \frac{4}{2\pi}\int_{0}^{\theta_{0}}{\left( 1 - \frac{H}{W}\sin\theta\tan\mu \right)S_{atm} \downarrow_{\Lambda}^{\mu}d\theta}
+   S_{road} \downarrow_{\Lambda}^{\mu} = \frac{4}{2\pi}\int_{0}^{\theta_{0}}{\left( 1 - \frac{H}{W}\sin\theta\tan\mu \right)S_{atm} \downarrow_{\Lambda}^{\mu}d\theta}.
 
 The direct beam solar radiation incident on the roof, walls and road is therefore
 
@@ -735,7 +733,7 @@ The direct beam solar radiation incident on the roof, walls and road is therefor
 .. math::
    :label: eq-0113
 
-   S_{road} \downarrow_{\Lambda}^{\mu} = S_{imprvrd} \downarrow_{\Lambda}^{\mu} = S_{prvrd} \downarrow_{\Lambda}^{\mu} = S_{atm} \downarrow_{\Lambda}^{\mu}\left\lbrack \frac{2\theta_{0}}{\pi} - \frac{2}{\pi}\frac{H}{W}\tan\mu\left( 1 - \cos\theta_{0} \right) \right\rbrack
+   S_{road} \downarrow_{\Lambda}^{\mu} = S_{imprvrd} \downarrow_{\Lambda}^{\mu} = S_{prvrd} \downarrow_{\Lambda}^{\mu} = S_{atm} \downarrow_{\Lambda}^{\mu}\left\lbrack \frac{2\theta_{0}}{\pi} - \frac{2}{\pi}\frac{H}{W}\tan\mu\left( 1 - \cos\theta_{0} \right) \right\rbrack.
 
 The direct incident solar radiation conserves energy as
 
@@ -747,9 +745,9 @@ The direct incident solar radiation conserves energy as
    \begin{split}
    S_{atm} \downarrow_{\Lambda}^{\mu} &= f_{roof}S_{roof} \downarrow_{\Lambda}^{\mu} + \left( 1 - f_{roof} \right) \\
    &\quad \left\lbrack S_{imprvrd} \downarrow_{\Lambda}^{\mu}\left( 1 - f_{prvrd} \right) + S_{prvrd} \downarrow_{\Lambda}^{\mu}f_{prvrd} + \frac{H}{W}\left( S_{sunwall} \downarrow_{\Lambda}^{\mu} + S_{shdwall} \downarrow_{\Lambda}^{\mu} \right) \right\rbrack
-   \end{split}
+   \end{split}.
 
-Note that the factor :math:`\frac{H}{W}` for the sunlit wall and shaded wall converts the flux from watts per meter squared of wall area to watts per meter squared of ground area.
+Note that the factor :math:`H/W` for the sunlit wall and shaded wall converts the flux from watts per meter squared of wall area to watts per meter squared of ground area.
 
 .. _sec-view-factors:
 
@@ -770,40 +768,40 @@ where :math:`F_{ij}` is the view factor. The view factors depend only on the geo
 
    F_{dA_{1} - A_{2}} = \frac{1}{2\pi}\left( \tan^{- 1}\frac{1}{Y} - AY\tan^{- 1}A \right)
 
-where :math:`A = \frac{1}{\sqrt{X^{2} + Y^{2}}}`, :math:`X = \frac{a}{b}`, and :math:`Y = c/b`. Following :ref:`Sakakibara (1996) <sakakibara1996>` and :ref:`Kusaka et al. (2001) <kusakaetal2001>`, for an infinitely long canyon, :math:`b = \infty`, :math:`a = W`, and so the wall-sky view factor at distance :math:`c` from a point on the wall to the canyon top is
+where :math:`A = 1/\sqrt{X^{2} + Y^{2}}`, :math:`X = a/b`, and :math:`Y = c/b`. Following :ref:`Sakakibara (1996) <sakakibara1996>` and :ref:`Kusaka et al. (2001) <kusakaetal2001>`, for an infinitely long canyon, :math:`b = \infty`, :math:`a = W`, and so the wall-sky view factor at distance :math:`c` from a point on the wall to the canyon top is
 
 .. math::
    :label: eq-0116
 
-   \Psi_{wall - sky|c} = \frac{1}{2}\left( 1 - \frac{c}{\sqrt{c^{2} + W^{2}}} \right)
+   \Psi_{wall - sky|c} = \frac{1}{2}\left( 1 - \frac{c}{\sqrt{c^{2} + W^{2}}} \right).
 
 The total wall-sky view factor can be found by integrating the above equation over the height of the wall as
 
 .. math::
    :label: eq-0117
 
-   \Psi_{wall - sky} = \frac{1}{H}\int_{c = 0}^{c = H}{\frac{1}{2}\left( 1 - \frac{c}{\sqrt{c^{2} + W^{2}}} \right)dc} = \frac{\frac{1}{2}\left( \frac{H}{W} + 1 - \sqrt{1 + \left( \frac{H}{W} \right)^{2}} \right)}{\frac{H}{W}}
+   \Psi_{wall - sky} = \frac{1}{H}\int_{c = 0}^{c = H}{\frac{1}{2}\left( 1 - \frac{c}{\sqrt{c^{2} + W^{2}}} \right)dc} = \frac{\frac{1}{2}\left( \frac{H}{W} + 1 - \sqrt{1 + \left( \frac{H}{W} \right)^{2}} \right)}{\frac{H}{W}}.
 
 By the reciprocity rule (:math:`A_{1}F_{A_{1} - A_{2}} = A_{2}F_{A_{2} - A_{1}}`) (:ref:`Sparrow and Cess 1978 <sparrowandcess1978>`), the sky-wall view factor is
 
 .. math::
    :label: eq-0118
 
-   \Psi_{sky - wall} = \frac{H}{W}\Psi_{wall - sky}
+   \Psi_{sky - wall} = \frac{H}{W}\Psi_{wall - sky}.
 
 When applied to equation :eq:`eq-0114` , :math:`\Psi_{sky - wall}` will yield a flux density to the wall in terms of per unit sky area. In the radiation computations detailed below, the diffuse fluxes for the walls are solved in terms of per unit wall area. Dividing equation :eq:`eq-0118` by the height to width ratio converts the view factor to per unit wall area. Thus,
 
 .. math::
    :label: eq-0119
 
-   \Psi_{sky - wall} = \frac{\frac{1}{2}\left( \frac{H}{W} + 1 - \sqrt{1 + \left( \frac{H}{W} \right)^{2}} \right)}{\frac{H}{W}}
+   \Psi_{sky - wall} = \frac{\frac{1}{2}\left( \frac{H}{W} + 1 - \sqrt{1 + \left( \frac{H}{W} \right)^{2}} \right)}{\frac{H}{W}}.
 
 Similarly, the view factor for radiation from the sky to the road and from road to sky can be solved and is
 
 .. math::
    :label: eq-0120
 
-   \Psi_{sky - road} = \frac{W}{W}\Psi_{road - sky} = \Psi_{road - sky} = \sqrt{1 + \left( \frac{H}{W} \right)^{2}} - \frac{H}{W}
+   \Psi_{sky - road} = \frac{W}{W}\Psi_{road - sky} = \Psi_{road - sky} = \sqrt{1 + \left( \frac{H}{W} \right)^{2}} - \frac{H}{W}.
 
 By symmetry,
 
@@ -822,20 +820,16 @@ and the other view factors can be deduced from conservation of energy as
 .. math::
    :label: eq-0121
 
-   \Psi_{wall - wall} = 1 - \Psi_{wall - sky} - \Psi_{wall - road}
+   \Psi_{wall - wall} = 1 - \Psi_{wall - sky} - \Psi_{wall - road}.
 
-The view factors are presented graphically in :numref:`fig-view-factors-hw-ratio` Note that the view factors for radiation from the walls to the other surfaces sum to one (:math:`\Psi_{wall - wall} + \Psi_{wall - road} + \Psi_{wall - sky} = 1`). Similarly, the view factors for radiation from the road to the other surfaces also sum to one (:math:`\Psi_{road - wall} + \Psi_{road - wall} + \Psi_{road - sky} = 1`). As :ref:`Harman et al. (2004) <harmanetal2004>` notes, at low height to width ratios, the road-sky view factor is close to one, the wall-wall view factor is close to zero, and the wall sky view factor is close to one half. However, at these low height to width ratios, the wall area is small compared to the road or sky area, indicating that most of the radiative exchange occurs between the road and sky, as it would for a flat surface. At height to width ratios greater than one, most of the radiative interactions take place between the two walls and the wall and the road. These view factors are consistent with those given by both :ref:`Masson (2000) <masson2000>` and :ref:`Harman et al. (2004) <harmanetal2004>`.
+The view factors are presented graphically in :numref:`fig-view-factors-hw-ratio`. Note that the view factors for radiation from the walls to the other surfaces sum to one (:math:`\Psi_{wall - wall} + \Psi_{wall - road} + \Psi_{wall - sky} = 1`). Similarly, the view factors for radiation from the road to the other surfaces also sum to one (:math:`\Psi_{road - wall} + \Psi_{road - wall} + \Psi_{road - sky} = 1`). As :ref:`Harman et al. (2004) <harmanetal2004>` notes, at low height to width ratios, the road-sky view factor is close to one, the wall-wall view factor is close to zero, and the wall sky view factor is close to one half. However, at these low height to width ratios, the wall area is small compared to the road or sky area, indicating that most of the radiative exchange occurs between the road and sky, as it would for a flat surface. At height to width ratios greater than one, most of the radiative interactions take place between the two walls and the wall and the road. These view factors are consistent with those given by both :ref:`Masson (2000) <masson2000>` and :ref:`Harman et al. (2004) <harmanetal2004>`.
 
-.. figure:: image6.jpeg
-   :width: 3.59171in
-   :height: 4.79167in
+.. figure:: angle_factor.png
    :name: fig-view-factor-schematic
 
    Schematic representation of angle (view) factor between infinitesimal element :math:`dA_{1}` (e.g., a point on the wall) and finite surface :math:`A_{2}` (e.g., the sky) (after :ref:`Sparrow and Cess (1978) <sparrowandcess1978>`).
 
-.. figure:: image7.png
-   :width: 5.0356in
-   :height: 6.5in
+.. figure:: view_factors.png
    :name: fig-view-factors-hw-ratio
 
    View factors as a function of canyon height to width ratio. :math:`\Psi_{road - sky}` is the fraction of radiation reaching the sky from the road, :math:`\Psi_{road - wall}` is the fraction of radiation reaching the wall from the road, :math:`\Psi_{wall - sky}` is the fraction of radiation reaching the sky from the wall, :math:`\Psi_{wall - road}` is the fraction of radiation reaching the road from the wall, and :math:`\Psi_{wall - wall}` is the fraction of radiation reaching the wall from the opposite wall.
@@ -845,27 +839,27 @@ The view factors are presented graphically in :numref:`fig-view-factors-hw-ratio
 Incident diffuse solar radiation
 --------------------------------
 
-The two view factors needed to compute the incident diffuse solar radiation are :math:`\Psi_{sky - road}` (equation :eq:`eq-0119` ) and :math:`\Psi_{sky - wall}` (equation :eq:`eq-0120` ). The diffuse solar radiation incident on roof, walls and road is then
+The two view factors needed to compute the incident diffuse solar radiation are :math:`\Psi_{sky - road}` (equation :eq:`eq-0120` ) and :math:`\Psi_{sky - wall}` (equation :eq:`eq-0119` ). The diffuse solar radiation incident on roof, walls and road is then
 
 .. math::
    :label: eq-0491
 
-   S_{roof} \downarrow_{\Lambda} = S_{atm} \downarrow_{\Lambda}
+   S_{roof} \downarrow_{\Lambda} = S_{atm} \downarrow_{\Lambda},
 
 .. math::
    :label: eq-0492
 
-   S_{imprvrd} \downarrow_{\Lambda} = S_{prvrd} \downarrow_{\Lambda} = S_{atm} \downarrow_{\Lambda}\Psi_{sky - road}
+   S_{imprvrd} \downarrow_{\Lambda} = S_{prvrd} \downarrow_{\Lambda} = S_{atm} \downarrow_{\Lambda}\Psi_{sky - road},
 
 .. math::
    :label: eq-s_shdwall_downlambda
 
-   S_{shdwall} \downarrow_{\Lambda} = S_{atm} \downarrow_{\Lambda}\Psi_{sky - wall}
+   S_{shdwall} \downarrow_{\Lambda} = S_{atm} \downarrow_{\Lambda}\Psi_{sky - wall},
 
 .. math::
    :label: eq-0122
 
-   S_{sunwall} \downarrow_{\Lambda} = S_{atm} \downarrow_{\Lambda}\Psi_{sky - wall}
+   S_{sunwall} \downarrow_{\Lambda} = S_{atm} \downarrow_{\Lambda}\Psi_{sky - wall}.
 
 The diffuse incident solar radiation conserves energy as
 
@@ -877,7 +871,7 @@ The diffuse incident solar radiation conserves energy as
    \begin{split}
    S_{atm} \downarrow_{\Lambda} &= f_{roof}S_{roof} \downarrow_{\Lambda} + \left( 1 - f_{roof} \right) \\
    &\quad \left\lbrack S_{imprvrd} \downarrow_{\Lambda}\left( 1 - f_{prvrd} \right) + S_{prvrd} \downarrow_{\Lambda}f_{prvrd} + \frac{H}{W}\left( S_{sunwall} \downarrow_{\Lambda} + S_{shdwall} \downarrow_{\Lambda} \right) \right\rbrack
-   \end{split}
+   \end{split}.
 
 .. _sec-absorbed-and-reflected-solar-radiatio:
 
@@ -904,7 +898,7 @@ The direct and diffuse net (absorbed) and reflected solar radiation for the roof
 .. math::
    :label: eq-0126
 
-   S_{roof} \uparrow_{\Lambda} = S_{roof} \downarrow_{\Lambda}\left( \alpha_{roof,\Lambda} \right)
+   S_{roof} \uparrow_{\Lambda} = S_{roof} \downarrow_{\Lambda}\left( \alpha_{roof,\Lambda} \right).
 
 The net (absorbed) and reflected solar radiation for walls and road and the reflected solar radiation to the sky are determined numerically by allowing for multiple reflections until a convergence criteria is met to ensure radiation is conserved. The reflected radiation from each urban surface is absorbed and re-reflected by the other urban surfaces. For example, the radiation scattered from the sunlit wall to the road, the shaded wall, and the sky depends on the view factors :math:`\Psi_{wall - road}`, :math:`\Psi_{wall - wall}`, and :math:`\Psi_{wall - sky}`, respectively (:numref:`fig-view-factors-hw-ratio`). The multiple reflections are accounted for in five steps:
 
@@ -1053,45 +1047,37 @@ The initial reflected solar radiation is distributed to sky, walls, and road acc
 
 The direct beam solar radiation absorbed by each urban surface after the :math:`i^{th}` reflection (steps 2 and 3) is
 
-
-
 .. math::
    :label: eq-0005
 
-   {\overrightarrow{S}}_{imprvrd,\Lambda,i}^{\mu} = {\overrightarrow{S}}_{imprvrd,\Lambda,i - 1}^{\mu} +
-   \left( 1 - \alpha_{imprvrd,\Lambda}^{\mu} \right)\left( S_{sunwall - road} \uparrow_{\Lambda,i - 1}^{\mu} + S_{shdwall - road} \uparrow_{\Lambda,i - 1}^{\mu} \right)\frac{H}{W}
-
-
-
-
+   \begin{split}
+   {\overrightarrow{S}}_{imprvrd,\Lambda,i}^{\mu} &= {\overrightarrow{S}}_{imprvrd,\Lambda,i - 1}^{\mu} + \\
+   &\quad \left( 1 - \alpha_{imprvrd,\Lambda}^{\mu} \right)\left( S_{sunwall - road} \uparrow_{\Lambda,i - 1}^{\mu} + S_{shdwall - road} \uparrow_{\Lambda,i - 1}^{\mu} \right)\frac{H}{W}
+   \end{split}
 
 .. math::
    :label: eq-0006
 
-   {\overrightarrow{S}}_{prvrd,\Lambda,i}^{\mu} = {\overrightarrow{S}}_{prvrd,\Lambda,i - 1}^{\mu} +
-   \left( 1 - \alpha_{prvrd,\Lambda}^{\mu} \right)\left( S_{sunwall - road} \uparrow_{\Lambda,i - 1}^{\mu} + S_{shdwall - road} \uparrow_{\Lambda,i - 1}^{\mu} \right)\frac{H}{W}
-
-
-
-
+   \begin{split}
+   {\overrightarrow{S}}_{prvrd,\Lambda,i}^{\mu} &= {\overrightarrow{S}}_{prvrd,\Lambda,i - 1}^{\mu} + \\
+   &\quad \left( 1 - \alpha_{prvrd,\Lambda}^{\mu} \right)\left( S_{sunwall - road} \uparrow_{\Lambda,i - 1}^{\mu} + S_{shdwall - road} \uparrow_{\Lambda,i - 1}^{\mu} \right)\frac{H}{W}
+   \end{split}
 
 .. math::
    :label: eq-0007
 
-   {\overrightarrow{S}}_{sunwall,\Lambda,i}^{\mu} = {\overrightarrow{S}}_{sunwall,\Lambda,i - 1}^{\mu} +
-   \left( 1 - \alpha_{sunwall,\Lambda}^{\mu} \right)\left( \frac{S_{road - sunwall} \uparrow_{\Lambda,i - 1}^{\mu}}{\frac{H}{W}} + S_{shdwall - sunwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)
-
-
-
-
+   \begin{split}
+   {\overrightarrow{S}}_{sunwall,\Lambda,i}^{\mu} &= {\overrightarrow{S}}_{sunwall,\Lambda,i - 1}^{\mu} + \\
+   &\quad \left( 1 - \alpha_{sunwall,\Lambda}^{\mu} \right)\left( \frac{S_{road - sunwall} \uparrow_{\Lambda,i - 1}^{\mu}}{H/W} + S_{shdwall - sunwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)
+   \end{split}
 
 .. math::
    :label: eq-0008
 
-   {\overrightarrow{S}}_{shdwall,\Lambda,i}^{\mu} = {\overrightarrow{S}}_{shdwall,\Lambda,i - 1}^{\mu} +
-   \left( 1 - \alpha_{shdwall,\Lambda}^{\mu} \right)\left( \frac{S_{road - shdwall} \uparrow_{\Lambda,i - 1}^{\mu}}{\frac{H}{W}} + S_{sunwall - shdwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)
-
-
+   \begin{split}
+   {\overrightarrow{S}}_{shdwall,\Lambda,i}^{\mu} &= {\overrightarrow{S}}_{shdwall,\Lambda,i - 1}^{\mu} + \\
+   &\quad \left( 1 - \alpha_{shdwall,\Lambda}^{\mu} \right)\left( \frac{S_{road - shdwall} \uparrow_{\Lambda,i - 1}^{\mu}}{H/W} + S_{sunwall - shdwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)
+   \end{split}
 
 The radiation from the walls to the road (:math:`S_{sunwall - road} \uparrow_{\Lambda,i - 1}^{\mu}`,\ :math:`S_{shdwall - road} \uparrow_{\Lambda,i - 1}^{\mu}`) is in W m\ :sup:`-2` of wall area and must be converted to W m\ :sup:`-2` of road area by multiplying by the height to width ratio. Similarly, the radiation from the road to the walls must be converted from W m\ :sup:`-2` of road area to W m\ :sup:`-2` of wall area by dividing by the height to width ratio. The direct beam solar radiation reflected by each urban surface after the :math:`i^{th}` reflection is distributed to sky, road, and walls (step 4) according to
 
@@ -1167,32 +1153,32 @@ The radiation from the walls to the road (:math:`S_{sunwall - road} \uparrow_{\L
 .. math::
    :label: eq-0150
 
-   S_{sunwall - sky} \uparrow_{\Lambda,i}^{\mu} = \alpha_{sunwall,\Lambda}^{\mu}\left( \frac{S_{road - sunwall} \uparrow_{\Lambda,i - 1}^{\mu}}{\frac{H}{W}} + S_{shdwall - sunwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - sky}
+   S_{sunwall - sky} \uparrow_{\Lambda,i}^{\mu} = \alpha_{sunwall,\Lambda}^{\mu}\left( \frac{S_{road - sunwall} \uparrow_{\Lambda,i - 1}^{\mu}}{H/W} + S_{shdwall - sunwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - sky}
 
 .. math::
    :label: eq-0151
 
-   S_{sunwall - road} \uparrow_{\Lambda,i}^{\mu} = \alpha_{sunwall,\Lambda}^{\mu}\left( \frac{S_{road - sunwall} \uparrow_{\Lambda,i - 1}^{\mu}}{\frac{H}{W}} + S_{shdwall - sunwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - road}
+   S_{sunwall - road} \uparrow_{\Lambda,i}^{\mu} = \alpha_{sunwall,\Lambda}^{\mu}\left( \frac{S_{road - sunwall} \uparrow_{\Lambda,i - 1}^{\mu}}{H/W} + S_{shdwall - sunwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - road}
 
 .. math::
    :label: eq-0152
 
-   S_{sunwall - shdwall} \uparrow_{\Lambda,i}^{\mu} = \alpha_{sunwall,\Lambda}^{\mu}\left( \frac{S_{road - sunwall} \uparrow_{\Lambda,i - 1}^{\mu}}{\frac{H}{W}} + S_{shdwall - sunwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - wall}
+   S_{sunwall - shdwall} \uparrow_{\Lambda,i}^{\mu} = \alpha_{sunwall,\Lambda}^{\mu}\left( \frac{S_{road - sunwall} \uparrow_{\Lambda,i - 1}^{\mu}}{H/W} + S_{shdwall - sunwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - wall}
 
 .. math::
    :label: eq-0153
 
-   S_{shdwall - sky} \uparrow_{\Lambda,i}^{\mu} = \alpha_{shdwall,\Lambda}^{\mu}\left( \frac{S_{road - shdwall} \uparrow_{\Lambda,i - 1}^{\mu}}{\frac{H}{W}} + S_{sunwall - shdwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - sky}
+   S_{shdwall - sky} \uparrow_{\Lambda,i}^{\mu} = \alpha_{shdwall,\Lambda}^{\mu}\left( \frac{S_{road - shdwall} \uparrow_{\Lambda,i - 1}^{\mu}}{H/W} + S_{sunwall - shdwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - sky}
 
 .. math::
    :label: eq-0154
 
-   S_{shdwall - road} \uparrow_{\Lambda,i}^{\mu} = \alpha_{shdwall,\Lambda}^{\mu}\left( \frac{S_{road - shdwall} \uparrow_{\Lambda,i - 1}^{\mu}}{\frac{H}{W}} + S_{sunwall - shdwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - road}
+   S_{shdwall - road} \uparrow_{\Lambda,i}^{\mu} = \alpha_{shdwall,\Lambda}^{\mu}\left( \frac{S_{road - shdwall} \uparrow_{\Lambda,i - 1}^{\mu}}{H/W} + S_{sunwall - shdwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - road}
 
 .. math::
    :label: eq-0155
 
-   S_{shdwall - sunwall} \uparrow_{\Lambda,i}^{\mu} = \alpha_{shdwall,\Lambda}^{\mu}\left( \frac{S_{road - shdwall} \uparrow_{\Lambda,i - 1}^{\mu}}{\frac{H}{W}} + S_{sunwall - shdwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - wall}
+   S_{shdwall - sunwall} \uparrow_{\Lambda,i}^{\mu} = \alpha_{shdwall,\Lambda}^{\mu}\left( \frac{S_{road - shdwall} \uparrow_{\Lambda,i - 1}^{\mu}}{H/W} + S_{sunwall - shdwall} \uparrow_{\Lambda,i - 1}^{\mu} \right)\Psi_{wall - wall}
 
 The reflected solar radiation to the sky is added to the total reflected solar radiation (step 5) for each urban surface as
 
@@ -1216,7 +1202,7 @@ The reflected solar radiation to the sky is added to the total reflected solar r
 
    S_{shdwall} \uparrow_{\Lambda,i + 1}^{\mu} = S_{shdwall} \uparrow_{\Lambda,i - 1}^{\mu} + S_{shdwall - sky} \uparrow_{\Lambda,i}^{\mu}
 
-The system of equations (Equations :eq:`eq-0005`-(2.85)) is iterated for :math:`i = 50` reflections or until the absorption for the :math:`i^{th}` reflection is less than a nominal amount
+The system of equations (Equations :eq:`eq-0005`-:eq:`eq-0159`) is iterated for :math:`i = 50` reflections or until the absorption for the :math:`i^{th}` reflection is less than a nominal amount
 
 .. math::
    :label: eq-0160
@@ -1259,23 +1245,21 @@ The total direct beam and diffuse solar radiation reflected by the urban canyon 
 
 while the total absorbed is
 
-
-
 .. math::
    :label: eq-0015
 
-   {\overrightarrow{S}}_{uc,\Lambda}^{\mu} = {\overrightarrow{S}}_{imprvrd,\Lambda,i = n}^{\mu}\left( 1 - f_{prvrd} \right) + {\overrightarrow{S}}_{prvrd,\Lambda,i = n}^{\mu}f_{prvrd}
-   + \left( {\overrightarrow{S}}_{sunwall,\Lambda,i = n}^{\mu} + {\overrightarrow{S}}_{shdwall,\Lambda,i = n}^{\mu} \right)\frac{H}{W}
-
-
-
+   \begin{split}
+   {\overrightarrow{S}}_{uc,\Lambda}^{\mu} &= {\overrightarrow{S}}_{imprvrd,\Lambda,i = n}^{\mu}\left( 1 - f_{prvrd} \right) + {\overrightarrow{S}}_{prvrd,\Lambda,i = n}^{\mu}f_{prvrd} \\
+   &\quad + \left( {\overrightarrow{S}}_{sunwall,\Lambda,i = n}^{\mu} + {\overrightarrow{S}}_{shdwall,\Lambda,i = n}^{\mu} \right)\frac{H}{W}
+   \end{split}
 
 .. math::
    :label: eq-0016
 
-   {\overrightarrow{S}}_{uc,\Lambda} = {\overrightarrow{S}}_{imprvrd,\Lambda,i = n}\left( 1 - f_{prvrd} \right) + {\overrightarrow{S}}_{prvrd,\Lambda,i = n}f_{prvrd}
-   + \left( {\overrightarrow{S}}_{sunwall,\Lambda,i = n} + {\overrightarrow{S}}_{shdwall,\Lambda,i = n} \right)\frac{H}{W}
-
+   \begin{split}
+   {\overrightarrow{S}}_{uc,\Lambda} &= {\overrightarrow{S}}_{imprvrd,\Lambda,i = n}\left( 1 - f_{prvrd} \right) + {\overrightarrow{S}}_{prvrd,\Lambda,i = n}f_{prvrd} \\
+   &\quad + \left( {\overrightarrow{S}}_{sunwall,\Lambda,i = n} + {\overrightarrow{S}}_{shdwall,\Lambda,i = n} \right)\frac{H}{W}
+   \end{split}
 
 Solar radiation in the urban canyon is conserved as
 
@@ -1319,9 +1303,7 @@ The total absorbed solar radiation for the urban canopy (road, walls, and roof) 
 
 The canyon albedo (excluding the roof albedo) shown in :numref:`fig-canyon-albedo` has the same functional relationships with solar zenith angle and height to width ratio as TEB (:ref:`Masson 2000 <masson2000>`). In general, the direct and diffuse canyon albedo decreases with height to width ratio as more solar radiation is trapped and absorbed within the canyon. The trapping of solar radiation is less effective at larger solar zenith angles. At these large solar zenith angles and small height to width ratio, the albedo increases because the higher albedo walls dominate the radiative exchange.
 
-.. figure:: image9.png
-   :width: 4.61566in
-   :height: 6.0in
+.. figure:: canyon_albedo.png
    :name: fig-canyon-albedo
 
    Direct beam and diffuse albedo of the urban canyon (walls and road) as a function of height to width ratio from 0.1 to 3.0 in increments of 0.1 and solar zenith angles from 0° to 85° in increments of 5°. The atmospheric solar radiation is :math:`S_{atm} \downarrow_{\Lambda}^{\mu} = 400` and :math:`S_{atm} \downarrow_{\Lambda} = 200` W m\ :sup:`-2`.
@@ -1393,211 +1375,211 @@ Similar to albedo, the emissivity of each urban surface is a weighted combinatio
 
    \varepsilon_{u} = \varepsilon_{u}\left( 1 - f_{u,sno} \right) + \varepsilon_{sno}f_{u,sno}
 
-where :math:`\varepsilon_{u}` is the emissivity of :math:`u =` roof, pervious and impervious road (:numref:`table-input-data`), :math:`\varepsilon_{sno} = 0.97` is the emissivity of snow (:ref:`Oleson et al. 2004 <Olesonetal2004>`), and :math:`f_{u,sno}` is the fraction of the urban surface covered with snow (equation :eq:`eq-0485`).
+where :math:`\varepsilon_{u}` is the emissivity of :math:`u =` roof, pervious and impervious road (:numref:`table-input-data`), :math:`\varepsilon_{sno} = 0.97` is the emissivity of snow (section :numref:`Longwave Fluxes`), and :math:`f_{u,sno}` is the fraction of the urban surface covered with snow (equation :eq:`eq-0485`).
 
-As with solar radiation, the longwave interactions within the urban canyon are determined numerically by allowing for multiple reflections until a convergence criteria is met (the absorbed longwave radiation for a given reflection is less than :math:`1 \times 10^{- 3}`). The following equation :eq:`eq-0485` assume that absorptivity equals emissivity.
+As with solar radiation, the longwave interactions within the urban canyon are determined numerically by allowing for multiple reflections until a convergence criteria is met (the absorbed longwave radiation for a given reflection is less than :math:`1 \times 10^{- 3}`). The following equations assume that absorptivity equals emissivity.
 
 The initial reflected (:math:`r`) longwave radiation from each urban surface is
 
 .. math::
    :label: eq-0500
 
-   L_{imprvrd,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{imprvrd} \right)L_{imprvrd} \downarrow
+   L_{imprvrd,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{imprvrd} \right)L_{imprvrd} \downarrow,
 
 .. math::
    :label: eq-0501
 
-   L_{prvrd,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{prvrd} \right)L_{prvrd} \downarrow
+   L_{prvrd,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{prvrd} \right)L_{prvrd} \downarrow,
 
 .. math::
    :label: eq-0167
 
-   L_{road,i = 0}\overset{r}{\uparrow} = L_{imprvrd,i = 0}\overset{r}{\uparrow}\left( 1 - f_{prvrd} \right) + L_{prvrd,i = 0}\overset{r}{\uparrow}f_{prvrd}
+   L_{road,i = 0}\overset{r}{\uparrow} = L_{imprvrd,i = 0}\overset{r}{\uparrow}\left( 1 - f_{prvrd} \right) + L_{prvrd,i = 0}\overset{r}{\uparrow}f_{prvrd},
 
 .. math::
    :label: eq-0502
 
-   L_{sunwall,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{wall} \right)L_{sunwall} \downarrow
+   L_{sunwall,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{wall} \right)L_{sunwall} \downarrow,
 
 .. math::
    :label: eq-0168
 
-   L_{shdwall,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{wall} \right)L_{shdwall} \downarrow
+   L_{shdwall,i = 0}\overset{r}{\uparrow} = \left( 1 - \varepsilon_{wall} \right)L_{shdwall} \downarrow.
 
 The emitted (:math:`e`) longwave radiation from each surface is
 
 .. math::
    :label: eq-0503
 
-   L_{imprvrd}\overset{e}{\uparrow} = \varepsilon_{imprvrd}\sigma\left( T_{imprvrd} \right)^{4}
+   L_{imprvrd}\overset{e}{\uparrow} = \varepsilon_{imprvrd}\sigma\left( T_{imprvrd} \right)^{4},
 
 .. math::
    :label: eq-0504
 
-   L_{prvrd}\overset{e}{\uparrow} = \varepsilon_{prvrd}\sigma\left( T_{prvrd} \right)^{4}
+   L_{prvrd}\overset{e}{\uparrow} = \varepsilon_{prvrd}\sigma\left( T_{prvrd} \right)^{4},
 
 .. math::
    :label: eq-0505
 
-   L_{road}\overset{e}{\uparrow} = \varepsilon_{imprvrd}\sigma\left( T_{imprvrd} \right)^{4}\left( 1 - f_{prvrd} \right) + \varepsilon_{prvrd}\sigma\left( T_{prvrd} \right)^{4}f_{prvrd}
+   L_{road}\overset{e}{\uparrow} = \varepsilon_{imprvrd}\sigma\left( T_{imprvrd} \right)^{4}\left( 1 - f_{prvrd} \right) + \varepsilon_{prvrd}\sigma\left( T_{prvrd} \right)^{4}f_{prvrd},
 
 .. math::
    :label: eq-0506
 
-   L_{sunwall}\overset{e}{\uparrow} = \varepsilon_{wall}\sigma\left( T_{sunwall} \right)^{4}
+   L_{sunwall}\overset{e}{\uparrow} = \varepsilon_{wall}\sigma\left( T_{sunwall} \right)^{4},
 
 .. math::
    :label: eq-0169
 
-   L_{shdwall}\overset{e}{\uparrow} = \varepsilon_{wall}\sigma\left( T_{shdwall} \right)^{4}
+   L_{shdwall}\overset{e}{\uparrow} = \varepsilon_{wall}\sigma\left( T_{shdwall} \right)^{4}.
 
 The initial reflected longwave radiation is distributed to sky, walls, and road according to view factors as
 
 .. math::
    :label: eq-L_imprvrd-sky
 
-   L_{imprvrd - sky,i = 0}\overset{r}{\uparrow} = L_{imprvrd,i = 0}\overset{r}{\uparrow}\Psi_{road - sky}
+   L_{imprvrd - sky,i = 0}\overset{r}{\uparrow} = L_{imprvrd,i = 0}\overset{r}{\uparrow}\Psi_{road - sky},
 
 .. math::
    :label: eq-L_prvrd-sky
 
-   L_{prvrd - sky,i = 0}\overset{r}{\uparrow} = L_{prvrd,i = 0}\overset{r}{\uparrow}\Psi_{road - sky}
+   L_{prvrd - sky,i = 0}\overset{r}{\uparrow} = L_{prvrd,i = 0}\overset{r}{\uparrow}\Psi_{road - sky},
 
 .. math::
    :label: eq-L_road-sunwall
 
-   L_{road - sunwall,i = 0}\overset{r}{\uparrow} = L_{road,i = 0}\overset{r}{\uparrow}\Psi_{road - wall}
+   L_{road - sunwall,i = 0}\overset{r}{\uparrow} = L_{road,i = 0}\overset{r}{\uparrow}\Psi_{road - wall},
 
 .. math::
    :label: eq-L_road-shdwall
 
-   L_{road - shdwall,i = 0}\overset{r}{\uparrow} = L_{road,i = 0}\overset{r}{\uparrow}\Psi_{road - wall}
+   L_{road - shdwall,i = 0}\overset{r}{\uparrow} = L_{road,i = 0}\overset{r}{\uparrow}\Psi_{road - wall},
 
 .. math::
    :label: eq-L_sunwall-sky
 
-   L_{sunwall - sky,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - sky}
+   L_{sunwall - sky,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - sky},
 
 .. math::
    :label: eq-L_sunwall-road
 
-   L_{sunwall - road,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - road}
+   L_{sunwall - road,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - road},
 
 .. math::
    :label: eq-L_sunwall-shdwall_reflected
 
-   L_{sunwall - shdwall,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - wall}
+   L_{sunwall - shdwall,i = 0}\overset{r}{\uparrow} = L_{sunwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - wall},
 
 .. math::
    :label: eq-L_shdwall-sky
 
-   L_{shdwall - sky,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - sky}
+   L_{shdwall - sky,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - sky},
 
 .. math::
    :label: eq-L_shdwall-road
 
-   L_{shdwall - road,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - road}
+   L_{shdwall - road,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - road},
 
 .. math::
    :label: eq-0170
 
-   L_{shdwall - sunwall,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - wall}
+   L_{shdwall - sunwall,i = 0}\overset{r}{\uparrow} = L_{shdwall,i = 0}\overset{r}{\uparrow}\Psi_{wall - wall}.
 
 The emitted longwave radiation is distributed to sky, walls, and road according to view factors as
 
 .. math::
    :label: eq-0507
 
-   L_{imprvrd - sky}\overset{e}{\uparrow} = L_{imprvrd}\overset{e}{\uparrow}\Psi_{road - sky}
+   L_{imprvrd - sky}\overset{e}{\uparrow} = L_{imprvrd}\overset{e}{\uparrow}\Psi_{road - sky},
 
 .. math::
    :label: eq-0508
 
-   L_{prvrd - sky}\overset{e}{\uparrow} = L_{prvrd}\overset{e}{\uparrow}\Psi_{road - sky}
+   L_{prvrd - sky}\overset{e}{\uparrow} = L_{prvrd}\overset{e}{\uparrow}\Psi_{road - sky},
 
 .. math::
    :label: eq-0509
 
-   L_{road - sunwall}\overset{e}{\uparrow} = L_{road}\overset{e}{\uparrow}\Psi_{road - wall}
+   L_{road - sunwall}\overset{e}{\uparrow} = L_{road}\overset{e}{\uparrow}\Psi_{road - wall},
 
 .. math::
    :label: eq-0510
 
-   L_{road - shdwall}\overset{e}{\uparrow} = L_{road}\overset{e}{\uparrow}\Psi_{road - wall}
+   L_{road - shdwall}\overset{e}{\uparrow} = L_{road}\overset{e}{\uparrow}\Psi_{road - wall},
 
 .. math::
    :label: eq-0511
 
-   L_{sunwall - sky}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - sky}
+   L_{sunwall - sky}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - sky},
 
 .. math::
    :label: eq-0512
 
-   L_{sunwall - road}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - road}
+   L_{sunwall - road}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - road},
 
 .. math::
    :label: eq-L_sunwall-shdwall_emitted
 
-   L_{sunwall - shdwall}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - wall}
+   L_{sunwall - shdwall}\overset{e}{\uparrow} = L_{sunwall}\overset{e}{\uparrow}\Psi_{wall - wall},
 
 .. math::
    :label: eq-0513
 
-   L_{shdwall - sky}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - sky}
+   L_{shdwall - sky}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - sky},
 
 .. math::
    :label: eq-0514
 
-   L_{shdwall - road}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - road}
+   L_{shdwall - road}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - road},
 
 .. math::
    :label: eq-0171
 
-   L_{shdwall - sunwall}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - wall}
+   L_{shdwall - sunwall}\overset{e}{\uparrow} = L_{shdwall}\overset{e}{\uparrow}\Psi_{wall - wall}.
 
 The initial absorption (net longwave) (:math:`i = 0`) by each urban surface is
 
 .. math::
    :label: eq-0515
 
-   {\overrightarrow{L}}_{imprvrd,i = 0} = L_{imprvrd}\overset{e}{\uparrow} - \varepsilon_{imprvrd}L_{imprvrd} \downarrow
+   {\overrightarrow{L}}_{imprvrd,i = 0} = L_{imprvrd}\overset{e}{\uparrow} - \varepsilon_{imprvrd}L_{imprvrd} \downarrow,
 
 .. math::
    :label: eq-0516
 
-   {\overrightarrow{L}}_{prvrd,i = 0} = L_{prvrd}\overset{e}{\uparrow} - \varepsilon_{prvrd}L_{prvrd} \downarrow
+   {\overrightarrow{L}}_{prvrd,i = 0} = L_{prvrd}\overset{e}{\uparrow} - \varepsilon_{prvrd}L_{prvrd} \downarrow,
 
 .. math::
    :label: eq-0517
 
-   {\overrightarrow{L}}_{sunwall,i = 0} = L_{sunwall}\overset{e}{\uparrow} - \varepsilon_{wall}L_{sunwall} \downarrow
+   {\overrightarrow{L}}_{sunwall,i = 0} = L_{sunwall}\overset{e}{\uparrow} - \varepsilon_{wall}L_{sunwall} \downarrow,
 
 .. math::
    :label: eq-0172
 
-   {\overrightarrow{L}}_{shdwall,i = 0} = L_{shdwall}\overset{e}{\uparrow} - \varepsilon_{wall}L_{shdwall} \downarrow
+   {\overrightarrow{L}}_{shdwall,i = 0} = L_{shdwall}\overset{e}{\uparrow} - \varepsilon_{wall}L_{shdwall} \downarrow.
 
 The initial emitted plus reflected longwave radiation to the sky is
 
 .. math::
    :label: eq-0518
 
-   L_{imprvrd - sky,i = 0}\overset{}{\uparrow} = L_{imprvrd - sky}\overset{e}{\uparrow} + L_{imprvrd - sky,i = 0}\overset{r}{\uparrow}
+   L_{imprvrd - sky,i = 0}\overset{}{\uparrow} = L_{imprvrd - sky}\overset{e}{\uparrow} + L_{imprvrd - sky,i = 0}\overset{r}{\uparrow},
 
 .. math::
    :label: eq-0519
 
-   L_{prvrd - sky,i = 0}\overset{}{\uparrow} = L_{prvrd - sky}\overset{e}{\uparrow} + L_{prvrd - sky,i = 0}\overset{r}{\uparrow}
+   L_{prvrd - sky,i = 0}\overset{}{\uparrow} = L_{prvrd - sky}\overset{e}{\uparrow} + L_{prvrd - sky,i = 0}\overset{r}{\uparrow},
 
 .. math::
    :label: eq-0520
 
-   L_{sunwall - sky,i = 0}\overset{}{\uparrow} = L_{sunwall - sky}\overset{e}{\uparrow} + L_{sunwall - sky,i = 0}\overset{r}{\uparrow}
+   L_{sunwall - sky,i = 0}\overset{}{\uparrow} = L_{sunwall - sky}\overset{e}{\uparrow} + L_{sunwall - sky,i = 0}\overset{r}{\uparrow},
 
 .. math::
    :label: eq-0173
 
-   L_{shdwall - sky,i = 0}\overset{}{\uparrow} = L_{shdwall - sky}\overset{e}{\uparrow} + L_{shdwall - sky,i = 0}\overset{r}{\uparrow}
+   L_{shdwall - sky,i = 0}\overset{}{\uparrow} = L_{shdwall - sky}\overset{e}{\uparrow} + L_{shdwall - sky,i = 0}\overset{r}{\uparrow}.
 
 The net longwave radiation absorbed by each urban surface after the :math:`i^{th}` reflection is
 
@@ -1609,7 +1591,7 @@ The net longwave radiation absorbed by each urban surface after the :math:`i^{th
    {\overrightarrow{L}}_{imprvrd,i} = \varepsilon_{imprvrd}\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}
+   \end{aligned} \right)\frac{H}{W},
 
 
 .. math::
@@ -1618,31 +1600,31 @@ The net longwave radiation absorbed by each urban surface after the :math:`i^{th
    {\overrightarrow{L}}_{prvrd,i} = \varepsilon_{prvrd}\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}
+   \end{aligned} \right)\frac{H}{W},
 
 
 .. math::
    :label: eq-0021
 
-   {\overrightarrow{L}}_{road,i} = {\overrightarrow{L}}_{imprvrd,i}\left( 1 - f_{prvrd} \right) + {\overrightarrow{L}}_{prvrd,i}f_{prvrd}`
+   {\overrightarrow{L}}_{road,i} = {\overrightarrow{L}}_{imprvrd,i}\left( 1 - f_{prvrd} \right) + {\overrightarrow{L}}_{prvrd,i}f_{prvrd},
 
 
 .. math::
    :label: eq-0022
 
    {\overrightarrow{L}}_{sunwall,i} = \varepsilon_{wall}\left( \begin{aligned}
-   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{shdwall - sunwall,i - 1}\overset{r}{\uparrow} + L_{shdwall - sunwall}\overset{e}{\uparrow}
-   \end{aligned} \right)
+   \end{aligned} \right),
 
 
 .. math::
    :label: eq-0023
 
    {\overrightarrow{L}}_{shdwall,i} = \varepsilon_{wall}\left( \begin{aligned}
-   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{sunwall - shdwall,i - 1}\overset{r}{\uparrow} + L_{sunwall - shdwall}\overset{e}{\uparrow}
-   \end{aligned} \right)
+   \end{aligned} \right).
 
 
 The longwave radiation from each urban surface after the :math:`i^{th}` reflection is distributed to sky, road, and walls according to
@@ -1655,7 +1637,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{imprvrd - sky,i} \uparrow = \left( 1 - \varepsilon_{imprvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - sky}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - sky},
 
 
 
@@ -1665,7 +1647,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{imprvrd - sunwall,i} \uparrow = \left( 1 - \varepsilon_{imprvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall},
 
 
 
@@ -1675,7 +1657,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{imprvrd - shdwall,i} \uparrow = \left( 1 - \varepsilon_{imprvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall},
 
 
 
@@ -1685,7 +1667,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{prvrd - sky,i} \uparrow = \left( 1 - \varepsilon_{prvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - sky}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - sky},
 
 
 
@@ -1695,7 +1677,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{prvrd - sunwall,i} \uparrow = \left( 1 - \varepsilon_{prvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall},
 
 
 
@@ -1705,7 +1687,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    L_{prvrd - shdwall,i} \uparrow = \left( 1 - \varepsilon_{prvrd} \right)\left( \begin{aligned}
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
-   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall}
+   \end{aligned} \right)\frac{H}{W}\Psi_{road - wall},
 
 
 
@@ -1722,7 +1704,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
    \end{aligned} \right)\frac{H}{W}f_{prvrd}
-   \end{aligned} \right\rbrack\Psi_{road - sky}
+   \end{aligned} \right\rbrack\Psi_{road - sky},
 
 
 
@@ -1739,7 +1721,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
    \end{aligned} \right)\frac{H}{W}f_{prvrd}
-   \end{aligned} \right\rbrack\Psi_{road - wall}
+   \end{aligned} \right\rbrack\Psi_{road - wall},
 
 
 
@@ -1756,7 +1738,7 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    & L_{sunwall - road,i - 1}\overset{r}{\uparrow} + L_{sunwall - road}\overset{e}{\uparrow} \\
    & + L_{shdwall - road,i - 1}\overset{r}{\uparrow} + L_{shdwall - road}\overset{e}{\uparrow}
    \end{aligned} \right)\frac{H}{W}f_{prvrd}
-   \end{aligned} \right\rbrack\Psi_{road - wall}
+   \end{aligned} \right\rbrack\Psi_{road - wall},
 
 
 
@@ -1764,9 +1746,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0033
 
    L_{sunwall - sky,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{shdwall - sunwall,i - 1}\overset{r}{\uparrow} + L_{shdwall - sunwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - sky}
+   \end{aligned} \right)\Psi_{wall - sky},
 
 
 
@@ -1774,9 +1756,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0034
 
    L_{sunwall - road,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{shdwall - sunwall,i - 1}\overset{r}{\uparrow} + L_{shdwall - sunwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - road}
+   \end{aligned} \right)\Psi_{wall - road},
 
 
 
@@ -1784,9 +1766,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0035
 
    L_{sunwall - shdwall,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - sunwall,i - 1}\overset{r}{\uparrow} + L_{road - sunwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{shdwall - sunwall,i - 1}\overset{r}{\uparrow} + L_{shdwall - sunwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - wall}
+   \end{aligned} \right)\Psi_{wall - wall},
 
 
 
@@ -1794,9 +1776,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0036
 
    L_{shdwall - sky,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{sunwall - shdwall,i - 1}\overset{r}{\uparrow} + L_{sunwall - shdwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - sky}
+   \end{aligned} \right)\Psi_{wall - sky},
 
 
 
@@ -1804,9 +1786,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0037
 
    L_{shdwall - road,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{sunwall - shdwall,i - 1}\overset{r}{\uparrow} + L_{sunwall - shdwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - road}
+   \end{aligned} \right)\Psi_{wall - road},
 
 
 
@@ -1814,9 +1796,9 @@ The longwave radiation from each urban surface after the :math:`i^{th}` reflecti
    :label: eq-0038
 
    L_{shdwall - sunwall,i} \uparrow = \left( 1 - \varepsilon_{wall} \right)\left( \begin{aligned}
-   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{\frac{H}{W}} \\
+   & \frac{L_{road - shdwall,i - 1}\overset{r}{\uparrow} + L_{road - shdwall}\overset{e}{\uparrow}}{H/W} \\
    & + L_{sunwall - shdwall,i - 1}\overset{r}{\uparrow} + L_{sunwall - shdwall}\overset{e}{\uparrow}
-   \end{aligned} \right)\Psi_{wall - wall}
+   \end{aligned} \right)\Psi_{wall - wall}.
 
 
 Note that the emitted longwave term in equations :eq:`eq-0019`-:eq:`eq-0038` only applies to the first iteration. Subsequent iterations do not include this term, i.e.,
@@ -1827,67 +1809,67 @@ Note that the emitted longwave term in equations :eq:`eq-0019`-:eq:`eq-0038` onl
    :label: eq-0039
 
    \begin{split}
-   L_{road - sunwall}\overset{e}{\uparrow} = L_{road - shdwall}\overset{e}{\uparrow} &= L_{sunwall - road}\overset{e}{\uparrow} = L_{shdwall - road}\overset{e}{\uparrow} \\
+   &L_{road - sunwall}\overset{e}{\uparrow} = L_{road - shdwall}\overset{e}{\uparrow} = L_{sunwall - road}\overset{e}{\uparrow} = L_{shdwall - road}\overset{e}{\uparrow} \\
    &= L_{shdwall - sunwall}\overset{e}{\uparrow} = L_{sunwall - shdwall}\overset{e}{\uparrow} = 0
-   \end{split}
+   \end{split}.
 
 The reflected longwave radiation to the sky is added to the total upward longwave radiation for each urban surface as
 
 .. math::
    :label: eq-L_imprvrd_up
 
-   L_{imprvrd,i + 1} \uparrow = L_{imprvrd,i - 1} \uparrow + L_{imprvrd - sky,i} \uparrow
+   L_{imprvrd,i + 1} \uparrow = L_{imprvrd,i - 1} \uparrow + L_{imprvrd - sky,i} \uparrow,
 
 .. math::
    :label: eq-L_prvrd
 
-   L_{prvrd,i + 1} \uparrow = L_{prvrd,i - 1} \uparrow + L_{prvrd - sky,i} \uparrow
+   L_{prvrd,i + 1} \uparrow = L_{prvrd,i - 1} \uparrow + L_{prvrd - sky,i} \uparrow,
 
 .. math::
    :label: eq-L_sunwall
 
-   L_{sunwall,i + 1} \uparrow = L_{sunwall,i - 1} \uparrow + L_{sunwall - sky,i} \uparrow
+   L_{sunwall,i + 1} \uparrow = L_{sunwall,i - 1} \uparrow + L_{sunwall - sky,i} \uparrow,
 
 .. math::
    :label: eq-0174
 
-   L_{shdwall,i + 1} \uparrow = L_{shdwall,i - 1} \uparrow + L_{shdwall - sky,i} \uparrow
+   L_{shdwall,i + 1} \uparrow = L_{shdwall,i - 1} \uparrow + L_{shdwall - sky,i} \uparrow.
 
 The net longwave at each iteration is added to the total net longwave for each urban surface as
 
 .. math::
    :label: eq-L_imprvrd_net
 
-   {\overrightarrow{L}}_{imprvrd,i + 1} = {\overrightarrow{L}}_{imprvrd,i - 1} + {\overrightarrow{L}}_{imprvrd,i}
+   {\overrightarrow{L}}_{imprvrd,i + 1} = {\overrightarrow{L}}_{imprvrd,i - 1} + {\overrightarrow{L}}_{imprvrd,i},
 
 .. math::
    :label: eq-0521
 
-   {\overrightarrow{L}}_{prvrd,i + 1} = {\overrightarrow{L}}_{prvrd,i - 1} + {\overrightarrow{L}}_{prvrd,i}
+   {\overrightarrow{L}}_{prvrd,i + 1} = {\overrightarrow{L}}_{prvrd,i - 1} + {\overrightarrow{L}}_{prvrd,i},
 
 .. math::
    :label: eq-L_sunwall_net
 
-   {\overrightarrow{L}}_{sunwall,i + 1} = {\overrightarrow{L}}_{sunwall,i - 1} + {\overrightarrow{L}}_{sunwall,i}
+   {\overrightarrow{L}}_{sunwall,i + 1} = {\overrightarrow{L}}_{sunwall,i - 1} + {\overrightarrow{L}}_{sunwall,i},
 
 .. math::
    :label: eq-0175
 
-   {\overrightarrow{L}}_{shdwall,i + 1} = {\overrightarrow{L}}_{shdwall,i - 1} + {\overrightarrow{L}}_{shdwall,i}
+   {\overrightarrow{L}}_{shdwall,i + 1} = {\overrightarrow{L}}_{shdwall,i - 1} + {\overrightarrow{L}}_{shdwall,i}.
 
 The system of equations (equations :eq:`eq-0019`-:eq:`eq-0175`) is iterated for :math:`i = 50` reflections or until the absorption for the :math:`i^{th}` reflection is less than a nominal amount
 
 .. math::
    :label: eq-0176
 
-   \max\left( {\overrightarrow{L}}_{road,i},{\overrightarrow{L}}_{sunwall,i},{\overrightarrow{L}}_{shdwall,i} \right) < 1 \times 10^{- 3}
+   \max\left( {\overrightarrow{L}}_{road,i},{\overrightarrow{L}}_{sunwall,i},{\overrightarrow{L}}_{shdwall,i} \right) < 1 \times 10^{- 3}.
 
 The net longwave radiation for the urban canyon (walls and road) is
 
 .. math::
    :label: eq-0177
 
-   {\overrightarrow{L}}_{uc} = {\overrightarrow{L}}_{imprvrd,n + 1}\left( 1 - f_{prvrd} \right) + {\overrightarrow{L}}_{prvrd,n + 1}f_{prvrd} + \left( {\overrightarrow{L}}_{sunwall,n + 1} + {\overrightarrow{L}}_{shdwall,n + 1} \right)\frac{H}{W}
+   {\overrightarrow{L}}_{uc} = {\overrightarrow{L}}_{imprvrd,n + 1}\left( 1 - f_{prvrd} \right) + {\overrightarrow{L}}_{prvrd,n + 1}f_{prvrd} + \left( {\overrightarrow{L}}_{sunwall,n + 1} + {\overrightarrow{L}}_{shdwall,n + 1} \right)\frac{H}{W},
 
 while the total reflected plus emitted longwave radiation is
 
@@ -1897,7 +1879,7 @@ while the total reflected plus emitted longwave radiation is
    :label: eq-0040
 
    L_{uc} \uparrow = L_{imprvrd,n + 1} \uparrow \left( 1 - f_{prvrd} \right) + L_{prvrd,n + 1} \uparrow f_{prvrd}
-   + \left( L_{sunwall,n + 1} \uparrow + L_{shdwall,n + 1} \uparrow \right)\frac{H}{W}
+   + \left( L_{sunwall,n + 1} \uparrow + L_{shdwall,n + 1} \uparrow \right)\frac{H}{W}.
 
 
 Longwave radiation in the urban canyon is conserved as
@@ -1905,14 +1887,14 @@ Longwave radiation in the urban canyon is conserved as
 .. math::
    :label: eq-0178
 
-   {\overrightarrow{L}}_{uc} - \left( L_{uc} \uparrow - L_{atm} \downarrow \right) = 0
+   {\overrightarrow{L}}_{uc} - \left( L_{uc} \uparrow - L_{atm} \downarrow \right) = 0.
 
 The total net longwave radiation for the urban canopy (road, walls, and roof) is
 
 .. math::
    :label: eq-0179
 
-   \overrightarrow{L} = W_{roof}{\overrightarrow{L}}_{roof} + \left( 1 - W_{roof} \right){\overrightarrow{L}}_{uc}
+   \overrightarrow{L} = W_{roof}{\overrightarrow{L}}_{roof} + \left( 1 - W_{roof} \right){\overrightarrow{L}}_{uc}.
 
 :numref:`fig-net-longwave-radiation` shows the net longwave radiation for urban surfaces for two different emissivity configurations. A positive net longwave means that the outgoing longwave exceeds the incoming longwave from the atmosphere. The net longwave radiation for the roof is independent of height to width ratio and increases with higher emissivity. The net longwave radiation for the road and walls decreases rapidly with increasing height to width ratio as more longwave radiation is trapped within the canyon. The walls have lower net longwave radiation than the road because their sky view factors are smaller. The two walls behave identically with respect to net longwave radiation as long as temperatures are the same. The sum of the net longwave radiation for road, sunlit wall, and shaded wall, after converting the wall fluxes to per unit ground area, is the canyon net longwave radiation. The net longwave radiation for the canyon increases slowly with increasing height to width ratio because of the larger surface area of the walls.
 
@@ -1928,7 +1910,7 @@ The total net longwave radiation for the urban canopy (road, walls, and roof) is
 Solar Zenith Angle
 ------------------
 
-The formulation for solar zenith angle is thoroughly documented in :ref:`Oleson et al. (2010a) <olesonetal2010a>` (see :numref:`sec-saturation-specific-humidity`) and does not differ for urban surfaces.
+The formulation for solar zenith angle is thoroughly documented in section :numref:`Solar Zenith Angle` and does not differ for urban surfaces.
 
 .. _section-2:
 
@@ -2529,7 +2511,7 @@ The UCL air temperature and specific humidity are determined by solving the foll
 
 where :math:`H` is sensible heat flux (W m\ :sup:`-2`) and :math:`T_{g}` is the surface temperature of each urban surface. The term :math:`W_{roof}` is the relative contribution of roof fluxes to the total urban landunit flux (:numref:`table-input-data`). The term :math:`1 - W_{roof}` is then the relative contribution of the canyon to the total urban landunit flux. The term :math:`f_{prvrd}` is the fraction of road that is pervious (:numref:`table-input-data`) and the term :math:`1 - f_{prvrd}` is the fraction of the road that is impervious. Note that the factor :math:`\frac{H}{W}` for the sunwall and shadewall converts the flux from watts per meter squared of surface area to watts per meter squared of ground area.
 
-In :ref:`Oleson et al. (2008b) <olesonetal2008b>`, an additional heat flux :math:`H_{wasteheat}`, the sensible heat flux from waste heat generated by space heating and air conditioning, was included in Equations :eq:`eq-0523`-:eq:`eq-0240` *.* However, if this flux is large enough, the numerical solution may become unstable because of the canopy air has no heat capacity and the heat capacities of the roofs and walls are relatively small. Instead, this heat flux is added to the net heat flux for the canyon floor (:numref:`sec-numerical-solution`).
+In :ref:`Oleson et al. (2008b) <olesonetal2008b>`, an additional heat flux :math:`H_{wasteheat}`, the sensible heat flux from waste heat generated by space heating and air conditioning, was included in Equations :eq:`eq-0523`-:eq:`eq-0240` *.* However, if this flux is large enough, the numerical solution may become unstable because the canopy air has no heat capacity and the heat capacities of the roofs and walls are relatively small. Instead, this heat flux is added to the net heat flux for the canyon floor (:numref:`sec-numerical-solution`).
 
 equation :eq:`eq-0240` can be solved for the UCL air temperature as
 
@@ -2707,42 +2689,42 @@ The partial derivatives of the urban surface fluxes with respect to surface temp
 .. math::
    :label: eq-0251
 
-   \frac{\partial H_{roof}}{\partial T_{g,roof}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{sunwall}}{W_{sunwall}} + \frac{c_{shdwall}}{W_{shdwall}} \right)\frac{c_{roof}}{W_{roof}}}{c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{sunwall}}{W_{sunwall}} + \frac{c_{shdwall}}{W_{shdwall}}}
+   \frac{\partial H_{roof}}{\partial T_{g,roof}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + c_{prvrd} + c_{imprvrd} + c_{sunwall} + c_{shdwall} \right)\frac{c_{roof}}{W_{roof}}}{c_{a}^{h} + c_{roof} + c_{prvrd} + c_{imprvrd} + c_{sunwall} + c_{shdwall}}
 
 .. math::
    :label: eq-0252
 
-   \frac{\partial H_{prvrd}}{\partial T_{g,prvrd}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{sunwall}}{W_{sunwall}} + \frac{c_{shdwall}}{W_{shdwall}} \right)\frac{c_{prvrd}}{W_{prvrd}}}{c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{sunwall}}{W_{sunwall}} + \frac{c_{shdwall}}{W_{shdwall}}}
+   \frac{\partial H_{prvrd}}{\partial T_{g,prvrd}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + c_{roof} + c_{imprvrd} + c_{sunwall} + c_{shdwall} \right)\frac{c_{prvrd}}{W_{prvrd}}}{c_{a}^{h} + c_{roof} + c_{prvrd} + c_{imprvrd} + c_{sunwall} + c_{shdwall}}
 
 .. math::
    :label: eq-0253
 
-   \frac{\partial H_{imprvrd}}{\partial T_{g,imprvrd}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{sunwall}}{W_{sunwall}} + \frac{c_{shdwall}}{W_{shdwall}} \right)\frac{c_{imprvrd}}{W_{imprvrd}}}{c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{sunwall}}{W_{sunwall}} + \frac{c_{shdwall}}{W_{shdwall}}}
+   \frac{\partial H_{imprvrd}}{\partial T_{g,imprvrd}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + c_{roof} + c_{prvrd} + c_{sunwall} + c_{shdwall} \right)\frac{c_{imprvrd}}{W_{imprvrd}}}{c_{a}^{h} + c_{roof} + c_{prvrd} + c_{imprvrd} + c_{sunwall} + c_{shdwall}}
 
 .. math::
    :label: eq-0254
 
-   \frac{\partial H_{sunwall}}{\partial T_{g,sunwall}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{shdwall}}{W_{shdwall}} \right)\frac{c_{sunwall}}{W_{sunwall}}}{c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{sunwall}}{W_{sunwall}} + \frac{c_{shdwall}}{W_{shdwall}}}
+   \frac{\partial H_{sunwall}}{\partial T_{g,sunwall}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + c_{roof} + c_{prvrd} + c_{imprvrd} + c_{shdwall} \right)\frac{c_{sunwall}}{W_{sunwall}}}{c_{a}^{h} + c_{roof} + c_{prvrd} + c_{imprvrd} + c_{sunwall} + c_{shdwall}}
 
 .. math::
    :label: delH_shdwall_delTg_shdwall
 
-   \frac{\partial H_{shdwall}}{\partial T_{g,shdwall}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{sunwall}}{W_{sunwall}} \right)\frac{c_{shdwall}}{W_{shdwall}}}{c_{a}^{h} + \frac{c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{c_{imprvrd}}{W_{imprvrd}} + \frac{c_{sunwall}}{W_{sunwall}} + \frac{c_{shdwall}}{W_{shdwall}}}
+   \frac{\partial H_{shdwall}}{\partial T_{g,shdwall}} = \frac{\rho_{atm}C_{p}\left( c_{a}^{h} + c_{roof} + c_{prvrd} + c_{imprvrd} + c_{sunwall} \right)\frac{c_{shdwall}}{W_{shdwall}}}{c_{a}^{h} + c_{roof} + c_{prvrd} + c_{imprvrd} + c_{sunwall} + c_{shdwall}}
 
 .. math::
    :label: eq-0534
 
-   \frac{\partial E_{roof}}{\partial T_{g,roof}} = \frac{\rho_{atm}\left( c_{a}^{w} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{f_{wet,imprvrd}c_{imprvrd}}{W_{imprvrd}} \right)\frac{f_{wet,roof}c_{roof}}{W_{roof}}}{c_{a}^{w} + \frac{f_{wet,roof}c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{f_{wet,imprvrd}c_{imprvrd}}{W_{imprvrd}}}\frac{dq_{g,roof}}{dT_{g,roof}}
+   \frac{\partial E_{roof}}{\partial T_{g,roof}} = \frac{\rho_{atm}\left( c_{a}^{w} + c_{prvrd} + f_{wet,imprvrd}c_{imprvrd} \right)\frac{f_{wet,roof}c_{roof}}{W_{roof}}}{c_{a}^{w} + f_{wet,roof}c_{roof} + c_{prvrd} + f_{wet,imprvrd}c_{imprvrd}}\frac{dq_{g,roof}}{dT_{g,roof}}
 
 .. math::
    :label: eq-0535
 
-   \frac{\partial E_{prvrd}}{\partial T_{g,prvrd}} = \frac{\rho_{atm}\left( c_{a}^{w} + \frac{f_{wet,roof}c_{roof}}{W_{roof}} + \frac{f_{wet,imprvrd}c_{imprvrd}}{W_{imprvrd}} \right)\frac{c_{prvrd}}{W_{prvrd}}}{c_{a}^{w} + \frac{f_{wet,roof}c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{f_{wet,imprvrd}c_{imprvrd}}{W_{imprvrd}}}\frac{dq_{g,prvrd}}{dT_{g,prvrd}}
+   \frac{\partial E_{prvrd}}{\partial T_{g,prvrd}} = \frac{\rho_{atm}\left( c_{a}^{w} + f_{wet,roof}c_{roof} + f_{wet,imprvrd}c_{imprvrd} \right)\frac{c_{prvrd}}{W_{prvrd}}}{c_{a}^{w} + f_{wet,roof}c_{roof} + c_{prvrd} + f_{wet,imprvrd}c_{imprvrd}}\frac{dq_{g,prvrd}}{dT_{g,prvrd}}
 
 .. math::
    :label: eq-0536
 
-   \frac{\partial E_{imprvrd}}{\partial T_{g,imprvrd}} = \frac{\rho_{atm}\left( c_{a}^{w} + \frac{f_{wet,\mspace{6mu} roof}c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} \right)\frac{f_{wet,imprvrd}c_{imprvrd}}{W_{imprvrd}}}{c_{a}^{w} + \frac{f_{wet,roof}c_{roof}}{W_{roof}} + \frac{c_{prvrd}}{W_{prvrd}} + \frac{f_{wet,imprvrd}c_{imprvrd}}{W_{imprvrd}}}\frac{dq_{g,imprvrd}}{dT_{g,imprvrd}}
+   \frac{\partial E_{imprvrd}}{\partial T_{g,imprvrd}} = \frac{\rho_{atm}\left( c_{a}^{w} + f_{wet,roof}c_{roof} + c_{prvrd} \right)\frac{f_{wet,imprvrd}c_{imprvrd}}{W_{imprvrd}}}{c_{a}^{w} + f_{wet,roof}c_{roof} + c_{prvrd} + f_{wet,imprvrd}c_{imprvrd}}\frac{dq_{g,imprvrd}}{dT_{g,imprvrd}}
 
 .. math::
    :label: eq-0537
@@ -2754,7 +2736,7 @@ The partial derivatives of the urban surface fluxes with respect to surface temp
 
    \frac{\partial E_{shdwall}}{\partial T_{g,shdwall}} = 0
 
-The 2-m air temperature diagnostic is set equal to the UCL air temperature :math:`T_{ac}`\ and the 2-m specific humidity diagnostic is set equal to the UCL specific humidity :math:`q_{ac}`. Relative humidity of the UCL air is
+The 2-m air temperature diagnostic is set equal to the UCL air temperature :math:`T_{ac}` and the 2-m specific humidity diagnostic is set equal to the UCL specific humidity :math:`q_{ac}`. Relative humidity of the UCL air is
 
 .. math::
    :label: eq-0256
@@ -3403,7 +3385,7 @@ This boundary condition yields, for :math:`i = N_{levgrnd}`,
 .. math::
    :label: eq-0306
 
-   r_{i} = T_{i}^{n} + \alpha\frac{\Delta t}{c_{i}\Delta z_{i}}\left( F_{i} - \alpha F_{i - 1} \right)
+   r_{i} = T_{i}^{n} + \frac{\Delta t}{c_{i}\Delta z_{i}}\left( F_{i} - \alpha F_{i - 1} \right)
 
 where
 
@@ -3454,10 +3436,10 @@ The heating or cooling flux applied to the roof, and sunlit and shaded wall is
 .. math::
    :label: eq-0071
 
-   F_{heat} = \left\{ \begin{aligned}
-   & \left| \alpha F_{i = N_{levgrnd}}^{n} + (1 - \alpha)F_{i = N_{levgrnd}}^{n + 1} \right| T_{iB} < T_{\min} \\
-   & 0  T_{iB} \geq T_{\min}\{\}
-   \end{aligned} \middle| \right\}
+   F_{heat} = \left\{\begin{array}{lr}
+   | \alpha F_{i = N_{levgrnd}}^{n} + (1 - \alpha)F_{i = N_{levgrnd}}^{n + 1} | & T_{iB} < T_{\min} \\
+   0  & T_{iB} \geq T_{\min}
+   \end{array} \right\}
 
 
 
@@ -3466,10 +3448,10 @@ The heating or cooling flux applied to the roof, and sunlit and shaded wall is
 .. math::
    :label: eq-0072
 
-   F_{cool} = \left\{ \begin{aligned}
-   & \left| \alpha F_{i = N_{levgrnd}}^{n} + (1 - \alpha)F_{i = N_{levgrnd}}^{n + 1} \right| T_{iB} > T_{\min} \\
-   & 0 T_{iB} \leq T_{\min}\{\}
-   \end{aligned} \right\}
+   F_{cool} = \left\{\begin{array}{lr}
+   | \alpha F_{i = N_{levgrnd}}^{n} + (1 - \alpha)F_{i = N_{levgrnd}}^{n + 1} | & T_{iB} > T_{\max} \\
+   0 & T_{iB} \leq T_{\max}
+   \end{array} \right\}
 
 
 
