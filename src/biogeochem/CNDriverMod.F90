@@ -987,6 +987,10 @@ contains
        end if
        call t_stopf('CNUpdate3')
 
+    else
+       ! CNFireFluxes sets these; without bgc_vegp (e.g., FATES) no CN fire, so empty them
+       num_actfirec = 0
+       num_actfirep = 0
     end if if_bgc_vegp3
     
     if ( use_nguardrail .and. num_bgc_vegp>0 ) then

@@ -1294,8 +1294,11 @@ contains
                        ! reset decomp pools to near zero during exit_spinup to avoid very 
                        ! large and inert soil carbon stocks; note that only pools with spinup factor > 1 
                        ! will be affected, which means that total SOMC and LITC pools will not be set to 0.
-                       if (totvegc_col(c) <= this%totvegcthresh .and. lun%itype(l) /= istcrop) then 
-                         this%decomp_cpools_vr_col(c,j,k) = 0.0_r8
+                       ! totvegc_col is NaN with FATES, so skip this test (nested if: no short-circuit in Fortran)
+                       if (.not. use_fates_bgc) then
+                          if (totvegc_col(c) <= this%totvegcthresh .and. lun%itype(l) /= istcrop) then
+                            this%decomp_cpools_vr_col(c,j,k) = 0.0_r8
+                          endif
                        endif
                     elseif ( abs(m - 1._r8) .gt. 0.000001_r8 .and. enter_spinup) then
                        this%decomp_cpools_vr_col(c,j,k) = this%decomp_cpools_vr_col(c,j,k) * m / &
