@@ -596,6 +596,7 @@ contains
 
          qflx_deficit      =>    waterfluxbulk_inst%qflx_deficit_col    , & ! Input:  [real(r8) (:)   ]  water deficit to keep non-negative liquid water content
          qflx_infl         =>    waterfluxbulk_inst%qflx_infl_col       , & ! Input:  [real(r8) (:)   ]  infiltration (mm H2O /s)                          
+         qflx_exfl         =>    waterfluxbulk_inst%qflx_exfl_col       , & ! Output: [real(r8) (:)   ]  exfiltration (mm/s)
 
          qflx_rootsoi_col  =>    waterfluxbulk_inst%qflx_rootsoi_col    , & ! Output: [real(r8) (:,:) ]  vegetation/soil water exchange (mm H2O/s) (+ = to atm)
          qflx_drain_vr_col =>    waterfluxbulk_inst%qflx_drain_vr_col   , & ! Input:  [real(r8) (:,:) ]  drainage from soil layers due to plant induced
@@ -966,6 +967,13 @@ contains
             endif
          enddo
       enddo
+
+      ! This method does not compute exfiltration, but downstream code (e.g., Drainage)
+      ! uses qflx_exfl, so it must be set
+      do fc = 1, num_hydrologyc
+         c = filter_hydrologyc(fc)
+         qflx_exfl(c) = 0._r8
+      end do
 
     end associate 
          
