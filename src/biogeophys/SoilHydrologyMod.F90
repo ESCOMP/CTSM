@@ -2520,9 +2520,9 @@ contains
           endif
 
           ! add in ice check
-          xs1(c) = max(h2osoi_ice(c,1)-(pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)),0._r8)
+          xs1(c) = max(h2osoi_ice(c,1) - max(0._r8, pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)), 0._r8)
           qflx_ice_runoff_xs(c) = xs1(c) / dtime
-          h2osoi_ice(c,1) = h2osoi_ice(c,1) - qflx_ice_runoff_xs(c) * dtime
+          h2osoi_ice(c,1) = h2osoi_ice(c,1) - xs1(c)
        end do
 
        ! Limit h2osoi_liq to be greater than or equal to watmin.
