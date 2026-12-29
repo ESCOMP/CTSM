@@ -876,10 +876,10 @@ contains
        ptype = patch%itype(p)
        if (lun%itype(l) == istsoil .and. (.not.use_fates.or.use_fates_sp) ) then
           ptype_1indexing = ptype + (1 - natpft_lb)
-          subgrid_weights_diagnostics%pct_nat_pft(g, ptype_1indexing) = patch%wtlunit(p) * 100._r8
+          subgrid_weights_diagnostics%pct_nat_pft(g, ptype_1indexing) = subgrid_weights_diagnostics%pct_nat_pft(g, ptype_1indexing) + patch%wtlunit(p) * 100._r8
        else if (lun%itype(l) == istcrop) then
           ptype_1indexing = ptype + (1 - cft_lb)
-          subgrid_weights_diagnostics%pct_cft(g, ptype_1indexing) = patch%wtlunit(p) * 100._r8
+          subgrid_weights_diagnostics%pct_cft(g, ptype_1indexing) = subgrid_weights_diagnostics%pct_cft(g, ptype_1indexing) + patch%wtlunit(p) * 100._r8
        end if
     end do
 
