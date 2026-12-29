@@ -3863,7 +3863,7 @@ contains
 
     real(r8), parameter :: rho_min = 50._r8      ! wind drift compaction / minimum density [kg/m3]
     real(r8), parameter :: drift_sph = 1.0_r8    ! wind drift compaction / sphericity
-    real(r8), parameter :: mm_per_m = 1000._r8   ! grain size in the mobility index (Vionnet et al. 2012) is in mm
+    real(r8), parameter :: mm_per_m = 1000._r8   ! for conversions between m and mm
 
     character(len=*), parameter :: subname = 'WindDriftCompaction'
     !-----------------------------------------------------------------------
