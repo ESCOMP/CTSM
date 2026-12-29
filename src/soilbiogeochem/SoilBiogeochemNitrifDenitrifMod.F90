@@ -275,6 +275,9 @@ contains
             ! fc_air_frac/watsat(c,j). In that form, it's easier to see its correspondence
             ! to theta_a/theta_s in Riley et al. (2011).
 
+            ! The d_con_g / d_con_w polynomials are in degrees Celsius (as in ch4Mod)
+            t_soisno_c = t_soisno(c,j) - SHR_CONST_TKFRZ
+
             ! use diffusivity calculation including peat
             if (use_lch4) then
 
@@ -305,8 +308,6 @@ contains
                r_min(c,j) = 2 * surface_tension_water / (rho_w * grav * abs(soilpsi(c,j)))
                r_max = 2 * surface_tension_water / (rho_w * grav * 0.1_r8)
                r_psi(c,j) = sqrt(r_min(c,j) * r_max)
-               ! The d_con_g / d_con_w polynomials are in degrees Celsius (as in ch4Mod)
-               t_soisno_c = t_soisno(c,j) - SHR_CONST_TKFRZ
                ratio_diffusivity_water_gas(c,j) = (d_con_g(2,1) + d_con_g(2,2)*t_soisno_c ) * 1.e-4_r8 / &
                     ((d_con_w(2,1) + d_con_w(2,2)*t_soisno_c + d_con_w(2,3)*t_soisno_c**2) * 1.e-9_r8)
 
@@ -401,7 +402,7 @@ contains
             ! to convert to m2/s: We multiply by the temperature-dependent free-air diffusion rate.
             ! NOTE that the coefficients for oxygen are used here; it may be more appropriate to use
             ! coefficients for the gases being dealt with in this subroutine.
-            D0 = (d_con_g(2,1) + d_con_g(2,2)*(t_soisno(c,j) - SHR_CONST_TKFRZ)) * 1.e-4_r8
+            D0 = (d_con_g(2,1) + d_con_g(2,2)*t_soisno_c) * 1.e-4_r8
             diffus(c,j) = diffus(c,j) * D0
 
             ! ratio function (figure 7c)
