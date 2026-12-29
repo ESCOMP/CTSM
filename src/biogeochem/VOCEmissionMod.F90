@@ -200,9 +200,8 @@ contains
        meg_cmp => meg_cmp%next_megcomp
     enddo
 
-    allocate(this%Eopt_out_patch    (begp:endp)) ; this%EOPT_out_patch    (:)   = nan
+    allocate(this%Eopt_out_patch    (begp:endp)) ; this%Eopt_out_patch    (:)   = nan
     allocate(this%topt_out_patch    (begp:endp)) ; this%topt_out_patch    (:)   = nan
-    allocate(this%topt_out_patch    (begp:endp)) ; this%Eopt_out_patch    (:)   = nan
     allocate(this%alpha_out_patch   (begp:endp)) ; this%alpha_out_patch   (:)   = nan
     allocate(this%cp_out_patch      (begp:endp)) ; this%cp_out_patch      (:)   = nan
     allocate(this%para_out_patch    (begp:endp)) ; this%para_out_patch    (:)   = nan
@@ -274,90 +273,94 @@ contains
             avgflag='A', long_name='total VOC flux into atmosphere', &
             ptr_patch=this%vocflx_tot_patch, set_lake=0._r8, set_urb=0._r8, default='inactive')
 
+       ! The MEGAN activity factors, coefficients and PAR below are only defined on
+       ! vegetated soil/crop patches. Set them to spval on special landunits (lake,
+       ! urban, glacier, wetland) so those points are left out of the history average
+       ! rather than averaged in as zeros (#3525). The fluxes above stay 0 there.
        this%gamma_out_patch(begp:endp)   = spval
        call hist_addfld1d (fname='GAMMA', units='non',  &
             avgflag='A', long_name='total gamma for VOC calc', &
-            ptr_patch=this%gamma_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gamma_out_patch, set_spec=spval, default='inactive')
 
        this%gammaL_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAL', units='non',  &
             avgflag='A', long_name='gamma L for VOC calc', &
-            ptr_patch=this%gammaL_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaL_out_patch, set_spec=spval, default='inactive')
 
        this%gammaT_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAT', units='non',  &
             avgflag='A', long_name='gamma T for VOC calc', &
-            ptr_patch=this%gammaT_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaT_out_patch, set_spec=spval, default='inactive')
 
        this%gammaP_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAP', units='non',  &
             avgflag='A', long_name='gamma P for VOC calc', &
-            ptr_patch=this%gammaP_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaP_out_patch, set_spec=spval, default='inactive')
 
        this%gammaA_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAA', units='non',  &
             avgflag='A', long_name='gamma A for VOC calc', &
-            ptr_patch=this%gammaA_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaA_out_patch, set_spec=spval, default='inactive')
 
        this%gammaS_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAS', units='non',  &
             avgflag='A', long_name='gamma S for VOC calc', &
-            ptr_patch=this%gammaS_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaS_out_patch, set_spec=spval, default='inactive')
 
        this%gammaC_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAC', units='non',  &
             avgflag='A', long_name='gamma C for VOC calc', &
-            ptr_patch=this%gammaC_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaC_out_patch, set_spec=spval, default='inactive')
 
        this%EOPT_out_patch(begp:endp) = spval
        call hist_addfld1d (fname='EOPT', units='non',  &
             avgflag='A', long_name='Eopt coefficient for VOC calc', &
-            ptr_patch=this%Eopt_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%Eopt_out_patch, set_spec=spval, default='inactive')
 
        this%topt_out_patch(begp:endp)    = spval
        call hist_addfld1d (fname='TOPT', units='non',  &
             avgflag='A', long_name='topt coefficient for VOC calc', &
-            ptr_patch=this%topt_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%topt_out_patch, set_spec=spval, default='inactive')
 
        this%alpha_out_patch(begp:endp)    = spval
        call hist_addfld1d (fname='ALPHA', units='non',  &
             avgflag='A', long_name='alpha coefficient for VOC calc', &
-            ptr_patch=this%alpha_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%alpha_out_patch, set_spec=spval, default='inactive')
 
        this%cp_out_patch(begp:endp)      = spval
        call hist_addfld1d (fname='currentPatch', units='non',  &
             avgflag='A', long_name='currentPatch coefficient for VOC calc', &
-            ptr_patch=this%cp_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%cp_out_patch, set_spec=spval, default='inactive')
 
        this%paru_out_patch(begp:endp)    = spval
        call hist_addfld1d (fname='PAR_sun', units='umol/m2/s', &
             avgflag='A', long_name='sunlit PAR', &
-            ptr_patch=this%paru_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%paru_out_patch, set_spec=spval, default='inactive')
 
        this%par24u_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='PAR24_sun', units='umol/m2/s', &
             avgflag='A', long_name='sunlit PAR (24 hrs)', &
-            ptr_patch=this%par24u_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%par24u_out_patch, set_spec=spval, default='inactive')
 
        this%par240u_out_patch(begp:endp) = spval
        call hist_addfld1d (fname='PAR240_sun', units='umol/m2/s', &
             avgflag='A', long_name='sunlit PAR (240 hrs)', &
-            ptr_patch=this%par240u_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%par240u_out_patch, set_spec=spval, default='inactive')
 
        this%para_out_patch(begp:endp)    = spval
        call hist_addfld1d (fname='PAR_shade', units='umol/m2/s', &
             avgflag='A', long_name='shade PAR', &
-            ptr_patch=this%para_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%para_out_patch, set_spec=spval, default='inactive')
 
        this%par24a_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='PAR24_shade', units='umol/m2/s', &
             avgflag='A', long_name='shade PAR (24 hrs)', &
-            ptr_patch=this%par24a_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%par24a_out_patch, set_spec=spval, default='inactive')
 
        this%par240a_out_patch(begp:endp) = spval
        call hist_addfld1d (fname='PAR240_shade', units='umol/m2/s', &
             avgflag='A', long_name='shade PAR (240 hrs)', &
-            ptr_patch=this%par240a_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%par240a_out_patch, set_spec=spval, default='inactive')
 
     end if
 

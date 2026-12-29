@@ -8,7 +8,7 @@ Model for Scale Adaptive River Transport (MOSART)
 Overview
 ---------
 
-MOSART is a river transport model designed for applications across local, regional and global scales :ref:`(Li et al., 2013b) <Lietal2013b>`. A major purpose of MOSART is to provide freshwater input for the ocean model in coupled Earth System Models. MOSART also provides an effective way of evaluating and diagnosing the soil hydrology simulated by land surface models through direct comparison of the simulated river flow with observations of natural streamflow at gauging stations :ref:`(Li et al., 2015a)<Lietal2015a>`. Moreover, MOSART provides a modeling framework for representing riverine transport and transformation of energy and biogeochemical fluxes under both natural and human-influenced conditions ( :ref:`(Li et al., 2015b) <Lietal2015b>`.
+MOSART is a river transport model designed for applications across local, regional and global scales :ref:`(Li et al., 2014) <Lietal2014>`. A major purpose of MOSART is to provide freshwater input for the ocean model in coupled Earth System Models. MOSART also provides an effective way of evaluating and diagnosing the soil hydrology simulated by land surface models through direct comparison of the simulated river flow with observations of natural streamflow at gauging stations :ref:`(Li et al., 2015a)<Lietal2015a>`. Moreover, MOSART provides a modeling framework for representing riverine transport and transformation of energy and biogeochemical fluxes under both natural and human-influenced conditions ( :ref:`(Li et al., 2015b) <Lietal2015b>`.
 
 .. _Routing Processes:
 

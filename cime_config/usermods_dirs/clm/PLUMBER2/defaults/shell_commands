@@ -80,3 +80,8 @@ else  # for BGC cases
     echo "" >> user_nl_clm
   fi
 fi
+
+if [[ $compset =~ ^2000 ]]; then
+  echo " ! average year of all 170 PLUMBER2 sites is 2007" >> user_nl_cpl
+  echo "orb_iyear = 2007" >> user_nl_cpl
+fi

@@ -1171,7 +1171,7 @@ contains
                crit = max(road_a_dir(l), sunwall_a_dir(l), shadewall_a_dir(l))
                if (crit < errcrit) exit
             end do
-            if (iter_dir >= n) then
+            if (iter_dir > n) then
                write (iulog,*) 'urban net solar radiation error: no convergence, direct beam'
                write (iulog,*) 'clm model is stopping'
                call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
@@ -1243,7 +1243,7 @@ contains
                crit = max(road_a_dif(l), sunwall_a_dif(l), shadewall_a_dif(l))
                if (crit < errcrit) exit
             end do
-            if (iter_dif >= n) then
+            if (iter_dif > n) then
                write (iulog,*) 'urban net solar radiation error: no convergence, diffuse'
                write (iulog,*) 'clm model is stopping'
                call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
