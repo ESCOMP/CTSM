@@ -161,7 +161,7 @@ contains
     use SoilHydrologyMod     , only : Infiltration, TotalSurfaceRunoff
     use SoilHydrologyMod     , only : UpdateUrbanPonding
     use SoilHydrologyMod     , only : WaterTable, PerchedWaterTable
-    use SoilHydrologyMod     , only : ThetaBasedWaterTable, RenewCondensation
+    use SoilHydrologyMod     , only : ThetaBasedWaterTable, ApplyFrostAndSublimation
     use SoilWaterMovementMod , only : SoilWater
     use SoilWaterRetentionCurveMod, only : soil_water_retention_curve_type
     use SoilWaterMovementMod , only : use_aquifer_layer
@@ -337,8 +337,7 @@ contains
       call UpdateUrbanPonding(bounds, num_urbanc, filter_urbanc, &
            b_waterstate_inst, soilhydrology_inst, b_waterflux_inst)
 
-      call RenewCondensation(bounds, num_hydrologyc, filter_hydrologyc, &
-           num_urbanc, filter_urbanc,&
+      call ApplyFrostAndSublimation(bounds, num_hydrologyc, filter_hydrologyc, &
            soilhydrology_inst, soilstate_inst, &
            b_waterstate_inst, b_waterdiagnostic_inst, b_waterflux_inst)
 

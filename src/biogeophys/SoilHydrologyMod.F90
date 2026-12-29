@@ -55,7 +55,7 @@ module SoilHydrologyMod
   public :: PerchedLateralFlow   ! Calculate lateral flow from perched saturated zone
   public :: ThetaBasedWaterTable ! Calculate water table from soil moisture state
   public :: SubsurfaceLateralFlow ! Calculate subsurface lateral flow from saturated zone
-  public :: RenewCondensation    ! Misc. corrections
+  public :: ApplyFrostAndSublimation    ! Misc. corrections
   public :: CalcIrrigWithdrawals ! Calculate irrigation withdrawals from groundwater by layer
   public :: WithdrawGroundwaterIrrigation   ! Remove groundwater irrigation from unconfined and confined aquifers
   public :: readParams
@@ -203,7 +203,6 @@ contains
   !-----------------------------------------------------------------------
   subroutine AdjustNegativeSoilMoistureEvaporation (bounds, &
        num_hydrologyc, filter_hydrologyc, &
-       !num_nolakec, filter_nolakec, num_nolakep, filter_nolakep, &
        energyflux_inst, &
        waterstatebulk_inst, waterdiagnosticbulk_inst, waterfluxbulk_inst)
     
@@ -281,10 +280,6 @@ contains
                num_modc = num_modc + 1
                filter_modc(num_modc) = c
 
-               if(h2osoi_liq(c,1) < 0._r8) then
-                  write(iulog,*) 'adjusting negative soil moisture ',c,h2osoi_liq(c,1)
-               endif
-               
                new_soil_liquid = watmin
                old_soil_liquid = h2osoi_liq(c,1)               
                flux_adjustment = (new_soil_liquid - old_soil_liquid)/dtime
@@ -464,7 +459,7 @@ contains
           qflx_ev_h2osfc          =>    waterfluxbulk_inst%qflx_ev_h2osfc_col         , & ! Input:  [real(r8) (:)]  evaporation flux from h2osfc (W/m**2) [+ to atm]
           qflx_sat_excess_surf    =>    waterfluxbulk_inst%qflx_sat_excess_surf_col   , & ! Input:  [real(r8) (:)]  surface runoff due to saturated surface (mm H2O /s)
 
-          frac_sno                =>    waterdiagnosticbulk_inst%frac_sno_eff_col          , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow (0 to 1)
+          frac_sno_eff                =>    waterdiagnosticbulk_inst%frac_sno_eff_col          , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow (0 to 1)
           frac_h2osfc             =>    waterdiagnosticbulk_inst%frac_h2osfc_col          & ! Input:  [real(r8) (:)   ]  fraction of ground covered by surface water (0 to 1)
           )
 
@@ -480,7 +475,7 @@ contains
         if (snl(c) >= 0) then
            fsno=0._r8
         else
-           fsno=frac_sno(c)
+           fsno=frac_sno_eff(c)
         endif
         qflx_evap = qflx_liqevap_from_soil(c) - qflx_liqdew_to_soil(c)
 
@@ -2749,12 +2744,13 @@ contains
 
 !#7
    !-----------------------------------------------------------------------
-   subroutine RenewCondensation(bounds, num_hydrologyc, filter_hydrologyc, &
-        num_urbanc, filter_urbanc, soilhydrology_inst, soilstate_inst, &
+   subroutine ApplyFrostAndSublimation(bounds, &
+        num_hydrologyc, filter_hydrologyc, &
+        soilhydrology_inst, soilstate_inst, &
         waterstatebulk_inst, waterdiagnosticbulk_inst, waterfluxbulk_inst) 
      !
      ! !DESCRIPTION:
-     ! Calculate watertable, considering aquifer recharge but no drainage.
+     ! Apply frost and sublimation fluxes.
      !
      ! !USES:
      use column_varcon    , only : icol_roof, icol_road_imperv
@@ -2762,8 +2758,6 @@ contains
      ! !ARGUMENTS:
      type(bounds_type)        , intent(in)    :: bounds  
      integer                  , intent(in)    :: num_hydrologyc       ! number of column soil points in column filter
-     integer                  , intent(in)    :: num_urbanc           ! number of column urban points in column filter
-     integer                  , intent(in)    :: filter_urbanc(:)     ! column filter for urban points
      integer                  , intent(in)    :: filter_hydrologyc(:) ! column filter for soil points
      type(soilhydrology_type) , intent(inout) :: soilhydrology_inst
      type(soilstate_type)     , intent(in)    :: soilstate_inst
@@ -2836,19 +2830,19 @@ contains
           c = filter_modifiedc(fc)
 
           if (h2osoi_ice(c,1) < 0._r8) then
-             write(iulog,*) "ERROR: In RenewCondensation, h2osoi_ice has gone significantly negative"
+             write(iulog,*) "ERROR: In ApplyFrostAndSublimation, h2osoi_ice has gone significantly negative"
              write(iulog,*) "c = ", c
              write(iulog,*) "h2osoi_ice_before_evap = ", h2osoi_ice_before_evap(c)
              write(iulog,*) "h2osoi_ice(c,1)        = ", h2osoi_ice(c,1)
              write(iulog,*) "qflx_solidevap_from_soil*dtime = ", qflx_solidevap_from_soil(c)*dtime
              call endrun(subgrid_index=c, subgrid_level=subgrid_level_column, &
-                  msg="In RenewCondensation, h2osoi_ice has gone significantly negative")
+                  msg="In ApplyFrostAndSublimation, h2osoi_ice has gone significantly negative")
           end if
        end do
 
        end associate
 
-   end subroutine RenewCondensation
+   end subroutine ApplyFrostAndSublimation
 !#8
    !-----------------------------------------------------------------------
    subroutine CalcIrrigWithdrawals(bounds, &
