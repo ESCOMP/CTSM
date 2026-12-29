@@ -423,7 +423,7 @@ contains
 
     this%frac_sno_fluxes_col(begc:endc) = spval
     call hist_addfld1d ( &
-         fname=this%info%fname('FSNO_FLUXES'),  &
+         fname=this%info%fname('FSNO_EFF'),  &
          units='unitless',  &
          avgflag='A', &
          long_name=this%info%lname('fraction of ground covered by snow for heat flux calculations (0 to 1)'), &
