@@ -6,10 +6,8 @@ module UrbanFluxesMod
   !
   ! !USES:
   use shr_kind_mod         , only : r8 => shr_kind_r8
-  use shr_sys_mod          , only : shr_sys_flush 
   use shr_log_mod          , only : errMsg => shr_log_errMsg
   use decompMod            , only : bounds_type, subgrid_level_landunit
-  use clm_varpar           , only : numrad
   use clm_varctl           , only : iulog
   use abortutils           , only : endrun  
   use UrbanParamsType      , only : urbanparams_type
@@ -25,7 +23,6 @@ module UrbanFluxesMod
   use WaterFluxBulkType        , only : waterfluxbulk_type
   use Wateratm2lndBulkType        , only : wateratm2lndbulk_type
   use HumanIndexMod        , only : humanindex_type
-  use GridcellType         , only : grc                
   use LandunitType         , only : lun                
   use ColumnType           , only : col                
   use PatchType            , only : patch                
@@ -88,14 +85,12 @@ contains
     ! shadewall, pervious and impervious road).
 
     ! !USES:
-    use clm_varcon          , only : cpair, vkc, spval, grav, pondmx_urban, rpi, rgas
-    use clm_varcon          , only : ht_wasteheat_factor, ac_wasteheat_factor, wasteheat_limit
+    use clm_varcon          , only : cpair, vkc, spval, grav, pondmx_urban, rpi
     use column_varcon       , only : icol_shadewall, icol_road_perv, icol_road_imperv
     use column_varcon       , only : icol_roof, icol_sunwall
-    use filterMod           , only : filter
     use QSatMod             , only : QSat
-    use clm_varpar          , only : maxpatch_urb, nlevurb, nlevgrnd
-    use clm_time_manager    , only : get_step_size_real, get_nstep, is_near_local_noon
+    use clm_varpar          , only : nlevgrnd
+    use clm_time_manager    , only : get_nstep
     use HumanIndexMod       , only : all_human_stress_indices, fast_human_stress_indices, &
                                      Wet_Bulb, Wet_BulbS, HeatIndex, AppTemp, &
                                      swbgt, hmdex, dis_coi, dis_coiS, THIndex, &
@@ -125,7 +120,7 @@ contains
     !
     ! !LOCAL VARIABLES:
     character(len=*), parameter :: sub="UrbanFluxes"
-    integer  :: fp,fc,fl,f,p,c,l,g,j,pi,i     ! indices
+    integer  :: fp,fc,fl,f,p,c,l,g,j,i        ! indices
 
     real(r8) :: canyontop_wind(bounds%begl:bounds%endl)              ! wind at canyon top (m/s) 
     real(r8) :: canyon_u_wind(bounds%begl:bounds%endl)               ! u-component of wind speed inside canyon (m/s)
@@ -204,7 +199,6 @@ contains
     real(r8) :: qflx_err(bounds%begl:bounds%endl)                    ! water vapor flux error (kg/m**2/s)
     real(r8) :: fwet_roof                                            ! fraction of roof surface that is wet (-)
     real(r8) :: fwet_road_imperv                                     ! fraction of impervious road surface that is wet (-)
-    real(r8) :: dtime                                                ! land model time step (sec)
     logical  :: found                                                ! flag in search loop
     integer  :: indexl                                               ! index of first found in search loop
     integer  :: nstep                                                ! time step number
@@ -216,7 +210,6 @@ contains
     !-----------------------------------------------------------------------
 
     associate(                                                                & 
-         snl                 =>   col%snl                                   , & ! Input:  [integer  (:)   ]  number of snow layers                              
          ctype               =>   col%itype                                 , & ! Input:  [integer  (:)   ]  column type                                        
          z_0_town            =>   lun%z_0_town                              , & ! Input:  [real(r8) (:)   ]  momentum roughness length of urban landunit (m)   
          z_d_town            =>   lun%z_d_town                              , & ! Input:  [real(r8) (:)   ]  displacement height of urban landunit (m)         
@@ -241,7 +234,6 @@ contains
          rootr               =>   soilstate_inst%rootr_patch                , & ! Output: [real(r8) (:,:) ]  effective fraction of roots in each soil layer (SMS method only) 
 
          t_grnd              =>   temperature_inst%t_grnd_col               , & ! Input:  [real(r8) (:)   ]  ground surface temperature (K)                    
-         t_soisno            =>   temperature_inst%t_soisno_col             , & ! Input:  [real(r8) (:,:) ]  soil temperature (K)                            
          t_ref2m             =>   temperature_inst%t_ref2m_patch            , & ! Output: [real(r8) (:)   ]  2 m height surface air temperature (K)            
          t_ref2m_u           =>   temperature_inst%t_ref2m_u_patch          , & ! Output: [real(r8) (:)   ]  Urban 2 m height surface air temperature (K)     
          t_veg               =>   temperature_inst%t_veg_patch              , & ! Output: [real(r8) (:)   ]  vegetation temperature (K)                        
@@ -310,10 +302,6 @@ contains
          eflx_sh_soil        =>   energyflux_inst%eflx_sh_soil_patch        , & ! Output: [real(r8) (:)   ]  sensible heat flux from soil (W/m**2) [+ to atm]  
          eflx_sh_h2osfc      =>   energyflux_inst%eflx_sh_h2osfc_patch      , & ! Output: [real(r8) (:)   ]  sensible heat flux from soil (W/m**2) [+ to atm]  
          eflx_traffic        =>   energyflux_inst%eflx_traffic_lun          , & ! Output: [real(r8) (:)   ]  traffic sensible heat flux (W/m**2)               
-         eflx_wasteheat      =>   energyflux_inst%eflx_wasteheat_lun        , & ! Output: [real(r8) (:)   ]  sensible heat flux from urban heating/cooling sources of waste heat (W/m**2)
-         eflx_urban_ac       =>   energyflux_inst%eflx_urban_ac_lun         , & ! Input:  [real(r8) (:)   ]  urban air conditioning flux (W/m**2)              
-         eflx_heat_from_ac   =>   energyflux_inst%eflx_heat_from_ac_lun     , & ! Output: [real(r8) (:)   ]  sensible heat flux put back into canyon due to removal by AC (W/m**2)
-         eflx_urban_heat     =>   energyflux_inst%eflx_urban_heat_lun       , & ! Input:  [real(r8) (:)   ]  urban heating flux (W/m**2)
          eflx_urban_ac_col   =>   energyflux_inst%eflx_urban_ac_col         , & ! Input:  [real(r8) (:)   ]  urban air conditioning flux (W/m**2)
          eflx_urban_heat_col =>   energyflux_inst%eflx_urban_heat_col       , & ! Input:  [real(r8) (:)   ]  urban heating flux (W/m**2)
          taux                =>   energyflux_inst%taux_patch                , & ! Output: [real(r8) (:)   ]  wind (shear) stress: e-w (kg/m/s**2)              
@@ -341,9 +329,6 @@ contains
       ! Set constants (same as in Biogeophysics1Mod)
       beta(begl:endl) = 1._r8             ! Should be set to the same values as in Biogeophysics1Mod
       zii(begl:endl)  = 1000._r8          ! Should be set to the same values as in Biogeophysics1Mod
-
-      ! Get current date
-      dtime = get_step_size_real()
 
       ! Compute canyontop wind using Masson (2000)
 
@@ -525,9 +510,6 @@ contains
                wtuq_roof(l) = wtuq(c)
                ! unscaled latent heat conductance
                wtuq_roof_unscl(l) = fwet_roof*(1._r8/canyon_resistance(l))
-               if ( IsSimpleBuildTemp() ) call simple_wasteheatfromac( &
-               eflx_urban_ac_col(c), eflx_urban_heat_col(c), eflx_wasteheat_roof(l), &
-               eflx_heat_from_ac_roof(l) )
 
             else if (ctype(c) == icol_road_perv) then
 
@@ -579,9 +561,6 @@ contains
                wtuq_sunwall(l) = wtuq(c)
                ! unscaled latent heat conductance
                wtuq_sunwall_unscl(l) = 0._r8
-               if ( IsSimpleBuildTemp() ) call simple_wasteheatfromac( eflx_urban_ac_col(c),     &
-                                                     eflx_urban_heat_col(c), eflx_wasteheat_sunwall(l), &
-                                                     eflx_heat_from_ac_sunwall(l) )
 
             else if (ctype(c) == icol_shadewall) then
 
@@ -596,12 +575,9 @@ contains
                wtuq_shadewall(l) = wtuq(c)
                ! unscaled latent heat conductance
                wtuq_shadewall_unscl(l) = 0._r8
-               if ( IsSimpleBuildTemp() ) call simple_wasteheatfromac( eflx_urban_ac_col(c),     &
-                                                     eflx_urban_heat_col(c), eflx_wasteheat_shadewall(l), &
-                                                     eflx_heat_from_ac_shadewall(l) )
 
             else
-               write(iulog,*) 'c, ctype, pi = ', c, ctype(c), pi
+               write(iulog,*) 'c, ctype = ', c, ctype(c)
                write(iulog,*) 'Column indices for: shadewall, sunwall, road_imperv, road_perv, roof: '
                write(iulog,*) icol_shadewall, icol_sunwall, icol_road_imperv, icol_road_perv, icol_roof
                call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, &
@@ -617,18 +593,9 @@ contains
 
          ! Calculate new urban canopy air temperature and specific humidity
 
-         call wasteheat( bounds, num_urbanl, filter_urbanl, eflx_wasteheat_roof, eflx_wasteheat_sunwall, &
-                         eflx_wasteheat_shadewall, eflx_heat_from_ac_roof, eflx_heat_from_ac_sunwall,    &
-                         eflx_heat_from_ac_shadewall, energyflux_inst )
-
          do fl = 1, num_urbanl
             l = filter_urbanl(fl)
             g = lun%gridcell(l)
-
-            ! Calculate traffic heat flux
-            ! Only comes from impervious road
-            eflx_traffic(l) = (1._r8-wtlunit_roof(l))*(1._r8-wtroad_perv(l))* &
-                 eflx_traffic_factor(l)
 
             taf(l) = taf_numer(l)/taf_denom(l)
             qaf(l) = qaf_numer(l)/qaf_denom(l)
@@ -668,6 +635,39 @@ contains
          end do
 
       end do   ! end iteration
+
+      ! Waste heat, heat removed by air conditioning and traffic heat do not depend on the
+      ! canopy air temperature or stability, so they are calculated once, after the iteration
+
+      if ( IsSimpleBuildTemp() ) then
+         do fc = 1,num_urbanc
+            c = filter_urbanc(fc)
+            l = col%landunit(c)
+            if (ctype(c) == icol_roof) then
+               call simple_wasteheatfromac( eflx_urban_ac_col(c), eflx_urban_heat_col(c), &
+                    eflx_wasteheat_roof(l), eflx_heat_from_ac_roof(l) )
+            else if (ctype(c) == icol_sunwall) then
+               call simple_wasteheatfromac( eflx_urban_ac_col(c), eflx_urban_heat_col(c), &
+                    eflx_wasteheat_sunwall(l), eflx_heat_from_ac_sunwall(l) )
+            else if (ctype(c) == icol_shadewall) then
+               call simple_wasteheatfromac( eflx_urban_ac_col(c), eflx_urban_heat_col(c), &
+                    eflx_wasteheat_shadewall(l), eflx_heat_from_ac_shadewall(l) )
+            end if
+         end do
+      end if
+
+      call wasteheat( bounds, num_urbanl, filter_urbanl, eflx_wasteheat_roof, eflx_wasteheat_sunwall, &
+                      eflx_wasteheat_shadewall, eflx_heat_from_ac_roof, eflx_heat_from_ac_sunwall,    &
+                      eflx_heat_from_ac_shadewall, energyflux_inst )
+
+      do fl = 1, num_urbanl
+         l = filter_urbanl(fl)
+
+         ! Calculate traffic heat flux
+         ! Only comes from impervious road
+         eflx_traffic(l) = (1._r8-wtlunit_roof(l))*(1._r8-wtroad_perv(l))* &
+              eflx_traffic_factor(l)
+      end do
 
       ! Determine fluxes from canyon surfaces
 
@@ -819,15 +819,13 @@ contains
          end if
       end do
       if ( found ) then
-         write(iulog,*)'WARNING:  Total sensible heat does not equal sum of scaled heat fluxes for urban columns ',&
+         write(iulog,*)'ERROR:  Total sensible heat does not equal sum of scaled heat fluxes for urban columns ',&
               ' nstep = ',nstep,' indexl= ',indexl,' eflx_err= ',eflx_err(indexl)
-         if (abs(eflx_err(indexl)) > .01_r8) then
-            write(iulog,*)'clm model is stopping - error is greater than .01 W/m**2'
-            write(iulog,*)'eflx_scale    = ',eflx_scale(indexl)
-            write(iulog,*)'eflx_sh_grnd_scale: ',eflx_sh_grnd_scale(lun%patchi(indexl):lun%patchf(indexl))
-            write(iulog,*)'eflx          = ',eflx(indexl)
-            call endrun(subgrid_index=indexl, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
-         end if
+         write(iulog,*)'clm model is stopping - error is greater than .01 W/m**2'
+         write(iulog,*)'eflx_scale    = ',eflx_scale(indexl)
+         write(iulog,*)'eflx_sh_grnd_scale: ',eflx_sh_grnd_scale(lun%patchi(indexl):lun%patchf(indexl))
+         write(iulog,*)'eflx          = ',eflx(indexl)
+         call endrun(subgrid_index=indexl, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
       end if
 
       found = .false.
@@ -841,14 +839,12 @@ contains
          end if
       end do
       if ( found ) then
-         write(iulog,*)'WARNING:  Total water vapor flux does not equal sum of scaled water vapor fluxes for urban columns ',&
+         write(iulog,*)'ERROR:  Total water vapor flux does not equal sum of scaled water vapor fluxes for urban columns ',&
               ' nstep = ',nstep,' indexl= ',indexl,' qflx_err= ',qflx_err(indexl)
-         if (abs(qflx_err(indexl)) > 4.e-9_r8) then
-            write(iulog,*)'clm model is stopping - error is greater than 4.e-9 kg/m**2/s'
-            write(iulog,*)'qflx_scale    = ',qflx_scale(indexl)
-            write(iulog,*)'qflx          = ',qflx(indexl)
-            call endrun(subgrid_index=indexl, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
-         end if
+         write(iulog,*)'clm model is stopping - error is greater than 4.e-9 kg/m**2/s'
+         write(iulog,*)'qflx_scale    = ',qflx_scale(indexl)
+         write(iulog,*)'qflx          = ',qflx(indexl)
+         call endrun(subgrid_index=indexl, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
       end if
 
       ! Gather terms required to determine internal building temperature
@@ -954,7 +950,6 @@ contains
     ! !USES:
     use clm_varcon         , only : ht_wasteheat_factor, ac_wasteheat_factor, &
                                     wasteheat_limit
-    use EnergyFluxType     , only : energyflux_type
     use UrbanParamsType    , only : IsProgBuildTemp
     implicit none
     ! !ARGUMENTS:
@@ -970,12 +965,11 @@ contains
     type(energyflux_type) , intent(inout)  :: energyflux_inst  ! data on landunit energy flux
 
     ! !LOCAL VARIABLES:
-    integer fl, l, g
+    integer fl, l
     !EOP
     !----------------------------------------------------------------------- 
 
     associate(&
-     lgridcell        => lun%gridcell     , & ! Input:  [integer (:)    ]  gridcell of corresponding landunit                 
      canyon_hwr       => lun%canyon_hwr   , & ! Input:  [real(r8) (:)]    ratio of building height to street width 
      wtlunit_roof     => lun%wtlunit_roof , & ! Input:  [real(r8) (:)]    weight of roof with respect to landunit
      eflx_wasteheat   => energyflux_inst%eflx_wasteheat_lun    , & ! Output:  [real(r8) (:)]  sensible heat flux from urban heating/cooling sources of waste heat (W/m**2)
@@ -985,7 +979,6 @@ contains
     )
     do fl = 1, num_urbanl
        l = filter_urbanl(fl)
-       g = lgridcell(l)
        if      ( IsSimpleBuildTemp() )then
           ! Total waste heat and heat from AC is sum of heat for walls and roofs
           ! accounting for different surface areas
@@ -1081,8 +1074,6 @@ contains
   ! !USES:
     use clm_varpar     , only : nlevurb
     use column_varcon  , only : icol_roof, icol_sunwall, icol_shadewall
-    use LandunitType   , only : landunit_type
-    use ColumnType     , only : column_type
     use TemperatureType, only : temperature_type
 
     implicit none
