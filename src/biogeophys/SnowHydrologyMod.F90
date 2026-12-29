@@ -1216,11 +1216,6 @@ contains
 
     do fc = 1,num_snowc
        c = filter_snowc(fc)
-
-if(c==-218.and. (col%itype(c)==71.or.col%itype(c)==74)) then
-            write(iulog,*) 'tlf ',c,col%itype(c),snl(c),qflx_liqdew_to_top_layer(c)*dtime
-         endif
-       
        lev_top(c) = snl(c)+1
        h2osoi_ice_top_orig(c) = h2osoi_ice(c,lev_top(c))
        h2osoi_liq_top_orig(c) = h2osoi_liq(c,lev_top(c))
