@@ -8,11 +8,9 @@ module UrbanAlbedoMod
   !
   ! !USES:
   use shr_kind_mod      , only : r8 => shr_kind_r8
-  use shr_sys_mod       , only : shr_sys_flush 
   use shr_log_mod       , only : errMsg => shr_log_errMsg
   use decompMod         , only : bounds_type, subgrid_level_landunit
   use clm_varpar        , only : numrad
-  use clm_varcon        , only : isecspday, degpsec
   use clm_varctl        , only : iulog
   use abortutils        , only : endrun  
   use UrbanParamsType   , only : urbanparams_type
@@ -58,8 +56,6 @@ contains
     ! only computed over active points.
     !
     ! !USES:
-    use shr_orb_mod   , only : shr_orb_decl, shr_orb_cosz
-    use clm_varcon    , only : sb
     use column_varcon , only : icol_roof, icol_sunwall, icol_shadewall
     use column_varcon , only : icol_road_perv, icol_road_imperv
     !
@@ -78,8 +74,7 @@ contains
     type(surfalb_type)     , intent(inout) :: surfalb_inst
     !
     ! !LOCAL VARIABLES:
-    integer  :: fl,fp,fc,g,l,p,c,ib,f,fn                             ! indices and counters
-    integer  :: ic                                                   ! 0=unit incoming direct; 1=unit incoming diffuse
+    integer  :: fl,fp,fc,l,p,c,ib,f,fn                               ! indices and counters
     integer, allocatable :: filter_urbanl_coszen_gt0(:)              ! filter for urban landunits with coszen > 0
     integer  :: num_urbanl_coszen_gt0                                ! number of urban landunits with coszen > 0
     integer, allocatable :: filter_nourbanl_coszen_gt0(:)            ! filter for urban landunits with coszen <= 0
@@ -96,12 +91,9 @@ contains
     real(r8) :: sdif_sunwall       (bounds%begl:bounds%endl, numrad) ! diffuse solar radiation (per unit wall area) incident on sunlit wall per unit incident flux
     real(r8) :: sdir_shadewall     (bounds%begl:bounds%endl, numrad) ! direct beam solar radiation (per unit wall area) incident on shaded wall per unit incident flux
     real(r8) :: sdif_shadewall     (bounds%begl:bounds%endl, numrad) ! diffuse solar radiation (per unit wall area) incident on shaded wall per unit incident flux
-    real(r8) :: albsnd_roof        (bounds%begl:bounds%endl, numrad) ! snow albedo for roof (direct)
-    real(r8) :: albsni_roof        (bounds%begl:bounds%endl, numrad) ! snow albedo for roof (diffuse)
-    real(r8) :: albsnd_improad     (bounds%begl:bounds%endl, numrad) ! snow albedo for impervious road (direct)
-    real(r8) :: albsni_improad     (bounds%begl:bounds%endl, numrad) ! snow albedo for impervious road (diffuse)
-    real(r8) :: albsnd_perroad     (bounds%begl:bounds%endl, numrad) ! snow albedo for pervious road (direct)
-    real(r8) :: albsni_perroad     (bounds%begl:bounds%endl, numrad) ! snow albedo for pervious road (diffuse)
+    real(r8) :: albsn_roof         (bounds%begl:bounds%endl, numrad) ! snow albedo for roof (direct and diffuse)
+    real(r8) :: albsn_improad      (bounds%begl:bounds%endl, numrad) ! snow albedo for impervious road (direct and diffuse)
+    real(r8) :: albsn_perroad      (bounds%begl:bounds%endl, numrad) ! snow albedo for pervious road (direct and diffuse)
     real(r8) :: alb_roof_dir_s     (bounds%begl:bounds%endl, numrad) ! direct roof albedo with snow effects
     real(r8) :: alb_roof_dif_s     (bounds%begl:bounds%endl, numrad) ! diffuse roof albedo with snow effects
     real(r8) :: alb_improad_dir_s  (bounds%begl:bounds%endl, numrad) ! direct impervious road albedo with snow effects
@@ -170,9 +162,7 @@ contains
          begl               => bounds%begl                          , &
          vf_sr              => urbanparams_inst%vf_sr               , & ! Input:  [real(r8) (:) ]  view factor of sky for road
          vf_sw              => urbanparams_inst%vf_sw               , & ! Input:  [real(r8) (:) ]  view factor of sky for one wall
-         endl               => bounds%endl                          , &
-         begc               => bounds%begc                          , &
-         endc               => bounds%endc                            &
+         endl               => bounds%endl                            &
          )
 
       ! Allocate urbanl and urbanc coszen filters
@@ -187,7 +177,6 @@ contains
       
       do fl = 1,num_urbanl
          l = filter_urbanl(fl)
-         g = lun%gridcell(l)
          coszen(l) = surfalb_inst%coszen_col(coli(l))  ! Assumes coszen for each column are the same
          zen(l)    = acos(coszen(l))
       end do
@@ -347,27 +336,15 @@ contains
       end if
 
       ! Get snow albedos for roof and impervious and pervious road
+      ! (the same snow albedo is used for direct beam and diffuse radiation)
       if (num_urbanl > 0) then
-         ic = 0
          call SnowAlbedo(bounds, &
               num_urbanc, filter_urbanc, &
               num_urbanc_coszen_gt0, &
               filter_urbanc_coszen_gt0, &
-              ic, &
-              albsnd_roof(begl:endl, :), &
-              albsnd_improad(begl:endl, :), &
-              albsnd_perroad(begl:endl, :), &
-              waterstatebulk_inst)
-
-         ic = 1
-         call SnowAlbedo(bounds, &
-              num_urbanc, filter_urbanc, &
-              num_urbanc_coszen_gt0, &
-              filter_urbanc_coszen_gt0, &
-              ic, &
-              albsni_roof(begl:endl, :), &
-              albsni_improad(begl:endl, :), &
-              albsni_perroad(begl:endl, :), &
+              albsn_roof(begl:endl, :), &
+              albsn_improad(begl:endl, :), &
+              albsn_perroad(begl:endl, :), &
               waterstatebulk_inst)
       end if
 
@@ -378,19 +355,19 @@ contains
             l = col%landunit(c)
             if (ctype(c) == icol_roof) then    
                alb_roof_dir_s(l,ib) = alb_roof_dir(l,ib)*(1._r8-frac_sno_albedo(c))  &
-                    + albsnd_roof(l,ib)*frac_sno_albedo(c)
+                    + albsn_roof(l,ib)*frac_sno_albedo(c)
                alb_roof_dif_s(l,ib) = alb_roof_dif(l,ib)*(1._r8-frac_sno_albedo(c))  &
-                    + albsni_roof(l,ib)*frac_sno_albedo(c)
+                    + albsn_roof(l,ib)*frac_sno_albedo(c)
             else if (ctype(c) == icol_road_imperv) then    
                alb_improad_dir_s(l,ib) = alb_improad_dir(l,ib)*(1._r8-frac_sno_albedo(c))  &
-                    + albsnd_improad(l,ib)*frac_sno_albedo(c)
+                    + albsn_improad(l,ib)*frac_sno_albedo(c)
                alb_improad_dif_s(l,ib) = alb_improad_dif(l,ib)*(1._r8-frac_sno_albedo(c))  &
-                    + albsni_improad(l,ib)*frac_sno_albedo(c)
+                    + albsn_improad(l,ib)*frac_sno_albedo(c)
             else if (ctype(c) == icol_road_perv) then    
                alb_perroad_dir_s(l,ib) = alb_perroad_dir(l,ib)*(1._r8-frac_sno_albedo(c))  &
-                    + albsnd_perroad(l,ib)*frac_sno_albedo(c)
+                    + albsn_perroad(l,ib)*frac_sno_albedo(c)
                alb_perroad_dif_s(l,ib) = alb_perroad_dif(l,ib)*(1._r8-frac_sno_albedo(c))  &
-                    + albsni_perroad(l,ib)*frac_sno_albedo(c)
+                    + albsn_perroad(l,ib)*frac_sno_albedo(c)
             end if
          end do
       end do
@@ -484,12 +461,12 @@ contains
 
   !-----------------------------------------------------------------------
   subroutine SnowAlbedo (bounds          , &
-       num_urbanc, filter_urbanc, num_urbanc_coszen_gt0, filter_urbanc_coszen_gt0, ind , &
+       num_urbanc, filter_urbanc, num_urbanc_coszen_gt0, filter_urbanc_coszen_gt0, &
        albsn_roof, albsn_improad, albsn_perroad, &
        waterstatebulk_inst)
     !
     ! !DESCRIPTION:
-    ! Determine urban snow albedos
+    ! Determine urban snow albedos (the same for direct beam and diffuse radiation)
     !
     ! !USES:
     use column_varcon, only : icol_roof, icol_road_perv, icol_road_imperv
@@ -500,7 +477,6 @@ contains
     integer , intent(in) :: filter_urbanc(:)                    ! urban column filter
     integer , intent(in) :: num_urbanc_coszen_gt0               ! number of urban columns with coszen > 0
     integer , intent(in) :: filter_urbanc_coszen_gt0(:)         ! filter for urban columns with coszen > 0
-    integer , intent(in) :: ind                                 ! 0=direct beam, 1=diffuse radiation
     real(r8), intent(out):: albsn_roof    ( bounds%begl: , 1: ) ! roof snow albedo by waveband [landunit, numrad]
     real(r8), intent(out):: albsn_improad ( bounds%begl: , 1: ) ! impervious road snow albedo by waveband [landunit, numrad]
     real(r8), intent(out):: albsn_perroad ( bounds%begl: , 1: ) ! pervious road snow albedo by waveband [landunit, numrad]
@@ -650,7 +626,7 @@ contains
           ! incident solar radiation on wall and road integrated over all canyon orientations (0 <= theta <= pi/2)
 
           sdir_road(l,ib) = sdir(l,ib) *                                    &
-               (2._r8*theta0(l)/rpi - 2./rpi*canyon_hwr(l)*tanzen(l)*(1._r8-cos(theta0(l))))
+               (2._r8*theta0(l)/rpi - 2._r8/rpi*canyon_hwr(l)*tanzen(l)*(1._r8-cos(theta0(l))))
           sdir_sunwall(l,ib) = 2._r8 * sdir(l,ib) * ((1._r8/canyon_hwr(l))* &
                (0.5_r8-theta0(l)/rpi) + (1._r8/rpi)*tanzen(l)*(1._r8-cos(theta0(l))))
 
@@ -852,31 +828,21 @@ contains
     real(r8) :: improad_r_dir(bounds%begl:bounds%endl)           ! reflected direct solar for impervious road after "n" reflections per unit incident flux
     real(r8) :: improad_r_dif(bounds%begl:bounds%endl)           ! reflected diffuse solar for impervious road after "n" reflections per unit incident flux
     real(r8) :: improad_r_sky_dir(bounds%begl:bounds%endl)       ! improad_r_dir to sky per unit incident flux
-    real(r8) :: improad_r_sunwall_dir(bounds%begl:bounds%endl)   ! improad_r_dir to sunlit wall per unit incident flux
-    real(r8) :: improad_r_shadewall_dir(bounds%begl:bounds%endl) ! improad_r_dir to shaded wall per unit incident flux
     real(r8) :: improad_r_sky_dif(bounds%begl:bounds%endl)       ! improad_r_dif to sky per unit incident flux
-    real(r8) :: improad_r_sunwall_dif(bounds%begl:bounds%endl)   ! improad_r_dif to sunlit wall per unit incident flux
-    real(r8) :: improad_r_shadewall_dif(bounds%begl:bounds%endl) ! improad_r_dif to shaded wall per unit incident flux
 
     real(r8) :: perroad_a_dir(bounds%begl:bounds%endl)           ! absorbed direct solar for pervious road after "n" reflections per unit incident flux
     real(r8) :: perroad_a_dif(bounds%begl:bounds%endl)           ! absorbed diffuse solar for pervious road after "n" reflections per unit incident flux
     real(r8) :: perroad_r_dir(bounds%begl:bounds%endl)           ! reflected direct solar for pervious road after "n" reflections per unit incident flux
     real(r8) :: perroad_r_dif(bounds%begl:bounds%endl)           ! reflected diffuse solar for pervious road after "n" reflections per unit incident flux
     real(r8) :: perroad_r_sky_dir(bounds%begl:bounds%endl)       ! perroad_r_dir to sky per unit incident flux 
-    real(r8) :: perroad_r_sunwall_dir(bounds%begl:bounds%endl)   ! perroad_r_dir to sunlit wall per unit incident flux
-    real(r8) :: perroad_r_shadewall_dir(bounds%begl:bounds%endl) ! perroad_r_dir to shaded wall per unit incident flux
     real(r8) :: perroad_r_sky_dif(bounds%begl:bounds%endl)       ! perroad_r_dif to sky per unit incident flux
-    real(r8) :: perroad_r_sunwall_dif(bounds%begl:bounds%endl)   ! perroad_r_dif to sunlit wall per unit incident flux
-    real(r8) :: perroad_r_shadewall_dif(bounds%begl:bounds%endl) ! perroad_r_dif to shaded wall per unit incident flux
 
     real(r8) :: road_a_dir(bounds%begl:bounds%endl)              ! absorbed direct solar for total road after "n" reflections per unit incident flux
     real(r8) :: road_a_dif(bounds%begl:bounds%endl)              ! absorbed diffuse solar for total road after "n" reflections per unit incident flux
     real(r8) :: road_r_dir(bounds%begl:bounds%endl)              ! reflected direct solar for total road after "n" reflections per unit incident flux
     real(r8) :: road_r_dif(bounds%begl:bounds%endl)              ! reflected diffuse solar for total road after "n" reflections per unit incident flux
-    real(r8) :: road_r_sky_dir(bounds%begl:bounds%endl)          ! road_r_dir to sky per unit incident flux
     real(r8) :: road_r_sunwall_dir(bounds%begl:bounds%endl)      ! road_r_dir to sunlit wall per unit incident flux
     real(r8) :: road_r_shadewall_dir(bounds%begl:bounds%endl)    ! road_r_dir to shaded wall per unit incident flux
-    real(r8) :: road_r_sky_dif(bounds%begl:bounds%endl)          ! road_r_dif to sky per unit incident flux
     real(r8) :: road_r_sunwall_dif(bounds%begl:bounds%endl)      ! road_r_dif to sunlit wall per unit incident flux
     real(r8) :: road_r_shadewall_dif(bounds%begl:bounds%endl)    ! road_r_dif to shaded wall per unit incident flux
 
@@ -913,10 +879,7 @@ contains
     integer  :: iter_dir,iter_dif                ! iteration counter
     real(r8) :: crit                             ! convergence criterion
     real(r8) :: err                              ! energy conservation error
-    integer  :: pass
-    integer, parameter :: n = 50                 ! number of interations
-    real(r8) :: sabs_road                        ! temporary for absorption over road
-    real(r8) :: sref_road                        ! temporary for reflected over road
+    integer, parameter :: n = 50                 ! number of iterations
     real(r8), parameter :: errcrit  = .00001_r8  ! error criteria
     !-----------------------------------------------------------------------
 
@@ -993,20 +956,15 @@ contains
             improad_a_dir(l)           = (1._r8-alb_improad_dir(l,ib)) * sdir_road(l,ib) 
             improad_r_dir(l)           =     alb_improad_dir(l,ib)  * sdir_road(l,ib) 
             improad_r_sky_dir(l)       = improad_r_dir(l) * vf_sr(l)
-            improad_r_sunwall_dir(l)   = improad_r_dir(l) * vf_wr(l)
-            improad_r_shadewall_dir(l) = improad_r_dir(l) * vf_wr(l)
             road_a_dir(l)              = road_a_dir(l) + improad_a_dir(l)*wtroad_imperv(l)
             road_r_dir(l)              = road_r_dir(l) + improad_r_dir(l)*wtroad_imperv(l)
 
             perroad_a_dir(l)           = (1._r8-alb_perroad_dir(l,ib)) * sdir_road(l,ib) 
             perroad_r_dir(l)           =     alb_perroad_dir(l,ib)  * sdir_road(l,ib) 
             perroad_r_sky_dir(l)       = perroad_r_dir(l) * vf_sr(l)
-            perroad_r_sunwall_dir(l)   = perroad_r_dir(l) * vf_wr(l)
-            perroad_r_shadewall_dir(l) = perroad_r_dir(l) * vf_wr(l)
             road_a_dir(l)              = road_a_dir(l) + perroad_a_dir(l)*wtroad_perv(l)
             road_r_dir(l)              = road_r_dir(l) + perroad_r_dir(l)*wtroad_perv(l)
 
-            road_r_sky_dir(l)          = road_r_dir(l) * vf_sr(l)
             road_r_sunwall_dir(l)      = road_r_dir(l) * vf_wr(l)
             road_r_shadewall_dir(l)    = road_r_dir(l) * vf_wr(l)
 
@@ -1029,20 +987,15 @@ contains
             improad_a_dif(l)           = (1._r8-alb_improad_dif(l,ib)) * sdif_road(l,ib) 
             improad_r_dif(l)           =     alb_improad_dif(l,ib)  * sdif_road(l,ib) 
             improad_r_sky_dif(l)       = improad_r_dif(l) * vf_sr(l)
-            improad_r_sunwall_dif(l)   = improad_r_dif(l) * vf_wr(l)
-            improad_r_shadewall_dif(l) = improad_r_dif(l) * vf_wr(l)
             road_a_dif(l)              = road_a_dif(l) + improad_a_dif(l)*wtroad_imperv(l)
             road_r_dif(l)              = road_r_dif(l) + improad_r_dif(l)*wtroad_imperv(l)
 
             perroad_a_dif(l)           = (1._r8-alb_perroad_dif(l,ib)) * sdif_road(l,ib) 
             perroad_r_dif(l)           =     alb_perroad_dif(l,ib)  * sdif_road(l,ib) 
             perroad_r_sky_dif(l)       = perroad_r_dif(l) * vf_sr(l)
-            perroad_r_sunwall_dif(l)   = perroad_r_dif(l) * vf_wr(l)
-            perroad_r_shadewall_dif(l) = perroad_r_dif(l) * vf_wr(l)
             road_a_dif(l)              = road_a_dif(l) + perroad_a_dif(l)*wtroad_perv(l)
             road_r_dif(l)              = road_r_dif(l) + perroad_r_dif(l)*wtroad_perv(l)
 
-            road_r_sky_dif(l)          = road_r_dif(l) * vf_sr(l)
             road_r_sunwall_dif(l)      = road_r_dif(l) * vf_wr(l)
             road_r_shadewall_dif(l)    = road_r_dif(l) * vf_wr(l)
 
@@ -1140,14 +1093,9 @@ contains
                ! step (3)
 
                improad_r_sky_dir(l)       = improad_r_dir(l) * vf_sr(l)
-               improad_r_sunwall_dir(l)   = improad_r_dir(l) * vf_wr(l)
-               improad_r_shadewall_dir(l) = improad_r_dir(l) * vf_wr(l)
 
                perroad_r_sky_dir(l)       = perroad_r_dir(l) * vf_sr(l)
-               perroad_r_sunwall_dir(l)   = perroad_r_dir(l) * vf_wr(l)
-               perroad_r_shadewall_dir(l) = perroad_r_dir(l) * vf_wr(l)
 
-               road_r_sky_dir(l)          = road_r_dir(l) * vf_sr(l)
                road_r_sunwall_dir(l)      = road_r_dir(l) * vf_wr(l)
                road_r_shadewall_dir(l)    = road_r_dir(l) * vf_wr(l)
 
@@ -1212,14 +1160,9 @@ contains
                ! step (3)
 
                improad_r_sky_dif(l)       = improad_r_dif(l) * vf_sr(l)
-               improad_r_sunwall_dif(l)   = improad_r_dif(l) * vf_wr(l)
-               improad_r_shadewall_dif(l) = improad_r_dif(l) * vf_wr(l)
 
                perroad_r_sky_dif(l)       = perroad_r_dif(l) * vf_sr(l)
-               perroad_r_sunwall_dif(l)   = perroad_r_dif(l) * vf_wr(l)
-               perroad_r_shadewall_dif(l) = perroad_r_dif(l) * vf_wr(l)
 
-               road_r_sky_dif(l)          = road_r_dif(l) * vf_sr(l)
                road_r_sunwall_dif(l)      = road_r_dif(l) * vf_wr(l)
                road_r_shadewall_dif(l)    = road_r_dif(l) * vf_wr(l)
 
@@ -1290,7 +1233,7 @@ contains
                write(iulog,*)' sabs_canyon_dir = ',sabs_canyon_dir(l)
                write(iulog,*)' sabs_canyon_dif = ',sabs_canyon_dif(l)
                write(iulog,*)' sref_canyon_dir = ',sref_canyon_dir(l)
-               write(iulog,*)' sref_canyon_dif = ',sref_canyon_dir(l)
+               write(iulog,*)' sref_canyon_dif = ',sref_canyon_dif(l)
                write(iulog,*) 'clm model is stopping'
                call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
             endif
