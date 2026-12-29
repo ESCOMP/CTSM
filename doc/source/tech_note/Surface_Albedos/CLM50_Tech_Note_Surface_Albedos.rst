@@ -735,7 +735,7 @@ The parameters :math:`{(\frac{dr_{e}}{dt}})_{0}`, :math:`\eta`, and :math:`\kapp
 .. math::
    :label: 3.74
 
-   \left(\frac{dT}{dz} \right)_{n} =\frac{1}{dz_{n} } abs\left[\frac{T_{n-1} dz_{n} +T_{n} dz_{n-1} }{dz_{n} +dz_{n-1} } +\frac{T_{n+1} dz_{n} +T_{n} dz_{n+1} }{dz_{n} +dz_{n+1} } \right]
+   \left(\frac{dT}{dz} \right)_{n} =\frac{1}{dz_{n} } abs\left[\frac{T_{n-1} dz_{n} +T_{n} dz_{n-1} }{dz_{n} +dz_{n-1} } -\frac{T_{n+1} dz_{n} +T_{n} dz_{n+1} }{dz_{n} +dz_{n+1} } \right]
 
 For the bottom snow layer (:math:`n=0`), :math:`T_{n+1}` is taken as the temperature of the top soil layer, and for the top snow layer it is assumed that :math:`T_{n-1}` = :math:`T_{n}`.
 
