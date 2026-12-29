@@ -24,7 +24,7 @@ Bugs fixed
 
 List of CTSM issues fixed (include CTSM Issue # and description) [one per line]:
  #4360 resolves #4357 SNICAR snow aging: temperature gradient divided by frac_sno_fluxes*dz instead of physical layer thickness
- #4364 resolves #4362 Wind-drift snow compaction: grain size drift_gs (0.00035, metres) used in a mobility-index formula that needs mm
+ #4364 resolves #4362 Wind-drift snow compaction: grain size drift_gs (0.00035, meters) used in a mobility-index formula that needs mm
  and resolves #4363 PhaseChangeH2osfc full-freeze branch: frac_h2osfc missing in cooling and extra in latent heat (energy error hidden from errsoi)
 
 Notes of particular relevance for users
@@ -32,9 +32,6 @@ Notes of particular relevance for users
 Changes to documentation: Planned in b4b-dev PR #4473
 
 Contributors: wwieder, cenlinhe
-
-Notes of particular relevance for developers:
----------------------------------------------
 
 Testing summary:
 ----------------
