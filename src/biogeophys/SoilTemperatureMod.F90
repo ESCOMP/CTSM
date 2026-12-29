@@ -199,7 +199,7 @@ contains
          frac_veg_nosno          => canopystate_inst%frac_veg_nosno_patch   , & ! Input:  [integer  (:)   ]  fraction of vegetation not covered by snow (0 OR 1) [-]
 
          
-         frac_sno_fluxes         => waterdiagnosticbulk_inst%frac_sno_fluxes_col     , & ! Input:  [real(r8) (:)   ]  eff. fraction of ground covered by snow (0 to 1)
+         frac_sno_fluxes         => waterdiagnosticbulk_inst%frac_sno_fluxes_col     , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow for heat flux calculations (0 to 1)
          snow_depth              => waterdiagnosticbulk_inst%snow_depth_col          , & ! Input:  [real(r8) (:)   ]  snow height (m)                         
          h2osfc                  => waterstatebulk_inst%h2osfc_col                   , & ! Input:  [real(r8) (:)   ]  surface water (mm)                      
          excess_ice              => waterstatebulk_inst%excess_ice_col               , & ! Input:  [real(r8) (:,:) ]  excess ice (kg/m2) (new) (1:nlevgrnd)
@@ -623,7 +623,7 @@ contains
     !
     ! !USES:
     use clm_varpar      , only : nlevsno, nlevgrnd, nlevurb, nlevsoi, nlevmaxurbgrnd
-    use clm_varcon      , only : denh2o, denice, tfrz, tkwat, tkice, tkair, cpice,  cpliq, thk_bedrock, csol_bedrock
+    use clm_varcon      , only : denh2o, denice, tfrz, tkwat, tkice, tkair, cpice,  cpliq, thk_bedrock, csol_bedrock, spval
     use landunit_varcon , only : istice, istwet
     use column_varcon   , only : icol_roof, icol_sunwall, icol_shadewall, icol_road_perv, icol_road_imperv
     use clm_varctl      , only : iulog, snow_thermal_cond_method, snow_thermal_cond_glc_method
@@ -677,8 +677,8 @@ contains
          
          t_soisno     =>    temperature_inst%t_soisno_col    , & ! Input:  [real(r8) (:,:) ]  soil temperature [K]             
          
-         frac_sno_fluxes  =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input:  [real(r8) (:)   ]  fractional snow covered area            
-         h2osfc       =>    waterstatebulk_inst%h2osfc_col	     , & ! Input:  [real(r8) (:)   ]  surface (mm H2O)                        
+         frac_sno_fluxes  => waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow for heat flux calculations (0 to 1)
+         h2osfc       =>    waterstatebulk_inst%h2osfc_col	 , & ! Input:  [real(r8) (:)   ]  surface (mm H2O)                        
          h2osno_no_layers => waterstatebulk_inst%h2osno_no_layers_col , & ! Input:  [real(r8) (:)   ]  snow not resolved into layers (mm H2O)
          h2osoi_liq   =>    waterstatebulk_inst%h2osoi_liq_col   , & ! Input:  [real(r8) (:,:) ]  liquid water (kg/m2)                  
          h2osoi_ice   =>    waterstatebulk_inst%h2osoi_ice_col   , & ! Input:  [real(r8) (:,:) ]  ice lens (kg/m2)                      
@@ -692,6 +692,9 @@ contains
          tksatu       =>    soilstate_inst%tksatu_col	     , & ! Input:  [real(r8) (:,:) ]  thermal conductivity, saturated soil [W/m-K]
          thk          =>    soilstate_inst%thk_col             & ! Output: [real(r8) (:,:) ]  thermal conductivity of each layer  [W/m-K] 
          )
+
+       call InitSnowThermPropDiagnostics(bounds, num_nolakec, filter_nolakec, &
+            bw(bounds%begc:bounds%endc, -nlevsno+1:0), thk(bounds%begc:bounds%endc, -nlevsno+1:0))
 
       ! Thermal conductivity of soil from Farouki (1981)
 
@@ -952,7 +955,7 @@ contains
          snl                       =>    col%snl                               , & ! Input:  [integer  (:)   ] number of snow layers                    
          dz                        =>    col%dz                                , & ! Input:  [real(r8) (:,:) ] layer thickness (m)                    
          
-         frac_sno_fluxes           =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col   , & ! Input:  [real(r8) (:)   ] fraction of ground covered by snow (0 to 1)
+         frac_sno_fluxes           =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col   , & ! Input:  [real(r8) (:)   ] fraction of ground covered by snow for heat flux calculations (0 to 1)
          frac_h2osfc               =>    waterdiagnosticbulk_inst%frac_h2osfc_col       , & ! Input:  [real(r8) (:)   ] fraction of ground covered by surface water (0 to 1)
          h2osno_no_layers          =>    waterstatebulk_inst%h2osno_no_layers_col  , & ! Output: [real(r8) (:)   ] snow that is not resolved into layers (mm H2O)
          h2osoi_ice                =>    waterstatebulk_inst%h2osoi_ice_col        , & ! Input:  [real(r8) (:,:) ] ice lens (kg/m2) (new)                 
@@ -1201,7 +1204,7 @@ contains
          sucsat           =>    soilstate_inst%sucsat_col           , & ! Input:  [real(r8) (:,:) ] minimum soil suction (mm)              
          watsat           =>    soilstate_inst%watsat_col           , & ! Input:  [real(r8) (:,:) ] volumetric soil water at saturation (porosity)
          
-         frac_sno_fluxes  =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input:  [real(r8) (:)   ] eff. fraction of ground covered by snow (0 to 1)
+         frac_sno_fluxes  =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input:  [real(r8) (:)   ] fraction of ground covered by snow for heat flux calculations (0 to 1)
          frac_h2osfc      =>    waterdiagnosticbulk_inst%frac_h2osfc_col     , & ! Input:  [real(r8) (:)   ] fraction of ground covered by surface water (0 to 1)
          snow_depth       =>    waterdiagnosticbulk_inst%snow_depth_col      , & ! Input:  [real(r8) (:)   ] snow height (m)                         
          exice_subs_col   =>    waterdiagnosticbulk_inst%exice_subs_col      , & ! Output: [real(r8) (:,:) ]  per layer subsidence due to excess ice melt (mm/s)
@@ -1616,7 +1619,7 @@ contains
          
          frac_veg_nosno          => canopystate_inst%frac_veg_nosno_patch   , & ! Input:  [integer  (:)   ]  fraction of vegetation not covered by snow (0 OR 1) [-]
          
-         frac_sno_fluxes         => waterdiagnosticbulk_inst%frac_sno_fluxes_col, & ! Input:  [real(r8) (:)   ]  eff. fraction of ground covered by snow (0 to 1)
+         frac_sno_fluxes         => waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow for heat flux calculations (0 to 1)
          
          qflx_ev_snow            => waterfluxbulk_inst%qflx_ev_snow_patch       , & ! Input:  [real(r8) (:)   ]  evaporation flux from snow (mm H2O/s) [+ to atm]
          qflx_ev_soil            => waterfluxbulk_inst%qflx_ev_soil_patch       , & ! Input:  [real(r8) (:)   ]  evaporation flux from soil (mm H2O/s) [+ to atm]
@@ -1687,7 +1690,7 @@ contains
             eflx_gnet(p) = sabg(p) + dlrad(p) &
                  + (1._r8-frac_veg_nosno(p))*emg(c)*forc_lwrad(c) - lwrad_emit(c) &
                  - (eflx_sh_grnd(p)+qflx_evap_soi(p)*htvp(c))
-            ! save sabg for balancecheck, in case frac_sno is set to zero later
+            ! save sabg for balancecheck, in case fraction of ground covered by snow is set to zero later
             sabg_chk(p) = frac_sno_fluxes(c) * sabg_snow(p) + (1._r8 - frac_sno_fluxes(c) ) * sabg_soil(p)
 
             eflx_gnet_snow = sabg_snow(p) + dlrad(p) &
@@ -1986,7 +1989,7 @@ contains
          t_soisno     => temperature_inst%t_soisno_col             , & ! Input: [real(r8) (:,:) ] soil temperature [K]
          t_h2osfc     => temperature_inst%t_h2osfc_col             , & ! Input: [real(r8) (:)   ] surface water temperature
          frac_h2osfc  => waterdiagnosticbulk_inst%frac_h2osfc_col  , & ! Input: [real(r8) (:)   ] fraction of ground covered by surface water (0 to 1)
-         frac_sno_fluxes => waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input: [real(r8) (:)   ] eff. fraction of ground covered by snow (0 to 1)
+         frac_sno_fluxes => waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input: [real(r8) (:)   ] fraction of ground covered by snow for heat flux calculations (0 to 1)
          begc         => bounds%begc                               , & ! Input: [integer        ] beginning column index
          endc         => bounds%endc                                 & ! Input: [integer        ] ending column index
          )
@@ -2037,7 +2040,7 @@ contains
            fn_h2osfc( begc:endc ),                             &
            c_h2osfc( begc:endc ),                              &
            frac_h2osfc ( begc:endc),                           &
-           frac_sno_fluxes( begc:endc),                           &
+           frac_sno_fluxes( begc:endc),                        &
            t_soisno ( begc:endc, -nlevsno+1: ),                &
            rt_soil( begc:endc, 1: ))
 
@@ -2244,7 +2247,7 @@ contains
     real(r8), intent(in)  :: fn_h2osfc (bounds%begc: )                          ! heat diffusion through standing-water/soil interface [W/m2]
     real(r8), intent(in)  :: c_h2osfc( bounds%begc: )                           ! heat capacity of surface water [col]
     real(r8), intent(in)  :: frac_h2osfc(bounds%begc: )                         ! fractional area with surface water greater than zero
-    real(r8), intent(in)  :: frac_sno_fluxes(bounds%begc: )                        ! fraction of ground covered by snow (0 to 1)
+    real(r8), intent(in)  :: frac_sno_fluxes(bounds%begc: )                     ! fraction of ground covered by snow for heat flux calculations (0 to 1)
     real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)                ! soil temperature [K] 
     real(r8), intent(out) :: rt(bounds%begc: ,1: )                              ! rhs vector entries
     !-----------------------------------------------------------------------
@@ -2254,17 +2257,17 @@ contains
     integer  :: fc                                              ! lake filtered column indices
     !-----------------------------------------------------------------------
     ! Enforce expected array sizes
-    SHR_ASSERT_ALL_FL((ubound(hs_soil)      == (/bounds%endc/)),           sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(dhsdT)        == (/bounds%endc/)),           sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(sabg_lyr_col) == (/bounds%endc, 1/)),        sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(fact)         == (/bounds%endc, nlevmaxurbgrnd/)), sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(fn)           == (/bounds%endc, nlevmaxurbgrnd/)), sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(fn_h2osfc)    == (/bounds%endc/)),           sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(c_h2osfc)     == (/bounds%endc/)),           sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(frac_h2osfc)  == (/bounds%endc/)),           sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(hs_soil)         == (/bounds%endc/)),           sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(dhsdT)           == (/bounds%endc/)),           sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(sabg_lyr_col)    == (/bounds%endc, 1/)),        sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(fact)            == (/bounds%endc, nlevmaxurbgrnd/)), sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(fn)              == (/bounds%endc, nlevmaxurbgrnd/)), sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(fn_h2osfc)       == (/bounds%endc/)),           sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(c_h2osfc)        == (/bounds%endc/)),           sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(frac_h2osfc)     == (/bounds%endc/)),           sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(frac_sno_fluxes) == (/bounds%endc/)),           sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(t_soisno)     == (/bounds%endc, nlevmaxurbgrnd/)), sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(rt)           == (/bounds%endc, nlevmaxurbgrnd/)), sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(t_soisno)        == (/bounds%endc, nlevmaxurbgrnd/)), sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(rt)              == (/bounds%endc, nlevmaxurbgrnd/)), sourcefile, __LINE__)
 
     associate(&
          begc     => bounds%begc  , & ! Input:  [integer ] beginning column index
@@ -2420,7 +2423,7 @@ contains
     associate(                                                       &
          z            => col%z                                     , & ! Input: [real(r8) (:,:) ]  layer thickness [m]
          frac_h2osfc  => waterdiagnosticbulk_inst%frac_h2osfc_col  , & ! Input: [real(r8) (:)   ]  fraction of ground covered by surface water (0 to 1)
-         frac_sno_fluxes => waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input: [real(r8) (:)   ]  fraction of ground covered by snow (0 to 1)
+         frac_sno_fluxes => waterdiagnosticbulk_inst%frac_sno_fluxes_col , & ! Input: [real(r8) (:)   ]  fraction of ground covered by snow for heat flux calculations (0 to 1)
          begc         => bounds%begc                               , & ! Input: [integer        ]  beginning column index
          endc         => bounds%endc                                 & ! Input: [integer        ]  ending column index
          )
@@ -2431,7 +2434,7 @@ contains
            dhsdT( begc:endc ),                                        &
            tk( begc:endc, -nlevsno+1: ),                              &
            fact( begc:endc, -nlevsno+1: ),                            &
-           frac_sno_fluxes(begc:endc),                                   &
+           frac_sno_fluxes(begc:endc),                                &
            bmatrix_snow( begc:endc, 1:, -nlevsno: ),                  &
            bmatrix_snow_soil( begc:endc, 1:, -1: ))
 
@@ -2442,7 +2445,7 @@ contains
            dz_h2osfc( begc:endc ),                                    &
            fact( begc:endc, -nlevsno+1: ),                            &
            frac_h2osfc(begc:endc),                                    &
-           frac_sno_fluxes(begc:endc),                                   &
+           frac_sno_fluxes(begc:endc),                                &
            bmatrix_soil( begc:endc, 1:, 1: ),                         &
            bmatrix_soil_snow( begc:endc, 1:, 1: ))
 
@@ -2611,7 +2614,7 @@ contains
     real(r8), intent(in)  :: dhsdT(bounds%begc: )                         ! temperature derivative of "hs" [col]
     real(r8), intent(in)  :: tk(bounds%begc: ,-nlevsno+1: )               ! thermal conductivity [W/(m K)]
     real(r8), intent(in)  :: fact( bounds%begc: , -nlevsno+1: )           ! used in computing tridiagonal matrix [col, lev]
-    real(r8), intent(in)  :: frac_sno_fluxes(bounds%begc: )                  ! fraction of ground covered by snow (0 to 1)
+    real(r8), intent(in)  :: frac_sno_fluxes(bounds%begc: )               ! fraction of ground covered by snow for heat flux calculations (0 to 1)
     real(r8), intent(out) :: bmatrix_snow(bounds%begc: , 1:, -nlevsno: )  ! matrix enteries
     real(r8), intent(out) :: bmatrix_snow_soil(bounds%begc: , 1:,-1: )    ! matrix enteries
     !
@@ -2627,7 +2630,7 @@ contains
     SHR_ASSERT_ALL_FL((ubound(dhsdT)             == (/bounds%endc/)),            sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(tk)                == (/bounds%endc, nlevmaxurbgrnd/)),  sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(fact)              == (/bounds%endc, nlevmaxurbgrnd/)),  sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(frac_sno_fluxes)      == (/bounds%endc/)),            sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(frac_sno_fluxes)   == (/bounds%endc/)),            sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(bmatrix_snow)      == (/bounds%endc, nband, -1/)), sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(bmatrix_snow_soil) == (/bounds%endc, nband, -1/)), sourcefile, __LINE__)
 
@@ -2711,7 +2714,7 @@ end subroutine SetMatrix_Snow
     real(r8), intent(in)  :: dz_h2osfc(bounds%begc: )                  ! Thickness of standing water [m]
     real(r8), intent(in)  :: fact( bounds%begc: , -nlevsno+1: )        ! used in computing tridiagonal matrix [col, lev]
     real(r8), intent(in)  :: frac_h2osfc(bounds%begc: )                ! fractional area with surface water greater than zero
-    real(r8), intent(in)  :: frac_sno_fluxes(bounds%begc: )               ! fraction of ground covered by snow (0 to 1)
+    real(r8), intent(in)  :: frac_sno_fluxes(bounds%begc: )            ! fraction of ground covered by snow for heat flux calculations (0 to 1)
     real(r8), intent(out) :: bmatrix_soil(bounds%begc: , 1:, 1: )      ! matrix enteries corresponding to internal soil layers
     real(r8), intent(out) :: bmatrix_soil_snow(bounds%begc: , 1: ,1: ) ! matrix enteries corresponding to soil-snow interaction
     !
@@ -2730,7 +2733,7 @@ end subroutine SetMatrix_Snow
     SHR_ASSERT_ALL_FL((ubound(dz_h2osfc)         == (/bounds%endc/)),                  sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(fact)              == (/bounds%endc, nlevmaxurbgrnd/)),        sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(frac_h2osfc)       == (/bounds%endc/)),                  sourcefile, __LINE__)
-    SHR_ASSERT_ALL_FL((ubound(frac_sno_fluxes)      == (/bounds%endc/)),                  sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(frac_sno_fluxes)   == (/bounds%endc/)),                  sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(bmatrix_soil)      == (/bounds%endc, nband, nlevmaxurbgrnd/)), sourcefile, __LINE__)
     SHR_ASSERT_ALL_FL((ubound(bmatrix_soil_snow) == (/bounds%endc, nband, 1/)),        sourcefile, __LINE__)
 
@@ -2991,5 +2994,37 @@ end subroutine SetMatrix_Snow
   end subroutine BuildingHAC
 
   !-----------------------------------------------------------------------
+  subroutine InitSnowThermPropDiagnostics(bounds, num_nolakec, filter_nolakec, bw, thk)
+    ! Initialize snow thermal property diagnostics (bw, thk) to spval across all
+    ! possible snow layers (j <= 0) prior to SoilThermProp calculations.
+    !
+    ! SoilThermProp only evaluates active layers (snl(c)+1:0). Initializing all layers
+    ! to spval prevents stale values from persisting when snow layers divide later
+    ! in the timestep (e.g. in SnowHydrologyMod). Layers that become inactive later via
+    ! melt or compaction are automatically masked to spval during history accumulation
+    ! by hist_set_snow_field_2d based on the final timestep snl(c) (see issue #3661).
+    ! Note: Lake columns are handled separately by LakeTemperatureMod.
+    use clm_varpar, only : nlevsno
+    use clm_varcon, only : spval
+    type(bounds_type), intent(in) :: bounds
+    integer, intent(in)           :: num_nolakec
+    integer, intent(in)           :: filter_nolakec(:)
+    real(r8), intent(inout)       :: bw(bounds%begc:,-nlevsno+1:)   ! must be passed as the clump section (begc:endc, -nlevsno+1:0)
+    real(r8), intent(inout)       :: thk(bounds%begc:,-nlevsno+1:)  ! must be passed as the clump section (begc:endc, -nlevsno+1:0)
+
+    integer :: fc, c, j
+
+    SHR_ASSERT_ALL_FL((ubound(bw)  == (/bounds%endc, 0/)), sourcefile, __LINE__)
+    SHR_ASSERT_ALL_FL((ubound(thk) == (/bounds%endc, 0/)), sourcefile, __LINE__)
+
+    do j = -nlevsno+1, 0
+       do fc = 1, num_nolakec
+          c = filter_nolakec(fc)
+          bw(c,j)  = spval
+          thk(c,j) = spval
+       end do
+    end do
+
+  end subroutine InitSnowThermPropDiagnostics
 
 end module SoilTemperatureMod
