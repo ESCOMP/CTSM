@@ -2520,6 +2520,13 @@ contains
           endif
 
           ! add in ice check
+          !
+          ! This check, together with the liquid check above, assumes that nothing has
+          ! added ice to layer 1 since eff_porosity was computed in SetSoilWaterFractions.
+          ! Ice added after that point would not be reflected in eff_porosity, so the
+          ! liquid check would leave too much liquid and this check would send the added
+          ! ice to ice runoff. (Removing ice, e.g., by sublimation, does not cause this
+          ! problem.)
           xs1(c) = max(h2osoi_ice(c,1) - max(0._r8, pondmx+watsat(c,1)*dzmm(c,1)-h2osoi_liq(c,1)), 0._r8)
           qflx_ice_runoff_xs(c) = xs1(c) / dtime
           h2osoi_ice(c,1) = h2osoi_ice(c,1) - xs1(c)
