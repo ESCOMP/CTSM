@@ -525,9 +525,6 @@ contains
                wtuq_roof(l) = wtuq(c)
                ! unscaled latent heat conductance
                wtuq_roof_unscl(l) = fwet_roof*(1._r8/canyon_resistance(l))
-               if ( IsSimpleBuildTemp() ) call simple_wasteheatfromac( &
-               eflx_urban_ac_col(c), eflx_urban_heat_col(c), eflx_wasteheat_roof(l), &
-               eflx_heat_from_ac_roof(l) )
 
             else if (ctype(c) == icol_road_perv) then
 
@@ -579,9 +576,6 @@ contains
                wtuq_sunwall(l) = wtuq(c)
                ! unscaled latent heat conductance
                wtuq_sunwall_unscl(l) = 0._r8
-               if ( IsSimpleBuildTemp() ) call simple_wasteheatfromac( eflx_urban_ac_col(c),     &
-                                                     eflx_urban_heat_col(c), eflx_wasteheat_sunwall(l), &
-                                                     eflx_heat_from_ac_sunwall(l) )
 
             else if (ctype(c) == icol_shadewall) then
 
@@ -596,9 +590,6 @@ contains
                wtuq_shadewall(l) = wtuq(c)
                ! unscaled latent heat conductance
                wtuq_shadewall_unscl(l) = 0._r8
-               if ( IsSimpleBuildTemp() ) call simple_wasteheatfromac( eflx_urban_ac_col(c),     &
-                                                     eflx_urban_heat_col(c), eflx_wasteheat_shadewall(l), &
-                                                     eflx_heat_from_ac_shadewall(l) )
 
             else
                write(iulog,*) 'c, ctype, pi = ', c, ctype(c), pi
@@ -617,18 +608,9 @@ contains
 
          ! Calculate new urban canopy air temperature and specific humidity
 
-         call wasteheat( bounds, num_urbanl, filter_urbanl, eflx_wasteheat_roof, eflx_wasteheat_sunwall, &
-                         eflx_wasteheat_shadewall, eflx_heat_from_ac_roof, eflx_heat_from_ac_sunwall,    &
-                         eflx_heat_from_ac_shadewall, energyflux_inst )
-
          do fl = 1, num_urbanl
             l = filter_urbanl(fl)
             g = lun%gridcell(l)
-
-            ! Calculate traffic heat flux
-            ! Only comes from impervious road
-            eflx_traffic(l) = (1._r8-wtlunit_roof(l))*(1._r8-wtroad_perv(l))* &
-                 eflx_traffic_factor(l)
 
             taf(l) = taf_numer(l)/taf_denom(l)
             qaf(l) = qaf_numer(l)/qaf_denom(l)
@@ -668,6 +650,39 @@ contains
          end do
 
       end do   ! end iteration
+
+      ! Waste heat, heat removed by air conditioning and traffic heat do not depend on the
+      ! canopy air temperature or stability, so they are calculated once, after the iteration
+
+      if ( IsSimpleBuildTemp() ) then
+         do fc = 1,num_urbanc
+            c = filter_urbanc(fc)
+            l = col%landunit(c)
+            if (ctype(c) == icol_roof) then
+               call simple_wasteheatfromac( eflx_urban_ac_col(c), eflx_urban_heat_col(c), &
+                    eflx_wasteheat_roof(l), eflx_heat_from_ac_roof(l) )
+            else if (ctype(c) == icol_sunwall) then
+               call simple_wasteheatfromac( eflx_urban_ac_col(c), eflx_urban_heat_col(c), &
+                    eflx_wasteheat_sunwall(l), eflx_heat_from_ac_sunwall(l) )
+            else if (ctype(c) == icol_shadewall) then
+               call simple_wasteheatfromac( eflx_urban_ac_col(c), eflx_urban_heat_col(c), &
+                    eflx_wasteheat_shadewall(l), eflx_heat_from_ac_shadewall(l) )
+            end if
+         end do
+      end if
+
+      call wasteheat( bounds, num_urbanl, filter_urbanl, eflx_wasteheat_roof, eflx_wasteheat_sunwall, &
+                      eflx_wasteheat_shadewall, eflx_heat_from_ac_roof, eflx_heat_from_ac_sunwall,    &
+                      eflx_heat_from_ac_shadewall, energyflux_inst )
+
+      do fl = 1, num_urbanl
+         l = filter_urbanl(fl)
+
+         ! Calculate traffic heat flux
+         ! Only comes from impervious road
+         eflx_traffic(l) = (1._r8-wtlunit_roof(l))*(1._r8-wtroad_perv(l))* &
+              eflx_traffic_factor(l)
+      end do
 
       ! Determine fluxes from canyon surfaces
 
@@ -819,15 +834,13 @@ contains
          end if
       end do
       if ( found ) then
-         write(iulog,*)'WARNING:  Total sensible heat does not equal sum of scaled heat fluxes for urban columns ',&
+         write(iulog,*)'ERROR:  Total sensible heat does not equal sum of scaled heat fluxes for urban columns ',&
               ' nstep = ',nstep,' indexl= ',indexl,' eflx_err= ',eflx_err(indexl)
-         if (abs(eflx_err(indexl)) > .01_r8) then
-            write(iulog,*)'clm model is stopping - error is greater than .01 W/m**2'
-            write(iulog,*)'eflx_scale    = ',eflx_scale(indexl)
-            write(iulog,*)'eflx_sh_grnd_scale: ',eflx_sh_grnd_scale(lun%patchi(indexl):lun%patchf(indexl))
-            write(iulog,*)'eflx          = ',eflx(indexl)
-            call endrun(subgrid_index=indexl, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
-         end if
+         write(iulog,*)'clm model is stopping - error is greater than .01 W/m**2'
+         write(iulog,*)'eflx_scale    = ',eflx_scale(indexl)
+         write(iulog,*)'eflx_sh_grnd_scale: ',eflx_sh_grnd_scale(lun%patchi(indexl):lun%patchf(indexl))
+         write(iulog,*)'eflx          = ',eflx(indexl)
+         call endrun(subgrid_index=indexl, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
       end if
 
       found = .false.
@@ -841,14 +854,12 @@ contains
          end if
       end do
       if ( found ) then
-         write(iulog,*)'WARNING:  Total water vapor flux does not equal sum of scaled water vapor fluxes for urban columns ',&
+         write(iulog,*)'ERROR:  Total water vapor flux does not equal sum of scaled water vapor fluxes for urban columns ',&
               ' nstep = ',nstep,' indexl= ',indexl,' qflx_err= ',qflx_err(indexl)
-         if (abs(qflx_err(indexl)) > 4.e-9_r8) then
-            write(iulog,*)'clm model is stopping - error is greater than 4.e-9 kg/m**2/s'
-            write(iulog,*)'qflx_scale    = ',qflx_scale(indexl)
-            write(iulog,*)'qflx          = ',qflx(indexl)
-            call endrun(subgrid_index=indexl, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
-         end if
+         write(iulog,*)'clm model is stopping - error is greater than 4.e-9 kg/m**2/s'
+         write(iulog,*)'qflx_scale    = ',qflx_scale(indexl)
+         write(iulog,*)'qflx          = ',qflx(indexl)
+         call endrun(subgrid_index=indexl, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
       end if
 
       ! Gather terms required to determine internal building temperature
