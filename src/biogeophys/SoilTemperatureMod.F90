@@ -1088,8 +1088,8 @@ contains
                ! over frac_h2osfc
                t_h2osfc(c) = t_h2osfc(c) + h2osfc_residual*hfus/(frac_h2osfc(c)*(c_h2osfc(c) - dtime*dhsdT(c)))
 
-               ! latent heat of the h2osfc that was actually frozen:
-               ! hm - h2osfc_residual*hfus/dtime = -hfus*h2osfc/dtime
+               !  latent heat of the h2osfc that was actually frozen (all of it): the
+               !  total freezing energy hm minus the leftover used above to cool t_h2osfc
                xmf_h2osfc(c) = (hm(c) - h2osfc_residual*hfus/dtime)
 
                ! next, determine equilibrium temperature of combined ice/snow layer
