@@ -1601,9 +1601,8 @@ contains
                     / (dz(c_idx,i)+dz(c_idx,i+1))
             endif
 
-            ! The interface temperatures are separated by the physical layer
-            ! thickness dz (over the snow-covered area), not the column-average
-            ! thickness cdz = frac_sno_fluxes*dz, which is only used for density
+            ! NOTE: Divide by dz as the interface temperatures are separated by the physical layer
+            ! thickness (over the snow-covered area).
             dTdz(c_idx,i) = abs((t_snotop - t_snobtm) / dz(c_idx,i))
 
             ! snow density
