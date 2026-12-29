@@ -574,7 +574,7 @@ contains
          else
 
             ! calculate surface soil layer hydraulic properties
-            ice_imped = 10._r8**(-distparams%e_ice%param_val(col%gridcell(c)))
+            ice_imped = 10._r8**(-distparams%e_ice%param_val(col%gridcell(c))*icefrac(c))
             den = z(c,1)* m_to_mm
             hk1 = frac_h2osfc(c)*ice_imped*hk(c,1)
             smp1 = -sucsat(c,1)
