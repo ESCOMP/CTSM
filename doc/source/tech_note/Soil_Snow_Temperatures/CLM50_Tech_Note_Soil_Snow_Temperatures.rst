@@ -612,14 +612,14 @@ Phase change of surface water takes place when the surface water temperature, :m
 .. math::
    :label: 6.73
 
-   H_{h2osfc} =\frac{\partial h}{\partial T} \left(T_{f} -T_{h2osfc}^{n} \right)-\frac{c_{h2osfc} \Delta z_{h2osfc} }{\Delta t} \left(T_{f} -T_{h2osfc}^{n} \right)
+   H_{h2osfc} =f_{h2osfc} \left[\frac{\partial h}{\partial T} \left(T_{f} -T_{h2osfc}^{n} \right)-\frac{c_{h2osfc} \Delta z_{h2osfc} }{\Delta t} \left(T_{f} -T_{h2osfc}^{n} \right)\right]
 
-where :math:`c_{h2osfc}` is the volumetric heat capacity of water, and :math:`\Delta z_{h2osfc}` is the depth of the surface water layer. If :math:`H_{m} =\frac{H_{h2osfc} \Delta t}{L_{f} } >0` then :math:`H_{m}` is removed from surface water and added to the snow column as ice
+where :math:`f_{h2osfc}` is the fractional area of the grid cell covered by surface water (section :numref:`Surface Water Storage`), :math:`c_{h2osfc}` is the volumetric heat capacity of water, and :math:`\Delta z_{h2osfc}` is the depth of the surface water layer over that fractional area, so that :math:`H_{h2osfc}` is a grid-cell mean energy flux, negative when surface water freezes. The mass of surface water that this energy deficit can freeze is :math:`H_{m} =-\frac{H_{h2osfc} \Delta t}{L_{f} }`. If :math:`H_{m}` does not exceed the surface water mass :math:`W_{sfc}` (kg m\ :sup:`-2`), then :math:`H_{m}` is removed from surface water and added to the snow column as ice
 
 .. math::
    :label: 6.74
 
-   H^{n+1} _{h2osfc} =H^{n} _{h2osfc} -H_{m}
+   W^{n+1} _{sfc} =W^{n} _{sfc} -H_{m}
 
 .. math::
    :label: 6.75
@@ -633,7 +633,14 @@ The snow depth is adjusted to account for the additional ice mass
 
    \Delta z_{sno} =\frac{H_{m} }{\rho _{ice} }
 
-If :math:`H_{m}` \ is greater than :math:`W_{sfc}`, the excess heat :math:`\frac{L_{f} \left(H_{m} -W_{sfc} \right)}{\Delta t}` is used to cool the snow layer.
+If :math:`H_{m}` \ is greater than :math:`W_{sfc}`, all surface water is frozen and added to the snow column, and the remaining energy deficit :math:`\frac{L_{f} \left(H_{m} -W_{sfc} \right)}{\Delta t}` is used to cool the frozen surface water layer. Because this deficit is a grid-cell mean while :math:`c_{h2osfc} \Delta z_{h2osfc}` applies only to the area covered by surface water, the deficit is spread over :math:`f_{h2osfc}`
+
+.. math::
+   :label: 6.76a
+
+   T_{h2osfc}^{n+1} =T_{f} -\frac{L_{f} \left(H_{m} -W_{sfc} \right)}{f_{h2osfc} \left(c_{h2osfc} \Delta z_{h2osfc} -\Delta t\frac{\partial h}{\partial T} \right)}
+
+where the heat capacity of liquid water is used for the frozen layer. If snow layers exist, the frozen layer and the bottom snow layer are then set to a common temperature, weighting each by its effective heat capacity; otherwise :math:`T_{h2osfc}^{n+1}` initializes the temperature of the snow column.
 
 .. _Soil and Snow Thermal Properties:
 
