@@ -55,7 +55,7 @@ module SoilHydrologyMod
   public :: PerchedLateralFlow   ! Calculate lateral flow from perched saturated zone
   public :: ThetaBasedWaterTable ! Calculate water table from soil moisture state
   public :: SubsurfaceLateralFlow ! Calculate subsurface lateral flow from saturated zone
-  public :: ApplyFrostAndSublimation    ! Misc. corrections
+  public :: ApplyFrostAndSublimation    ! Apply frost and sublimation fluxes
   public :: CalcIrrigWithdrawals ! Calculate irrigation withdrawals from groundwater by layer
   public :: WithdrawGroundwaterIrrigation   ! Remove groundwater irrigation from unconfined and confined aquifers
   public :: readParams
