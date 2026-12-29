@@ -133,8 +133,6 @@ contains
     use clm_varpar      , only : numrad, nlevurb
     use clm_varctl      , only : use_vancouver, use_mexicocity
     use clm_varcon      , only : vkc
-    use column_varcon   , only : icol_roof, icol_sunwall, icol_shadewall
-    use column_varcon   , only : icol_road_perv, icol_road_imperv, icol_road_perv
     use landunit_varcon , only : isturb_MIN
     !
     ! !ARGUMENTS:
@@ -142,10 +140,8 @@ contains
     type(bounds_type)      , intent(in)    :: bounds
     !
     ! !LOCAL VARIABLES:
-    integer             :: j,l,c,p,g       ! indices
-    integer             :: nc,fl,ib        ! indices
+    integer             :: l,g,ib          ! indices
     integer             :: dindx           ! urban density type index
-    integer             :: ier             ! error status
     real(r8)            :: sumvf           ! sum of view factors for wall or road
     real(r8), parameter :: alpha = 4.43_r8 ! coefficient used to calculate z_d_town
     real(r8), parameter :: beta = 1.0_r8   ! coefficient used to calculate z_d_town
@@ -154,24 +150,18 @@ contains
     real(r8)            :: frontal_ai      ! frontal area index of buildings (-)
     real(r8)            :: build_lw_ratio  ! building short/long side ratio (-)
     integer		:: begl, endl
-    integer		:: begc, endc
-    integer		:: begp, endp
-    integer             :: begg, endg
     !---------------------------------------------------------------------
 
-    begp = bounds%begp; endp = bounds%endp
-    begc = bounds%begc; endc = bounds%endc
     begl = bounds%begl; endl = bounds%endl
-    begg = bounds%begg; endg = bounds%endg
 
     ! Allocate urbanparams data structure
+    ! The urban layer arrays are allocated even when nlevurb == 0 (zero-size second
+    ! dimension), so that they are always allocated when bound in associate blocks.
 
-    if ( nlevurb > 0 )then
-       allocate(this%tk_wall          (begl:endl,nlevurb))  ; this%tk_wall             (:,:) = nan
-       allocate(this%tk_roof          (begl:endl,nlevurb))  ; this%tk_roof             (:,:) = nan
-       allocate(this%cv_wall          (begl:endl,nlevurb))  ; this%cv_wall             (:,:) = nan
-       allocate(this%cv_roof          (begl:endl,nlevurb))  ; this%cv_roof             (:,:) = nan
-    end if
+    allocate(this%tk_wall          (begl:endl,nlevurb))  ; this%tk_wall             (:,:) = nan
+    allocate(this%tk_roof          (begl:endl,nlevurb))  ; this%tk_roof             (:,:) = nan
+    allocate(this%cv_wall          (begl:endl,nlevurb))  ; this%cv_wall             (:,:) = nan
+    allocate(this%cv_roof          (begl:endl,nlevurb))  ; this%cv_roof             (:,:) = nan
     allocate(this%t_building_min      (begl:endl))          ; this%t_building_min      (:)   = nan
     allocate(this%tk_improad          (begl:endl,nlevurb))  ; this%tk_improad          (:,:) = nan
     allocate(this%cv_improad          (begl:endl,nlevurb))  ; this%cv_improad          (:,:) = nan
@@ -365,9 +355,6 @@ contains
        end if
     end do
 
-    ! Note that we don't deallocate memory for urbinp datatype (call UrbanInput with
-    ! mode='finalize') because the arrays are needed for dynamic urban landunits.
-
   end subroutine Init
 
   !-----------------------------------------------------------------------
@@ -410,7 +397,7 @@ contains
     use fileutils       , only : getavu, relavu, getfil, opnfil
     use spmdMod         , only : masterproc
     use domainMod       , only : ldomain
-    use ncdio_pio       , only : file_desc_t, ncd_io, ncd_inqvdlen, ncd_inqfdims
+    use ncdio_pio       , only : file_desc_t, ncd_io, ncd_inqfdims
     use ncdio_pio       , only : ncd_pio_openfile, ncd_pio_closefile, ncd_inqdid, ncd_inqdlen
     !
     ! !ARGUMENTS:
@@ -422,11 +409,11 @@ contains
     character(len=256) :: locfn      ! local file name
     type(file_desc_t)  :: ncid       ! netcdf id
     integer :: dimid                 ! netCDF id
-    integer :: nw,n,k,i,j,ni,nj,ns   ! indices
+    integer :: ni,nj,ns              ! grid dimensions on input file
     integer :: nlevurb_i             ! input grid: number of urban vertical levels
     integer :: numrad_i              ! input grid: number of solar bands (VIS/NIR)
     integer :: numurbl_i             ! input grid: number of urban landunits
-    integer :: ier,ret               ! error status
+    integer :: ier                   ! error status
     logical :: isgrid2d              ! true => file is 2d
     logical :: readvar               ! true => variable is on dataset
     logical :: has_numurbl           ! true => numurbl dimension is on dataset
@@ -697,41 +684,6 @@ contains
           write(iulog,*)
        end if
 
-    else if (mode == 'finalize') then
-
-       if ( nlevurb == 0 ) return
-
-       deallocate(urbinp%canyon_hwr, &
-                  urbinp%wtlunit_roof, &
-                  urbinp%wtroad_perv, &
-                  urbinp%em_roof, &
-                  urbinp%em_improad, &
-                  urbinp%em_perroad, &
-                  urbinp%em_wall, &
-                  urbinp%alb_roof_dir, &
-                  urbinp%alb_roof_dif, &
-                  urbinp%alb_improad_dir, &
-                  urbinp%alb_perroad_dir, &
-                  urbinp%alb_improad_dif, &
-                  urbinp%alb_perroad_dif, &
-                  urbinp%alb_wall_dir, &
-                  urbinp%alb_wall_dif, &
-                  urbinp%ht_roof, &
-                  urbinp%wind_hgt_canyon, &
-                  urbinp%tk_wall, &
-                  urbinp%tk_roof, &
-                  urbinp%tk_improad, &
-                  urbinp%cv_wall, &
-                  urbinp%cv_roof, &
-                  urbinp%cv_improad, &
-                  urbinp%thick_wall, &
-                  urbinp%thick_roof, &
-                  urbinp%nlev_improad, &
-                  urbinp%t_building_min, &
-                  stat=ier)
-       if (ier /= 0) then
-          call endrun(msg='initUrbanInput: deallocation error '//errmsg(sourcefile, __LINE__))
-       end if
     else
        write(iulog,*)'initUrbanInput error: mode ',trim(mode),' not supported '
        call endrun(msg=errmsg(sourcefile, __LINE__))
@@ -871,11 +823,9 @@ contains
     !
     ! !USES:
     use shr_mpi_mod   , only : shr_mpi_bcast
-    use abortutils    , only : endrun
     use spmdMod       , only : masterproc, mpicom
     use fileutils     , only : getavu, relavu, opnfil
     use shr_nl_mod    , only : shr_nl_find_group_name
-    use shr_mpi_mod   , only : shr_mpi_bcast
     implicit none
     !
     ! !ARGUMENTS:
@@ -923,6 +873,10 @@ contains
     if (urban_traffic) then
        write(iulog,*)'Urban traffic fluxes are not implemented currently'
        call endrun(msg=errMsg(sourcefile, __LINE__))
+    end if
+    if (building_temp_method /= BUILDING_TEMP_METHOD_SIMPLE .and. &
+         building_temp_method /= BUILDING_TEMP_METHOD_PROG) then
+       call endrun(msg='building_temp_method must be 0 or 1'//errmsg(sourcefile, __LINE__))
     end if
     if (building_humidity_mode < BUILDING_HUMIDITY_MODE_OFF .or. &
          building_humidity_mode > BUILDING_HUMIDITY_MODE_DEHUMIDIFY) then

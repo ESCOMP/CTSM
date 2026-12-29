@@ -234,6 +234,10 @@ contains
     ! Initialize urban model input (initialize urbinp data structure)
     ! This needs to be called BEFORE the call to surfrd_get_data since
     ! that will call surfrd_get_special which in turn calls check_urban
+
+    ! Note that we don't deallocate memory for urbinp datatype (call UrbanInput with
+    ! mode='finalize') because the arrays are needed for dynamic urban landunits.
+    ! As such, there is no 'finalize' code branch in UrbanInput.
     call UrbanInput(begg, endg, mode='initialize')
 
     ! Allocate surface grid dynamic memory (just gridcell bounds dependent)
