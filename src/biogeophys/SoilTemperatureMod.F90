@@ -933,7 +933,7 @@ contains
     integer  :: j,c,g                       !do loop index
     integer  :: fc                          !lake filtered column indices
     real(r8) :: dtime                       !land model time step (sec)
-    real(r8) :: temp1                       !temporary variables [kg/m2                    ]
+    real(r8) :: h2osfc_residual             !surface water left after freezing xm; if negative, unmet freezing [kg/m2]
     real(r8) :: h2osno_total(bounds%begc:bounds%endc)  ! total snow water (mm H2O)
     real(r8) :: hm(bounds%begc:bounds%endc) !energy residual [W/m2                         ]
     real(r8) :: xm(bounds%begc:bounds%endc) !melting or freezing within a time step [kg/m2 ]
@@ -1003,9 +1003,9 @@ contains
             ! energy absorbed beyond freezing temperature
             hm(c) = frac_h2osfc(c)*(dhsdT(c)*tinc - tinc*c_h2osfc(c)/dtime)
 
-            ! mass of water converted from liquid to ice
+            ! mass of water converted from liquid to ice (negative when freezing)
             xm(c) = hm(c)*dtime/hfus  
-            temp1 = h2osfc(c) + xm(c)
+            h2osfc_residual = h2osfc(c) + xm(c)
 
             z_avg=frac_sno_fluxes(c)*snow_depth(c)
             if (z_avg > 0._r8) then 
@@ -1015,7 +1015,7 @@ contains
             endif
 
             !=====================  xm < h2osfc  ====================================
-            if(temp1 >= 0._r8) then ! add some frozen water to snow column
+            if(h2osfc_residual >= 0._r8) then ! add some frozen water to snow column
 
                ! add ice to snow column
                int_snow(c) = int_snow(c) - xm(c)
@@ -1083,12 +1083,14 @@ contains
                !       balance check errors as it doesn't know about it.
 
                ! cool frozen h2osfc layer with extra heat
-               ! The term "temp1*hfus" is a grid-cell mean energy, while c_h2osfc is per unit
-               ! area of h2osfc, so the remaining energy is spread over frac_h2osfc
-               t_h2osfc(c) = t_h2osfc(c) + temp1*hfus/(frac_h2osfc(c)*(c_h2osfc(c) - dtime*dhsdT(c)))
+               ! The term "h2osfc_residual*hfus" (negative) is the grid-cell mean energy left over after all
+               ! h2osfc froze, while c_h2osfc is per unit area of h2osfc, so this energy is spread
+               ! over frac_h2osfc
+               t_h2osfc(c) = t_h2osfc(c) + h2osfc_residual*hfus/(frac_h2osfc(c)*(c_h2osfc(c) - dtime*dhsdT(c)))
 
-               ! latent heat of the h2osfc that was actually frozen: -hfus*h2osfc/dtime
-               xmf_h2osfc(c) = (hm(c) - temp1*hfus/dtime)
+               ! latent heat of the h2osfc that was actually frozen:
+               ! hm - h2osfc_residual*hfus/dtime = -hfus*h2osfc/dtime
+               xmf_h2osfc(c) = (hm(c) - h2osfc_residual*hfus/dtime)
 
                ! next, determine equilibrium temperature of combined ice/snow layer
                if (snl(c) == 0) then
