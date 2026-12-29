@@ -462,7 +462,7 @@ as well as the 10 m wind speed:
    M_\mathrm{O} & = & -0.069 + 0.66 F(\rho)
    \end{array}
 
-The latter equation (for the mobility index :math:`M_\mathrm{O}`) is a simplification from the original paper by removing the dependency on grain size and assuming spherical grains (see :ref:`van Kampenhout et al. (2017) <vanKampenhoutetal2017>`).
+The latter equation (for the mobility index :math:`M_\mathrm{O}`) is a simplification from the original paper by assuming non-dendritic (dendricity of 0), spherical (sphericity of 1) grains with a fixed grain size of 0.35 mm (see :ref:`van Kampenhout et al. (2017) <vanKampenhoutetal2017>`).
 
 .. _Snow Layer Combination and Subdivision:
 
