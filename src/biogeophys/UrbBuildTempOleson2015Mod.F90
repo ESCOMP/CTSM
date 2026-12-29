@@ -988,6 +988,11 @@ contains
        l = filter_urbanl(fl)
        g = lun%gridcell(l)
        if_hac_on: if (trim(urban_hac) == urban_hac_on .or. trim(urban_hac) == urban_wasteheat_on) then
+         ! Reset the AC and heating fluxes every time step, so that each branch below sets only the
+         ! flux it computes and no flux keeps its value from the previous time step
+         eflx_urban_ac(l) = 0._r8
+         eflx_urban_heat(l) = 0._r8
+         if (IsACDehumidificationEnabled()) eflx_urban_ac_sen(l) = 0._r8
          t_building_bef_hac(l) = t_building(l)
 !           rho_dair(l) = pstd / (rair*t_building(l))
          if (IsACDehumidificationEnabled()) then
@@ -1037,10 +1042,6 @@ contains
            t_building(l) = t_building_min(l)
            eflx_urban_heat(l) = wtlunit_roof(l) * abs( (ht_roof(l) * rho_air(l) * cp_air(l) / dtime) * t_building(l) &
                                 - (ht_roof(l) * rho_air(l) * cp_air(l) / dtime) * t_building_bef_hac(l) )
-         else
-           eflx_urban_ac(l) = 0._r8
-           eflx_urban_heat(l) = 0._r8
-           if (IsACDehumidificationEnabled()) eflx_urban_ac_sen(l) = 0._r8
          end if if_temp_control
 
        else
