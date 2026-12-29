@@ -1,0 +1,2 @@
+! Lake state on the daily tape, so lake changes show up in baseline comparisons
+ hist_fincl1 += 'TLAKE','LAKEICEFRAC_SURF','LAKEICETHICK','EFLX_GRND_LAKE','SNOWDP'

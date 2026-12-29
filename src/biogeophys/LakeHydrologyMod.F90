@@ -19,6 +19,8 @@ module LakeHydrologyMod
   ! ! USES
 #include "shr_assert.h"
   use shr_kind_mod         , only : r8 => shr_kind_r8
+  use abortutils           , only : endrun
+  use decompMod            , only : subgrid_level_column
   use decompMod            , only : bounds_type
   use clm_varpar           , only : nlevsno, nlevgrnd, nlevsoi
   use ColumnType           , only : col                
@@ -120,8 +122,10 @@ contains
     real(r8) :: h2osno_total(bounds%begc:bounds%endc)           ! total snow water (mm H2O)
     real(r8) :: sumsnowice(bounds%begc:bounds%endc)             ! sum of snow ice if snow layers found above unfrozen lake [kg/m&2]
     logical  :: unfrozen(bounds%begc:bounds%endc)               ! true if top lake layer is unfrozen with snow layers above
-    real(r8) :: heatrem                                         ! used in case above [J/m^2]
-    real(r8) :: heatsum(bounds%begc:bounds%endc)                ! used in case above [J/m^2]
+    real(r8) :: heatrem                                         ! heat removed from snow, or remaining in top lake layer after melting snow [J/m^2]
+    real(r8) :: heatsum(bounds%begc:bounds%endc)                ! energy needed to warm the snow pack to freezing and melt all of it [J/m^2]
+    real(r8) :: t_lake_bef                                      ! beginning lake temp for energy conservation check [K]
+    real(r8) :: energy_diff                                     ! Difference in internal energy of lake [J/m^2]
     real(r8) :: qflx_dew_minus_sub_snow                         ! qflx_soliddew_to_top_layer - qflx_solidevap_from_top_layer [mm/s]
     real(r8), parameter :: frac_sno_albedo_small = 1.e-6_r8     ! small value of frac_sno_albedo used when initiating a snow pack due to frost
     real(r8), parameter :: snow_bd = 250._r8                    ! assumed snow bulk density (for lakes w/out resolved snow layers) [kg/m^3]
@@ -593,12 +597,26 @@ contains
              h2osno_no_layers(c) = 0._r8
              snow_depth(c) = 0._r8
              snl(c) = 0
+             t_lake_bef = t_lake(c,1)
              ! The rest of the bookkeeping for the removed snow will be done below.
-             if (heatrem > 0._r8) then ! simply subtract the heat from the layer
-                t_lake(c,1) = t_lake(c,1) - heatrem/(cpliq*denh2o*dz_lake(c,1))
+             if (heatrem > 0._r8) then ! simply subtract the heat used to warm and melt the snow from the layer
+                t_lake(c,1) = t_lake(c,1) - heatsum(c)/(cpliq*denh2o*dz_lake(c,1))
              else !freeze part of the layer
                 t_lake(c,1) = tfrz
                 lake_icefrac(c,1) = -heatrem/(denh2o*dz_lake(c,1)*hfus)
+             end if
+             ! Check that the difference in temperature shows energy conservation
+             ! TODO: This could be added to the energy balance check by adding in snow melting energy
+             !       and this Temperature change
+             energy_diff = (t_lake_bef - t_lake(c,1))*cpliq*denh2o*dz_lake(c,1) &
+                         + lake_icefrac(c,1)*denh2o*dz_lake(c,1)*hfus
+             if ( abs(heatsum(c) - energy_diff) > 1.e-8_r8 )then
+                  write(iulog,*) 'LakeHydrology: Energy conservation error in snow melt over lake'
+                  write(iulog,*) ' t_lake(before) = ',t_lake_bef,' t_lake = ',t_lake(c,1)
+                  write(iulog,*) '  heatrem = ',heatrem,' heatsum = ',heatsum(c), ' energy_diff = ', energy_diff
+                  write(iulog,*) '  abs(heatsum(c) - energy_diff) = ', abs(heatsum(c) - energy_diff)
+                  call endrun( c, subgrid_level_column, msg='LakeHydrology: Energy conservation error in snow melt over lake', &
+                              file=sourcefile, line=__LINE__)
              end if
           end if
        end if
