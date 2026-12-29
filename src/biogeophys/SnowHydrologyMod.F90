@@ -3871,7 +3871,7 @@ contains
     if (mobile) then
        Frho = 1.25_r8 - 0.0042_r8*(max(rho_min, bi)-rho_min)
        ! assuming dendricity = 0, sphericity = 1, grain size = 0.35 mm Non-dendritic snow
-       ! drift_gs is given in m on the parameter file, but the formula needs mm
+       ! drift_gs is given in m on the parameter file, but the formula (Vionnet et. al. 2012) needs mm
        MO = 0.34_r8 * (-0.583_r8*params_inst%drift_gs*mm_per_m - 0.833_r8*drift_sph + 0.833_r8) + 0.66_r8*Frho
        SI = -2.868_r8 * exp(-0.085_r8*forc_wind) + 1._r8 + MO
 
