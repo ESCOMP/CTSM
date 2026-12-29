@@ -64,7 +64,7 @@ contains
   !-----------------------------------------------------------------------
   subroutine UpdateSnowDepthAndFrac(this, bounds, num_c, filter_c, &
        lun_itype_col, urbpoi, h2osno_total, snowmelt, int_snow, newsnow, bifall, &
-       snow_depth, frac_sno, frac_sno_eff)
+       snow_depth, frac_sno, frac_sno_fluxes)
     !
     ! !DESCRIPTION:
     ! Update snow depth and snow fraction using the SwensonLawrence2012 parameterization
@@ -85,7 +85,7 @@ contains
 
     real(r8) , intent(inout) :: snow_depth( bounds%begc: )    ! snow height (m)
     real(r8) , intent(inout) :: frac_sno( bounds%begc: )      ! fraction of ground covered by snow (0 to 1)
-    real(r8) , intent(inout) :: frac_sno_eff( bounds%begc: )  ! eff. fraction of ground covered by snow (0 to 1)
+    real(r8) , intent(inout) :: frac_sno_fluxes( bounds%begc: )  ! eff. fraction of ground covered by snow (0 to 1)
     !
     ! !LOCAL VARIABLES:
     integer  :: fc, c
@@ -103,7 +103,7 @@ contains
     SHR_ASSERT_FL((ubound(bifall, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(snow_depth, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(frac_sno, 1) == bounds%endc), sourcefile, __LINE__)
-    SHR_ASSERT_FL((ubound(frac_sno_eff, 1) == bounds%endc), sourcefile, __LINE__)
+    SHR_ASSERT_FL((ubound(frac_sno_fluxes, 1) == bounds%endc), sourcefile, __LINE__)
 
     associate( &
          begc => bounds%begc, &
@@ -156,7 +156,7 @@ contains
          lun_itype_col = lun_itype_col(begc:endc), &
          urbpoi        = urbpoi(begc:endc), &
          frac_sno      = frac_sno(begc:endc), &
-         frac_sno_eff  = frac_sno_eff(begc:endc))
+         frac_sno_fluxes  = frac_sno_fluxes(begc:endc))
 
     ! ------------------------------------------------------------------------
     ! Update snow_depth
@@ -166,8 +166,8 @@ contains
        c = filter_c(fc)
 
        if (h2osno_total(c) > 0.0_r8) then
-          if (frac_sno_eff(c) > 0._r8)then
-             snow_depth(c)=snow_depth(c) + newsnow(c)/(bifall(c) * frac_sno_eff(c))
+          if (frac_sno_fluxes(c) > 0._r8)then
+             snow_depth(c)=snow_depth(c) + newsnow(c)/(bifall(c) * frac_sno_fluxes(c))
           else
              snow_depth(c)=0._r8
           end if
@@ -175,7 +175,7 @@ contains
        else ! h2osno_total == 0
           if (newsnow(c) > 0._r8) then
              z_avg = newsnow(c)/bifall(c)
-             snow_depth(c) = z_avg/frac_sno_eff(c)
+             snow_depth(c) = z_avg/frac_sno_fluxes(c)
           else
              snow_depth(c) = 0._r8
           end if

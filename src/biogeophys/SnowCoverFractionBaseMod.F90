@@ -25,7 +25,7 @@ module SnowCoverFractionBaseMod
      ! Common subroutines, implemented here
      ! ------------------------------------------------------------------------
 
-     ! Calculate frac_sno_eff given frac_sno
+     ! Calculate frac_sno_fluxes given frac_sno
      procedure :: CalcFracSnoEff
 
      ! ------------------------------------------------------------------------
@@ -46,7 +46,7 @@ module SnowCoverFractionBaseMod
 
      subroutine UpdateSnowDepthAndFrac_Interface(this, bounds, num_c, filter_c, &
           lun_itype_col, urbpoi, h2osno_total, snowmelt, int_snow, newsnow, bifall, &
-          snow_depth, frac_sno, frac_sno_eff)
+          snow_depth, frac_sno, frac_sno_fluxes)
        ! Update snow depth and snow fraction
        use decompMod, only : bounds_type
        use shr_kind_mod   , only : r8 => shr_kind_r8
@@ -67,7 +67,7 @@ module SnowCoverFractionBaseMod
 
        real(r8) , intent(inout) :: snow_depth( bounds%begc: )   ! snow height (m)
        real(r8) , intent(inout) :: frac_sno( bounds%begc: )     ! fraction of ground covered by snow (0 to 1)
-       real(r8) , intent(inout) :: frac_sno_eff( bounds%begc: ) ! eff. fraction of ground covered by snow (0 to 1)
+       real(r8) , intent(inout) :: frac_sno_fluxes( bounds%begc: ) ! eff. fraction of ground covered by snow (0 to 1)
      end subroutine UpdateSnowDepthAndFrac_Interface
 
      subroutine AddNewsnowToIntsnow_Interface(this, bounds, num_c, filter_c, &
@@ -109,10 +109,10 @@ contains
   !-----------------------------------------------------------------------
   subroutine CalcFracSnoEff(this, bounds, num_c, filter_c, &
        lun_itype_col, urbpoi, frac_sno, &
-       frac_sno_eff)
+       frac_sno_fluxes)
     !
     ! !DESCRIPTION:
-    ! Calculate frac_sno_eff given frac_sno
+    ! Calculate frac_sno_fluxes given frac_sno
     !
     ! !ARGUMENTS:
     class(snow_cover_fraction_base_type), intent(in) :: this
@@ -123,11 +123,11 @@ contains
     integer  , intent(in)    :: lun_itype_col( bounds%begc: ) ! landunit type for each column
     logical  , intent(in)    :: urbpoi( bounds%begc: )        ! true if the given column is urban
     real(r8) , intent(in)    :: frac_sno( bounds%begc: )      ! fraction of ground covered by snow (0 to 1)
-    real(r8) , intent(inout) :: frac_sno_eff( bounds%begc: )  ! eff. fraction of ground covered by snow (0 to 1)
+    real(r8) , intent(inout) :: frac_sno_fluxes( bounds%begc: )  ! eff. fraction of ground covered by snow (0 to 1)
     !
     ! !LOCAL VARIABLES:
     integer :: fc, c
-    logical :: allow_fractional_frac_sno_eff  ! if true, frac_sno_eff can be fractional; otherwise it needs to be 0/1
+    logical :: allow_fractional_frac_sno_fluxes  ! if true, frac_sno_fluxes can be fractional; otherwise it needs to be 0/1
 
     character(len=*), parameter :: subname = 'CalcFracSnoEff'
     !-----------------------------------------------------------------------
@@ -135,25 +135,25 @@ contains
     SHR_ASSERT_FL((ubound(lun_itype_col, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(urbpoi, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(frac_sno, 1) == bounds%endc), sourcefile, __LINE__)
-    SHR_ASSERT_FL((ubound(frac_sno_eff, 1) == bounds%endc), sourcefile, __LINE__)
+    SHR_ASSERT_FL((ubound(frac_sno_fluxes, 1) == bounds%endc), sourcefile, __LINE__)
 
     do fc = 1, num_c
        c = filter_c(fc)
 
        if (urbpoi(c) .or. lun_itype_col(c) == istdlak .or. .not. use_subgrid_fluxes) then
           ! subgrid_fluxes parameterization not used for urban and lake columns
-          allow_fractional_frac_sno_eff = .false.
+          allow_fractional_frac_sno_fluxes = .false.
        else
-          allow_fractional_frac_sno_eff = .true.
+          allow_fractional_frac_sno_fluxes = .true.
        end if
 
-       if (allow_fractional_frac_sno_eff) then
-          frac_sno_eff(c) = frac_sno(c)
+       if (allow_fractional_frac_sno_fluxes) then
+          frac_sno_fluxes(c) = frac_sno(c)
        else
           if (frac_sno(c) > 0._r8) then
-             frac_sno_eff(c) = 1._r8
+             frac_sno_fluxes(c) = 1._r8
           else
-             frac_sno_eff(c) = 0._r8
+             frac_sno_fluxes(c) = 0._r8
           end if
        end if
     end do

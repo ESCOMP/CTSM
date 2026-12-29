@@ -91,7 +91,7 @@ contains
 
 
          frac_h2osfc      =>    waterdiagnosticbulk_inst%frac_h2osfc_col    , & ! Input:  [real(r8) (:)   ] fraction of ground covered by surface water (0 to 1)
-         frac_sno_eff     =>    waterdiagnosticbulk_inst%frac_sno_eff_col   , & ! Input:  [real(r8) (:)   ] eff. fraction of ground covered by snow (0 to 1)
+         frac_sno_fluxes  =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col, & ! Input:  [real(r8) (:)   ] eff. fraction of ground covered by snow (0 to 1)
          frac_sno         =>    waterdiagnosticbulk_inst%frac_sno_col       , & ! Input:  [real(r8) (:)   ] fraction of ground covered by snow (0 to 1)
          h2osoi_ice       =>    waterstatebulk_inst%h2osoi_ice_col          , & ! Input:  [real(r8) (:,:) ] ice lens (kg/m2)
          h2osoi_liq       =>    waterstatebulk_inst%h2osoi_liq_col          , & ! Input:  [real(r8) (:,:) ] liquid water (kg/m2)
@@ -137,8 +137,8 @@ contains
                psit = max(smpmin(c), psit)
                ! modify qred to account for h2osfc
                hr   = exp(psit/roverg/t_soisno(c,1))
-               qred = (1._r8 - frac_sno_eff(c) - frac_h2osfc(c))*hr &
-                    + frac_sno_eff(c) + frac_h2osfc(c)
+               qred = (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c))*hr &
+                    + frac_sno_fluxes(c) + frac_h2osfc(c)
                soilalpha(c) = qred
 
             else if (col%itype(c) == icol_road_perv) then
@@ -202,8 +202,8 @@ contains
                call QSat(t_soisno(c,snl(c)+1), forc_pbot(c), qsatg, &
                     qsdT = qsatgdT_snow)
                qg_snow(c) = qsatg
-               dqgdT(c) = frac_sno_eff(c)*qsatgdT_snow + &
-                    (1._r8 - frac_sno_eff(c) - frac_h2osfc(c))*hr*qsatgdT_soil
+               dqgdT(c) = frac_sno_fluxes(c)*qsatgdT_snow + &
+                    (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c))*hr*qsatgdT_soil
             else
                ! To be consistent with hs_top values in SoilTemp, set qg_snow to qg_soil
                ! for snl = 0 case. This ensures hs_top_snow will equal hs_top_soil.
@@ -220,7 +220,7 @@ contains
                qg_h2osfc(c) = qg_soil(c)
             end if
 
-            qg(c) = frac_sno_eff(c)*qg_snow(c) + (1._r8 - frac_sno_eff(c) - frac_h2osfc(c))*qg_soil(c) &
+            qg(c) = frac_sno_fluxes(c)*qg_snow(c) + (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c))*qg_soil(c) &
                  + frac_h2osfc(c) * qg_h2osfc(c)
 
          else

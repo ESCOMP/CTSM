@@ -173,7 +173,7 @@ contains
          h2osno_top           =>  b_waterdiagnostic_inst%h2osno_top_col        , & ! Output: [real(r8) (:)   ]  mass of snow in top layer [kg]    
          sno_liq_top          =>  b_waterdiagnostic_inst%sno_liq_top_col       , & ! Output: [real(r8) (:)   ]  liquid water fraction in top snow layer [frc] 
          frac_sno             =>  b_waterdiagnostic_inst%frac_sno_col          , & ! Output: [real(r8) (:)   ]
-         frac_sno_eff         =>  b_waterdiagnostic_inst%frac_sno_eff_col      , & ! Output: [real(r8) (:)   ]  needed for snicar code                  
+         frac_sno_fluxes      =>  b_waterdiagnostic_inst%frac_sno_fluxes_col   , & ! Output: [real(r8) (:)   ]  needed for snicar code                  
          frac_iceold          =>  b_waterdiagnostic_inst%frac_iceold_col       , & ! Output: [real(r8) (:,:) ]  fraction of ice relative to the tot water
          snow_depth           =>  b_waterdiagnostic_inst%snow_depth_col        , & ! Output: [real(r8) (:)   ]  snow height (m)                         
          h2osno_no_layers     => b_waterstate_inst%h2osno_no_layers_col        , & ! Output: [real(r8) (:)   ]  snow that is not resolved into layers (kg/m2)
@@ -378,14 +378,14 @@ contains
        end if
     end do
 
-    ! Since frac_sno may have been updated above, recalculate frac_sno_eff accordingly
+    ! Since frac_sno may have been updated above, recalculate frac_sno_fluxes accordingly
     call scf_method%CalcFracSnoEff(bounds, num_lakec, filter_lakec, &
          ! Inputs
          lun_itype_col = col%lun_itype(begc:endc), &
          urbpoi        = col%urbpoi(begc:endc), &
          frac_sno      = frac_sno(begc:endc), &
          ! Outputs
-         frac_sno_eff  = frac_sno_eff(begc:endc))
+         frac_sno_fluxes  = frac_sno_fluxes(begc:endc))
 
     ! patch averages must be done here -- BEFORE SNOW CALCULATIONS AS THEY USE IT.
     ! for output to history tape and other uses

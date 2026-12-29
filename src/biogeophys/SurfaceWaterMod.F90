@@ -148,7 +148,7 @@ contains
          h2osfc                        = b_waterstate_inst%h2osfc_col(begc:endc), &
          ! Outputs
          frac_sno                      = b_waterdiagnostic_inst%frac_sno_col(begc:endc), &
-         frac_sno_eff                  = b_waterdiagnostic_inst%frac_sno_eff_col(begc:endc), &
+         frac_sno_fluxes               = b_waterdiagnostic_inst%frac_sno_fluxes_col(begc:endc), &
          frac_h2osfc                   = b_waterdiagnostic_inst%frac_h2osfc_col(begc:endc), &
          frac_h2osfc_nosnow            = b_waterdiagnostic_inst%frac_h2osfc_nosnow_col(begc:endc), &
          qflx_too_small_h2osfc_to_soil = b_waterflux_inst%qflx_too_small_h2osfc_to_soil_col(begc:endc))
@@ -196,7 +196,7 @@ contains
   !-----------------------------------------------------------------------
   subroutine BulkDiag_FracH2oSfc(bounds, num_soilc, filter_soilc, &
        dtime, micro_sigma, h2osno_total, &
-       h2osfc, frac_sno, frac_sno_eff, frac_h2osfc, frac_h2osfc_nosnow, &
+       h2osfc, frac_sno, frac_sno_fluxes, frac_h2osfc, frac_h2osfc_nosnow, &
        qflx_too_small_h2osfc_to_soil)
     !
     ! !DESCRIPTION:
@@ -223,7 +223,7 @@ contains
     real(r8) , intent(in)    :: h2osno_total( bounds%begc: )                  ! total snow water (mm H2O)
     real(r8) , intent(in)    :: h2osfc( bounds%begc: )                        ! surface water (mm)
     real(r8) , intent(inout) :: frac_sno( bounds%begc: )                      ! fraction of ground covered by snow (0 to 1)
-    real(r8) , intent(inout) :: frac_sno_eff( bounds%begc: )                  ! eff. fraction of ground covered by snow (0 to 1)
+    real(r8) , intent(inout) :: frac_sno_fluxes( bounds%begc: )                  ! eff. fraction of ground covered by snow (0 to 1)
     real(r8) , intent(inout) :: frac_h2osfc( bounds%begc: )                   ! col fractional area with surface water greater than zero
     real(r8) , intent(inout) :: frac_h2osfc_nosnow( bounds%begc: )            ! col fractional area with surface water greater than zero (if no snow present)
     real(r8) , intent(inout) :: qflx_too_small_h2osfc_to_soil( bounds%begc: ) ! h2osfc transferred to soil if h2osfc is below some threshold (mm H2O /s)
@@ -240,7 +240,7 @@ contains
     SHR_ASSERT_FL((ubound(h2osno_total, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(h2osfc, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(frac_sno, 1) == bounds%endc), sourcefile, __LINE__)
-    SHR_ASSERT_FL((ubound(frac_sno_eff, 1) == bounds%endc), sourcefile, __LINE__)
+    SHR_ASSERT_FL((ubound(frac_sno_fluxes, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(frac_h2osfc, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(frac_h2osfc_nosnow, 1) == bounds%endc), sourcefile, __LINE__)
     SHR_ASSERT_FL((ubound(qflx_too_small_h2osfc_to_soil, 1) == bounds%endc), sourcefile, __LINE__)
@@ -303,11 +303,11 @@ contains
              frac_sno(c) = 1.0_r8 - frac_h2osfc(c)
           endif
           ! NOTE(wjs, 2019-07-16) The following line should possibly be in a
-          ! use_subgrid_fluxes conditional (if false, set frac_sno_eff to 1, as is done
+          ! use_subgrid_fluxes conditional (if false, set frac_sno_fluxes to 1, as is done
           ! in SnowHydrologyMod). However, if we're running with surface water enabled,
           ! then subgrid fluxes must also be enabled, so for now we're not bothering to
           ! explicitly check use_subgrid_fluxes here.
-          frac_sno_eff(c)=frac_sno(c)
+          frac_sno_fluxes(c)=frac_sno(c)
 
        endif
 

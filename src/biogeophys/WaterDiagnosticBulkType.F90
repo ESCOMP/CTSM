@@ -71,7 +71,7 @@ module WaterDiagnosticBulkType
 
      ! Fractions
      real(r8), pointer :: frac_sno_col           (:)   ! col fraction of ground covered by snow (0 to 1)
-     real(r8), pointer :: frac_sno_eff_col       (:)   ! col fraction of ground covered by snow (0 to 1) (note: this can be 1 even if there is no snow, but should be ignored in the no-snow case)
+     real(r8), pointer :: frac_sno_fluxes_col       (:)   ! col fraction of ground covered by snow (0 to 1) (note: this can be 1 even if there is no snow, but should be ignored in the no-snow case)
      real(r8), pointer :: frac_iceold_col        (:,:) ! col fraction of ice relative to the tot water (new) (-nlevsno+1:nlevgrnd) 
      real(r8), pointer :: frac_h2osfc_col        (:)   ! col fractional area with surface water greater than zero
      real(r8), pointer :: frac_h2osfc_nosnow_col (:)   ! col fractional area with surface water greater than zero (if no snow present)
@@ -226,7 +226,7 @@ contains
     allocate(this%rh10_af_patch          (begp:endp))                     ; this%rh10_af_patch          (:)   = spval
 
     allocate(this%frac_sno_col           (begc:endc))                     ; this%frac_sno_col           (:)   = nan
-    allocate(this%frac_sno_eff_col       (begc:endc))                     ; this%frac_sno_eff_col       (:)   = nan
+    allocate(this%frac_sno_fluxes_col       (begc:endc))                     ; this%frac_sno_fluxes_col       (:)   = nan
     allocate(this%frac_iceold_col        (begc:endc,-nlevsno+1:nlevgrnd)) ; this%frac_iceold_col        (:,:) = nan
     allocate(this%frac_h2osfc_col        (begc:endc))                     ; this%frac_h2osfc_col        (:)   = nan 
     allocate(this%frac_h2osfc_nosnow_col (begc:endc))                     ; this%frac_h2osfc_nosnow_col        (:)   = nan 
@@ -422,13 +422,13 @@ contains
          ptr_col=this%frac_sno_col, c2l_scale_type='urbanf', l2g_scale_type='ice', &
          default='inactive')
 
-    this%frac_sno_eff_col(begc:endc) = spval
+    this%frac_sno_fluxes_col(begc:endc) = spval
     call hist_addfld1d ( &
-         fname=this%info%fname('FSNO_EFF'),  &
+         fname=this%info%fname('FSNO_FLUXES'),  &
          units='unitless',  &
          avgflag='A', &
          long_name=this%info%lname('effective fraction of ground covered by snow'), &
-         ptr_col=this%frac_sno_eff_col, c2l_scale_type='urbanf')!, default='inactive')
+         ptr_col=this%frac_sno_fluxes_col, c2l_scale_type='urbanf')!, default='inactive')
 
     if (use_cn) then
        this%fwet_patch(begp:endp) = spval
@@ -869,14 +869,14 @@ contains
     endif
 
     call restartvar(ncid=ncid, flag=flag, &
-         varname=this%info%fname('frac_sno_eff'), &
+         varname=this%info%fname('frac_sno_fluxes'), &
          xtype=ncd_double,  &
          dim1name='column', &
          long_name=this%info%lname('fraction of ground covered by snow (0 to 1)'),&
          units='unitless', &
-         interpinic_flag='interp', readvar=readvar, data=this%frac_sno_eff_col)
+         interpinic_flag='interp', readvar=readvar, data=this%frac_sno_fluxes_col)
     if (flag == 'read' .and. .not. readvar) then
-       this%frac_sno_eff_col(bounds%begc:bounds%endc) = 0.0_r8
+       this%frac_sno_fluxes_col(bounds%begc:bounds%endc) = 0.0_r8
     end if
 
     call restartvar(ncid=ncid, flag=flag, &

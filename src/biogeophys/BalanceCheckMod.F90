@@ -493,7 +493,7 @@ contains
 
           h2osno_old              =>    waterbalance_inst%h2osno_old_col          , & ! Input:  [real(r8) (:)   ]  snow water (mm H2O) at previous time step
           snl                     =>    col%snl                                   , & ! Input:  [integer  (:)   ]  minus number of snow layers
-          frac_sno_eff            =>    waterdiagnosticbulk_inst%frac_sno_eff_col        , & ! Input:  [real(r8) (:)   ]  effective snow fraction                 
+          frac_sno_fluxes         =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col     , & ! Input:  [real(r8) (:)   ]  effective snow fraction                 
           frac_sno                =>    waterdiagnosticbulk_inst%frac_sno_col            , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by snow (0 to 1)
           frac_h2osfc             =>    waterdiagnosticbulk_inst%frac_h2osfc_col         , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by surface water (0 to 1)
           snow_depth              =>    waterdiagnosticbulk_inst%snow_depth_col          , & ! Input:  [real(r8) (:)   ]  snow height (m)                         
@@ -798,9 +798,9 @@ contains
 
                 if (lun%itype(l) == istdlak) then 
                    snow_sources(c) = qflx_snow_grnd_col(c) &
-                        + frac_sno_eff(c) * (qflx_liq_grnd_col(c) &
+                        + frac_sno_fluxes(c) * (qflx_liq_grnd_col(c) &
                         +  qflx_soliddew_to_snow(c) + qflx_liqdew_to_snow(c) ) 
-                   snow_sinks(c)   = frac_sno_eff(c) * (qflx_solidevap_from_snow(c) &
+                   snow_sinks(c)   = frac_sno_fluxes(c) * (qflx_solidevap_from_snow(c) &
                         + qflx_liqevap_from_snow(c) ) + qflx_snwcp_ice(c) + qflx_snwcp_liq(c)  &
                         + qflx_snwcp_discarded_ice_col(c) + qflx_snwcp_discarded_liq_col(c)  &
                         + qflx_snow_drain(c)  + qflx_sl_top_soil(c)
@@ -810,15 +810,15 @@ contains
                       lun%itype(l) == istcrop .or. lun%itype(l) == istwet .or. &
                       lun%itype(l) == istice) then
                    snow_sources(c) = (qflx_snow_grnd_col(c) - qflx_snow_h2osfc(c) ) &
-                          + frac_sno_eff(c) * (qflx_liq_grnd_col(c) &
+                          + frac_sno_fluxes(c) * (qflx_liq_grnd_col(c) &
                           + qflx_soliddew_to_snow(c) + qflx_liqdew_to_snow(c) ) &
                           + qflx_h2osfc_to_ice(c)
                    ! add extra frost term for exposed soil fraction (applied in ApplyFrostAndSublimation)
                    if(col%itype(c) == icol_road_perv .or. lun%itype(l) == istsoil .or. &
                       lun%itype(l) == istcrop) then
-                      snow_sources(c) = snow_sources(c) + (1._r8 - frac_sno_eff(c) - frac_h2osfc(c)) * waterflux_inst%qflx_soliddew_to_soil_col(c)
+                      snow_sources(c) = snow_sources(c) + (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c)) * waterflux_inst%qflx_soliddew_to_soil_col(c)
                    endif
-                   snow_sinks(c) = frac_sno_eff(c) * (qflx_solidevap_from_snow(c) &
+                   snow_sinks(c) = frac_sno_fluxes(c) * (qflx_solidevap_from_snow(c) &
                           + qflx_liqevap_from_snow(c)) + qflx_snwcp_ice(c) + qflx_snwcp_liq(c) &
                           + qflx_snwcp_discarded_ice_col(c) + qflx_snwcp_discarded_liq_col(c) &
                           + qflx_snow_drain(c) + qflx_sl_top_soil(c)
@@ -855,7 +855,7 @@ contains
                  write(iulog,*)'errh2osno          = ',errh2osno(indexc)
                  write(iulog,*)'snl                = ',col%snl(indexc)
                  write(iulog,*)'snow_depth         = ',snow_depth(indexc)
-                 write(iulog,*)'frac_sno_eff       = ',frac_sno_eff(indexc)
+                 write(iulog,*)'frac_sno_fluxes    = ',frac_sno_fluxes(indexc)
                  write(iulog,*)'h2osno             = ',h2osno_total(indexc)
                  write(iulog,*)'h2osno_old         = ',h2osno_old(indexc)
                  write(iulog,*)'snow_sources       = ',snow_sources(indexc)*dtime
