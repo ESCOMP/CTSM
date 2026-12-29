@@ -1,0 +1,16 @@
+#!/bin/bash
+
+#PBS -N LUH2
+#PBS -q casper
+#PBS -l select=1:mem=300G
+#PBS -l walltime=3:00:00
+#PBS -A P08010000
+#PBS -j oe
+#PBS -k eod
+#PBS -m abe
+#PBS -M slevis@ucar.edu
+
+module load conda
+conda activate ctsm_pylib
+
+./create_luh2_data.sh ../configs/luh2_1deg.config 

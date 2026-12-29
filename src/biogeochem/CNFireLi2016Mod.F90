@@ -183,6 +183,7 @@ contains
          max_rh30_affecting_fuel  => cnfire_const%max_rh30_affecting_fuel      , & ! Input:  [real(r8)         ]  (%) Value above which 30-day running relative humidity has no effect on fuel combustibility
          defo_fire_precip_thresh_bet  => cnfire_const%defo_fire_precip_thresh_bet      , & ! Input:  [real(r8)         ]  (mm/day) Max running mean daily precip allowing deforestation fire for broadleaf evergreen trees
          defo_fire_precip_thresh_bdt  => cnfire_const%defo_fire_precip_thresh_bdt      , & ! Input:  [real(r8)         ]  (mm/day) Max running mean daily precip allowing deforestation fire for broadleaf deciduous trees
+         defo_fire_burns_per_conv_area  => cnfire_const%defo_fire_burns_per_conv_area, & ! Input:  [real(r8)         ]  (unitless) Number of times a deforestation conversion region must burn to reach maximum deforestation fire carbon emissions
          borpeat_fire_soilmoist_denom  => cnfire_const%borpeat_fire_soilmoist_denom, & ! Input:  [real(r8)         ]  (unitless) Denominator of exponential in soil moisture term of equation relating that and temperature to boreal peat fire (unitless)
          nonborpeat_fire_precip_denom  => cnfire_const%nonborpeat_fire_precip_denom, & ! Input:  [real(r8)         ]  (unitless) Denominator of precipitation in equation relating that to non-boreal peat fire (unitless)
 
@@ -646,7 +647,7 @@ contains
                          max(0._r8,min(1._r8,(0.25_r8-(forc_rain(c)+forc_snow(c))*secsphr)/0.25_r8))
                     farea_burned(c) = cli*(cli_scale/secspday)+baf_crop(c)+baf_peatf(c)
                     ! burned area out of conversion region due to land use fire
-                    fbac1(c) = max(0._r8,fb*cli*(cli_scale/secspday) - 2.0_r8*lfc(c)/dt)
+                    fbac1(c) = max(0._r8,fb*cli*(cli_scale/secspday) - defo_fire_burns_per_conv_area*lfc(c)/dt)
                  end if
                  ! total burned area out of conversion
                  fbac(c) = fbac1(c)+baf_crop(c)+baf_peatf(c)
