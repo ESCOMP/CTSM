@@ -132,10 +132,10 @@ contains
     use shr_infnan_mod  , only : nan => shr_infnan_nan, assignment(=)
     use clm_varpar      , only : numrad, nlevurb
     use clm_varctl      , only : use_vancouver, use_mexicocity
-    use clm_varcon      , only : vkc
+    use clm_varcon      , only : vkc, rpi
     use column_varcon   , only : icol_roof, icol_sunwall, icol_shadewall
     use column_varcon   , only : icol_road_perv, icol_road_imperv, icol_road_perv
-    use landunit_varcon , only : isturb_MIN
+    use landunit_varcon , only : isturb_MIN, isturb_hd, isturb_md
     !
     ! !ARGUMENTS:
     class(urbanparams_type) :: this
@@ -148,11 +148,12 @@ contains
     integer             :: ier             ! error status
     real(r8)            :: sumvf           ! sum of view factors for wall or road
     real(r8), parameter :: alpha = 4.43_r8 ! coefficient used to calculate z_d_town
-    real(r8), parameter :: beta = 1.0_r8   ! coefficient used to calculate z_d_town
+    real(r8), parameter :: beta = 1.0_r8   ! drag correction factor (b) used to calculate z_0_town (Macdonald et al. 1998, Eq. 26)
     real(r8), parameter :: C_d = 1.2_r8    ! drag coefficient as used in Grimmond and Oke (1999)
+    ! Upper limit of plan area index for real cities (Grimmond and Oke 1999, Fig. 1)
+    real(r8), parameter :: plan_ai_max = 0.62_r8    ! maximum plan area index, high and medium density (-)
     real(r8)            :: plan_ai         ! plan area index - ratio building area to plan area (-)
     real(r8)            :: frontal_ai      ! frontal area index of buildings (-)
-    real(r8)            :: build_lw_ratio  ! building short/long side ratio (-)
     integer		:: begl, endl
     integer		:: begc, endc
     integer		:: begp, endp
@@ -313,23 +314,29 @@ contains
              call endrun(subgrid_index=l, subgrid_level=subgrid_level_landunit, msg=errmsg(sourcefile, __LINE__))
           endif
 
-          !----------------------------------------------------------------------------------
-          ! Calculate urban land unit aerodynamic constants using Macdonald (1998) as used in
-          ! Grimmond and Oke (1999)
-          !----------------------------------------------------------------------------------
+          !-------------------------------------------------------------------------------------------
+          ! Calculate urban land unit aerodynamic constants using equations (23) (displacement height)
+          ! and (26) (momentum roughness length) in Macdonald et al. (1998)
+          !-------------------------------------------------------------------------------------------
 
-          ! Calculate plan area index
-          plan_ai = lun%canyon_hwr(l)/(lun%canyon_hwr(l) + 1._r8)
+          ! Set plan area index to roof fraction (see Figure 2 in Grimmond and Oke (1999)).
+          ! Restrict this value to the upper limit for "real cities" as shown in Figure 1 in Grimmond and Oke (1999).
+          ! The upper limit is to avoid unrealistic combinations of plan and frontal area index that can
+          ! generate extremely small values of roughness length that result in stagnant urban canopy air
+          ! and very high daytime temperatures. The upper limit is applied only to the high and medium
+          ! density classes. Tall building districts cover small areas (city cores) where roof fractions
+          ! above the limit are plausible, and they still give realistic roughness lengths.
+          plan_ai = lun%wtlunit_roof(l)
+          if (lun%itype(l) == isturb_hd .or. lun%itype(l) == isturb_md) then
+             plan_ai = min(plan_ai, plan_ai_max)
+          end if
 
-          ! Building shape shortside/longside ratio (e.g. 1 = square )
-          ! This assumes the building occupies the entire canyon length
-          build_lw_ratio = plan_ai
-
-          ! Calculate frontal area index
-          frontal_ai = (1._r8 - plan_ai) * lun%canyon_hwr(l)
-
-          ! Adjust frontal area index for different building configuration
-          frontal_ai = frontal_ai * sqrt(1/build_lw_ratio) * sqrt(plan_ai)
+          ! Frontal area index for infinitely long canyons, averaged over all street orientations by
+          ! multiplying by a 2/pi factor (Porson et al. (2010), Eq. 7 and 8).
+          ! Note that the roughness length tends to zero as the frontal area index tends to zero (small
+          ! canyon_hwr), as it does as the plan area index tends to one. Surface datasets with very low
+          ! canyon_hwr should be checked for very small roughness lengths.
+          frontal_ai = (2._r8 / rpi) * (1._r8 - plan_ai) * lun%canyon_hwr(l)
 
           ! Calculate displacement height
           if (use_vancouver) then
