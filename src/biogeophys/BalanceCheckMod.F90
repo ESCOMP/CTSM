@@ -814,8 +814,7 @@ contains
                           + qflx_soliddew_to_snow(c) + qflx_liqdew_to_snow(c) ) &
                           + qflx_h2osfc_to_ice(c)
                    ! add extra frost term for exposed soil fraction (applied in ApplyFrostAndSublimation)
-                   if(col%itype(c) == icol_road_perv .or. lun%itype(l) == istsoil .or. &
-                      lun%itype(l) == istcrop) then
+                   if (col%hydrologically_active(c)) then
                       snow_sources(c) = snow_sources(c) + (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c)) * waterflux_inst%qflx_soliddew_to_soil_col(c)
                    endif
                    snow_sinks(c) = frac_sno_fluxes(c) * (qflx_solidevap_from_snow(c) &
