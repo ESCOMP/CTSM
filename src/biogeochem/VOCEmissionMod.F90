@@ -200,9 +200,8 @@ contains
        meg_cmp => meg_cmp%next_megcomp
     enddo
 
-    allocate(this%Eopt_out_patch    (begp:endp)) ; this%EOPT_out_patch    (:)   = nan
+    allocate(this%Eopt_out_patch    (begp:endp)) ; this%Eopt_out_patch    (:)   = nan
     allocate(this%topt_out_patch    (begp:endp)) ; this%topt_out_patch    (:)   = nan
-    allocate(this%topt_out_patch    (begp:endp)) ; this%Eopt_out_patch    (:)   = nan
     allocate(this%alpha_out_patch   (begp:endp)) ; this%alpha_out_patch   (:)   = nan
     allocate(this%cp_out_patch      (begp:endp)) ; this%cp_out_patch      (:)   = nan
     allocate(this%para_out_patch    (begp:endp)) ; this%para_out_patch    (:)   = nan
@@ -274,90 +273,94 @@ contains
             avgflag='A', long_name='total VOC flux into atmosphere', &
             ptr_patch=this%vocflx_tot_patch, set_lake=0._r8, set_urb=0._r8, default='inactive')
 
+       ! The MEGAN activity factors, coefficients and PAR below are only defined on
+       ! vegetated soil/crop patches. Set them to spval on special landunits (lake,
+       ! urban, glacier, wetland) so those points are left out of the history average
+       ! rather than averaged in as zeros (#3525). The fluxes above stay 0 there.
        this%gamma_out_patch(begp:endp)   = spval
        call hist_addfld1d (fname='GAMMA', units='non',  &
             avgflag='A', long_name='total gamma for VOC calc', &
-            ptr_patch=this%gamma_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gamma_out_patch, set_spec=spval, default='inactive')
 
        this%gammaL_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAL', units='non',  &
             avgflag='A', long_name='gamma L for VOC calc', &
-            ptr_patch=this%gammaL_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaL_out_patch, set_spec=spval, default='inactive')
 
        this%gammaT_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAT', units='non',  &
             avgflag='A', long_name='gamma T for VOC calc', &
-            ptr_patch=this%gammaT_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaT_out_patch, set_spec=spval, default='inactive')
 
        this%gammaP_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAP', units='non',  &
             avgflag='A', long_name='gamma P for VOC calc', &
-            ptr_patch=this%gammaP_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaP_out_patch, set_spec=spval, default='inactive')
 
        this%gammaA_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAA', units='non',  &
             avgflag='A', long_name='gamma A for VOC calc', &
-            ptr_patch=this%gammaA_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaA_out_patch, set_spec=spval, default='inactive')
 
        this%gammaS_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAS', units='non',  &
             avgflag='A', long_name='gamma S for VOC calc', &
-            ptr_patch=this%gammaS_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaS_out_patch, set_spec=spval, default='inactive')
 
        this%gammaC_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='GAMMAC', units='non',  &
             avgflag='A', long_name='gamma C for VOC calc', &
-            ptr_patch=this%gammaC_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%gammaC_out_patch, set_spec=spval, default='inactive')
 
        this%EOPT_out_patch(begp:endp) = spval
        call hist_addfld1d (fname='EOPT', units='non',  &
             avgflag='A', long_name='Eopt coefficient for VOC calc', &
-            ptr_patch=this%Eopt_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%Eopt_out_patch, set_spec=spval, default='inactive')
 
        this%topt_out_patch(begp:endp)    = spval
        call hist_addfld1d (fname='TOPT', units='non',  &
             avgflag='A', long_name='topt coefficient for VOC calc', &
-            ptr_patch=this%topt_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%topt_out_patch, set_spec=spval, default='inactive')
 
        this%alpha_out_patch(begp:endp)    = spval
        call hist_addfld1d (fname='ALPHA', units='non',  &
             avgflag='A', long_name='alpha coefficient for VOC calc', &
-            ptr_patch=this%alpha_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%alpha_out_patch, set_spec=spval, default='inactive')
 
        this%cp_out_patch(begp:endp)      = spval
        call hist_addfld1d (fname='currentPatch', units='non',  &
             avgflag='A', long_name='currentPatch coefficient for VOC calc', &
-            ptr_patch=this%cp_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%cp_out_patch, set_spec=spval, default='inactive')
 
        this%paru_out_patch(begp:endp)    = spval
        call hist_addfld1d (fname='PAR_sun', units='umol/m2/s', &
             avgflag='A', long_name='sunlit PAR', &
-            ptr_patch=this%paru_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%paru_out_patch, set_spec=spval, default='inactive')
 
        this%par24u_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='PAR24_sun', units='umol/m2/s', &
             avgflag='A', long_name='sunlit PAR (24 hrs)', &
-            ptr_patch=this%par24u_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%par24u_out_patch, set_spec=spval, default='inactive')
 
        this%par240u_out_patch(begp:endp) = spval
        call hist_addfld1d (fname='PAR240_sun', units='umol/m2/s', &
             avgflag='A', long_name='sunlit PAR (240 hrs)', &
-            ptr_patch=this%par240u_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%par240u_out_patch, set_spec=spval, default='inactive')
 
        this%para_out_patch(begp:endp)    = spval
        call hist_addfld1d (fname='PAR_shade', units='umol/m2/s', &
             avgflag='A', long_name='shade PAR', &
-            ptr_patch=this%para_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%para_out_patch, set_spec=spval, default='inactive')
 
        this%par24a_out_patch(begp:endp)  = spval
        call hist_addfld1d (fname='PAR24_shade', units='umol/m2/s', &
             avgflag='A', long_name='shade PAR (24 hrs)', &
-            ptr_patch=this%par24a_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%par24a_out_patch, set_spec=spval, default='inactive')
 
        this%par240a_out_patch(begp:endp) = spval
        call hist_addfld1d (fname='PAR240_shade', units='umol/m2/s', &
             avgflag='A', long_name='shade PAR (240 hrs)', &
-            ptr_patch=this%par240a_out_patch, set_lake=0._r8, default='inactive')
+            ptr_patch=this%par240a_out_patch, set_spec=spval, default='inactive')
 
     end if
 
@@ -862,7 +865,7 @@ contains
        gamma_p_LDF = fsun_in * ( cp * alpha * par_sun_in * (1._r8 + alpha*alpha*par_sun_in*par_sun_in)**(-0.5_r8) )
        ! SHADE:
        alpha = ca1 - ca2 * log(par240_sha_in)
-       cp = ca3 * exp(ca2 * (par_sha_in-par0_shade))*par240_sha_in**(0.6_r8)
+       cp = ca3 * exp(ca2 * (par24_sha_in-par0_shade))*par240_sha_in**(0.6_r8)
        gamma_p_LDF = gamma_p_LDF + (1._r8-fsun_in) * (cp*alpha*par_sha_in*(1._r8 + alpha*alpha*par_sha_in*par_sha_in)**(-0.5_r8))
     else
        ! With fixed alpha and cp (from MEGAN User's Guide):
@@ -1035,7 +1038,7 @@ contains
     ! Activity factor for leaf age (Guenther et al., 2006)
     !-----------------------------
     ! If not CNDV elai is constant therefore gamma_a=1.0
-    ! gamma_a set to unity for evergreens (Patches 1, 2, 4, 5)
+    ! gamma_a set to unity for evergreen PFT's
     ! Note that we assume here that the time step is shorter than the number of
     !days after budbreak required to induce isoprene emissions (ti=12 days) and
     ! the number of days after budbreak to reach peak emission (tm=28 days)
@@ -1052,10 +1055,20 @@ contains
     real(r8) :: elai_prev               ! lai for previous timestep
     real(r8) :: fnew, fgro, fmat, fold  ! fractions of leaves at different phenological stages
     !-----------------------------------------------------------------------
-    if ( (ivt_in == ndllf_dcd_brl_tree) .or. (ivt_in >= nbrdlf_dcd_trp_tree) ) then  ! non-evergreen
+    if (  (ivt_in == ndllf_evr_tmp_tree) .or. (ivt_in == ndllf_evr_brl_tree) &
+     .or. (ivt_in == nbrdlf_evr_trp_tree) .or. (ivt_in == nbrdlf_evr_tmp_tree) &
+     .or. (ivt_in == nbrdlf_evr_shrub) ) then ! evergreen
+       get_gamma_A = 1.0_r8
+
+    ! non-evergreen
+    else
 
        if ( (elai240_in > 0.0_r8) .and. (elai240_in < 1.e30_r8) )then
           elai_prev = 2._r8*elai240_in-elai_in  ! have accumulated average lai over last 10 days
+          ! During rapid leaf-out elai can exceed 2*elai240, which would give a negative
+          ! previous LAI estimate and leaf-age fractions outside [0,1] (fnew > 1, fmat < 0).
+          ! A negative previous LAI is not physical; bound it at zero (all leaves new).
+          elai_prev = max(0._r8, elai_prev)
           if (elai_prev == elai_in) then
              fnew = 0.0_r8
              fgro = 0.0_r8
@@ -1079,8 +1092,6 @@ contains
           get_gamma_A = 1.0_r8
        end if
 
-    else
-       get_gamma_A = 1.0_r8
     end if
 
 

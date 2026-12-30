@@ -18,6 +18,7 @@ help:
 # automatically fetch any of the large files when cloning / fetching.
 fetch-images:
 	git lfs install --force
+	# Use --include/--exclude to bypass settings in the HEAD/.lfsconfig file
 	git lfs pull --exclude="" --include=""
 
 .PHONY: help fetch-images Makefile
