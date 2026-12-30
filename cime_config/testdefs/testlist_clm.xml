@@ -212,7 +212,7 @@
       <option name="comment">Simple test use soil eroditability in CTSM for CAM5 tuning. Also --nofireemis because this is a Sp compset</option>
     </options>
   </test>
-  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningModeLDust">
+  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningModeLDust--clm/cismNohist">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -242,7 +242,7 @@
       <option name="comment">CESM3 development Exact restart test with Nearest Neighbor streams mapalgo and change in the processor count at f10</option>
     </options>
   </test>
-  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam6LndTuningMode">
+  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam6LndTuningMode--clm/cismNohist">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="prealpha"/>
@@ -253,7 +253,7 @@
       <option name="comment">CESM3 development Exact restart test with change in the processor count at the standard coupled resolution</option>
     </options>
   </test>
-  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="IHistClm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningModeLDust">
+  <test name="ERP_D_Ld9" grid="ne30pg3_t233" compset="IHistClm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningModeLDust--clm/cismNohist">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="ctsm_release"/>
@@ -295,7 +295,7 @@
       <option name="comment">Testing a few years with CMIP7 carbon isotopes</option>
     </options>
   </test>
-  <test name="ERS_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningMode">
+  <test name="ERS_D_Ld9" grid="ne30pg3_t233" compset="I1850Clm60BgcCropCrujraG" testmods="clm/clm60cam7LndTuningMode--clm/cismNohist">
     <machines>
       <machine name="derecho" compiler="intel" category="aux_clm"/>
       <machine name="derecho" compiler="intel" category="prealpha"/>
@@ -973,7 +973,7 @@
       <option name="comment">ERP DEBUG threading test</option>
     </options>
   </test>
-  <test name="ERP_D_Ld5" grid="f10_f10_mt201" compset="I1850Clm50BgcCropG" testmods="clm/glcMEC_changeFlags">
+  <test name="ERP_D_Ld5" grid="f10_f10_mt201" compset="I1850Clm50BgcCropG" testmods="clm/glcMEC_changeFlags--clm/cismNohist">
     <machines>
       <machine name="derecho" compiler="gnu" category="aux_clm"/>
       <machine name="derecho" compiler="gnu" category="ctsm_release"/>
