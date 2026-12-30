@@ -1601,7 +1601,9 @@ contains
                     / (dz(c_idx,i)+dz(c_idx,i+1))
             endif
 
-            dTdz(c_idx,i) = abs((t_snotop - t_snobtm) / cdz(i))
+            ! NOTE: Divide by dz as the interface temperatures are separated by the physical layer
+            ! thickness (over the snow-covered area).
+            dTdz(c_idx,i) = abs((t_snotop - t_snobtm) / dz(c_idx,i))
 
             ! snow density
             rhos = (h2osoi_liq(c_idx,i)+h2osoi_ice(c_idx,i)) / cdz(i)
