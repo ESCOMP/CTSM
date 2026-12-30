@@ -1,0 +1,6 @@
+This testmod turns off CISM history files. It is typically used in restart tests that run
+for less than 1 year. This is needed to turn off CISM's h0i file that is otherwise written
+at the start of the run; this h0i file causes a problem because it is written by the
+initial case but not the restart case (if the run is less than 1 year), which causes a
+failure in COMPARE_base_rest. For runs less than 1 year, we typically aren't interested in
+CISM history files anyway.
