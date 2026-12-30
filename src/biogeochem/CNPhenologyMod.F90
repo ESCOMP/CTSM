@@ -3736,8 +3736,11 @@ contains
                   ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
                   !                                        and CNNStateUpdate1::NStateUpdate1
                end if ! use_matrixcn
-               ! this assumes that offset_counter == dt for crops
-               ! if this were ever changed, we'd need to add code to the "else"
+               ! Prognostic crops always enter the offset with offset_counter == dt (set at
+               ! harvest in CropPhenology), so their grain, reproductive, livestem, biofuel,
+               ! and residue fluxes are handled only here. If crops were ever given a
+               ! multi-step offset, the litterfall-ramp branch below (offset_counter > dt)
+               ! would need equivalent crop handling.
                if (is_prognostic_crop(ivt(p))) then
 
                   ! How many harvests have occurred?
