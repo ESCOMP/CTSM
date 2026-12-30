@@ -184,7 +184,7 @@ contains
     real(r8) :: rho_w  = 1.e3_r8                   ! (kg/m3)
     real(r8) :: r_max
     real(r8) :: r_min(bounds%begc:bounds%endc,1:nlevdecomp)
-    real(r8) :: ratio_diffusivity_water_gas(bounds%begc:bounds%endc,1:nlevdecomp)
+    real(r8) :: ratio_diffusivity_gas_water(bounds%begc:bounds%endc,1:nlevdecomp)
     real(r8) :: om_frac, diffus_millingtonquirk, diffus_moldrup
     real(r8) :: anaerobic_frac_sat, r_psi_sat, r_min_sat ! scalar values in sat portion for averaging
     real(r8) :: organic_max              ! organic matter content (kg/m3) where
@@ -308,13 +308,13 @@ contains
                r_min(c,j) = 2 * surface_tension_water / (rho_w * grav * abs(soilpsi(c,j)))
                r_max = 2 * surface_tension_water / (rho_w * grav * 0.1_r8)
                r_psi(c,j) = sqrt(r_min(c,j) * r_max)
-               ratio_diffusivity_water_gas(c,j) = (d_con_g(2,1) + d_con_g(2,2)*t_soisno_c ) * 1.e-4_r8 / &
+               ratio_diffusivity_gas_water(c,j) = (d_con_g(2,1) + d_con_g(2,2)*t_soisno_c ) * 1.e-4_r8 / &
                     ((d_con_w(2,1) + d_con_w(2,2)*t_soisno_c + d_con_w(2,3)*t_soisno_c**2) * 1.e-9_r8)
 
                if (o2_decomp_depth_unsat(c,j) > 0._r8) then
                   anaerobic_frac(c,j) = exp(-rij_kro_a * r_psi(c,j)**(-rij_kro_alpha) * &
                        o2_decomp_depth_unsat(c,j)**(-rij_kro_beta) * &
-                       conc_o2_unsat(c,j)**rij_kro_gamma * (h2osoi_vol(c,j) + ratio_diffusivity_water_gas(c,j) * &
+                       conc_o2_unsat(c,j)**rij_kro_gamma * (h2osoi_vol(c,j) + ratio_diffusivity_gas_water(c,j) * &
                        watsat(c,j))**rij_kro_delta)
                else
                   anaerobic_frac(c,j) = 0._r8
