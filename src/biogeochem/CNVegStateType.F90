@@ -73,9 +73,9 @@ module CNVegStateType
      real(r8) , pointer :: nfire_col                   (:)     ! col fire counts (count/km2/sec), valid only in Reg. C
      real(r8) , pointer :: fsr_col                     (:)     ! col fire spread rate at column level (m/s)
      real(r8) , pointer :: fd_col                      (:)     ! col fire duration at column level (hr)
-     real(r8) , pointer :: lfc_col                     (:)     ! col conversion area fraction of BET and BDT that haven't burned before (/timestep)
+     real(r8) , pointer :: lfc_col                     (:)     ! col area of BET+BDT that is being converted this year that hasn't yet burned (fraction of gridcell, 0-1)
      real(r8) , pointer :: lfc2_col                    (:)     ! col conversion area fraction of BET and BDT that burned (/sec)
-     real(r8) , pointer :: dtrotr_col                  (:)     ! col annual decreased fraction coverage of BET on the gridcell (0-1)
+     real(r8) , pointer :: dtrotr_col                  (:)     ! col lost area of BET+BDT this timestep (fraction of gridcell, 0-1)
      real(r8) , pointer :: trotr1_col                  (:)     ! col patch weight of BET on the column (0-1)
      real(r8) , pointer :: trotr2_col                  (:)     ! col patch weight of BDT on the column (0-1)
      real(r8) , pointer :: cropf_col                   (:)     ! col crop fraction in veg column (0-1)
@@ -810,7 +810,8 @@ contains
 
     call restartvar(ncid=ncid, flag=flag, varname='lfc', xtype=ncd_double,  &
          dim1name='column', &
-         long_name='', units='', &
+         long_name='area of tropical BET+BDT that is being converted this year that hasnt yet burned', &
+         units='fraction of gridcell', &
          interpinic_flag='interp', readvar=readvar, data=this%lfc_col)
 
     call restartvar(ncid=ncid, flag=flag, varname='cannavg_t2m', xtype=ncd_double,  &

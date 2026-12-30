@@ -135,6 +135,7 @@ contains
     real(r8) :: cli      ! effect of climate on deforestation fires (0-1)
     real(r8) :: cri      ! thresholds used for cli, (mm/d), see Eq.(7) in Li et al.(2013)
     real(r8) :: fb       ! availability of fuel for regs A and C
+    real(r8) :: farea_nodefo ! burned area fraction excluding deforestation fire (/sec)
     real(r8) :: fhd      ! impact of hd on agricultural fire
     real(r8) :: fgdp     ! impact of gdp on agricultural fire
     real(r8) :: fire_m   ! combustability of fuel for fire occurrence
@@ -180,6 +181,7 @@ contains
          max_rh30_affecting_fuel  => cnfire_const%max_rh30_affecting_fuel      , & ! Input:  [real(r8)         ]  (%) Value above which 30-day running relative humidity has no effect on fuel combustibility
          defo_fire_precip_thresh_bet  => cnfire_const%defo_fire_precip_thresh_bet, & ! Input:  [real(r8)         ]  (mm/day) Max running mean daily precip allowing deforestation fire for broadleaf evergreen trees
          defo_fire_precip_thresh_bdt  => cnfire_const%defo_fire_precip_thresh_bdt, & ! Input:  [real(r8)         ]  (mm/day) Max running mean daily precip allowing deforestation fire for broadleaf deciduous trees
+         defo_fire_burns_per_conv_area  => cnfire_const%defo_fire_burns_per_conv_area, & ! Input:  [real(r8)         ]  (unitless) Number of times a deforestation conversion region must burn to reach maximum deforestation fire carbon emissions
          borpeat_fire_soilmoist_denom  => cnfire_const%borpeat_fire_soilmoist_denom, & ! Input:  [real(r8)         ]  (unitless) Denominator of exponential in soil moisture term of equation relating that and temperature to boreal peat fire (unitless)
          nonborpeat_fire_precip_denom  => cnfire_const%nonborpeat_fire_precip_denom, & ! Input:  [real(r8)         ]  (unitless) Denominator of precipitation in equation relating that to non-boreal peat fire (unitless)
          forc_topo_g  => atm2lnd_inst%forc_topo_grc                            , & ! Input:  [real(r8) (:)      ]  atmospheric surface height, a.k.a. elevation (m)
@@ -218,10 +220,10 @@ contains
          lgdp1_col          => cnveg_state_inst%lgdp1_col                      , & ! Output: [real(r8) (:)     ]  gdp limitation factor for baf per fire
          lpop_col           => cnveg_state_inst%lpop_col                       , & ! Output: [real(r8) (:)     ]  pop limitation factor for baf per fire
          tgswt              => cnveg_state_inst%tgswt_grc                      , & ! Output: [real(r8) (:)     ]  gridcell fractional coverage of tree, grass and shrub PFTs (0-1)
-         trotr1_col         => cnveg_state_inst%trotr1_col                     , & ! Output: [real(r8) (:)     ]  patch weight of BET on the column (0-1)
-         trotr2_col         => cnveg_state_inst%trotr2_col                     , & ! Output: [real(r8) (:)     ]  patch weight of BDT on the column (0-1)
-         dtrotr_col         => cnveg_state_inst%dtrotr_col                     , & ! Output: [real(r8) (:)     ]  decreased frac. coverage of BET+BDT on grid for dt
-         lfc                => cnveg_state_inst%lfc_col                        , & ! Output: [real(r8) (:)     ]  conversion area frac. of BET+BDT that haven't burned before
+         trotr1_col         => cnveg_state_inst%trotr1_col                     , & ! Output: [real(r8) (:)     ]  patch weight of tropical BET on the column (0-1)
+         trotr2_col         => cnveg_state_inst%trotr2_col                     , & ! Output: [real(r8) (:)     ]  patch weight of tropical BDT on the column (0-1)
+         dtrotr_col         => cnveg_state_inst%dtrotr_col                     , & ! Output: [real(r8) (:)     ]  lost area of tropical BET+BDT this timestep (fraction of gridcell, 0-1)
+         lfc                => cnveg_state_inst%lfc_col                        , & ! Output: [real(r8) (:)     ]  area of tropical BET+BDT that is being converted this year that hasn't yet burned (fraction of gridcell, 0-1)
          wtlf               => cnveg_state_inst%wtlf_col                       , & ! Output: [real(r8) (:)     ]  fractional coverage of non-crop Patches
 
          totvegc            => cnveg_carbonstate_inst%totvegc_col              , & ! Input: [real(r8) (:)     ]  totvegc at column level
@@ -421,6 +423,9 @@ contains
                     ! different seasons. But having deforestation spread evenly
                     ! throughout the year is much better than having it all
                     ! concentrated on January 1.)
+                    !
+                    ! This line of code accumulates land cover change area in dtrotr_col
+                    ! by subtracting dwt_smooth, which is negative.
                     dtrotr_col(c)=dtrotr_col(c)-dwt_smoothed(p)
                  end if
               end if
@@ -640,6 +645,8 @@ contains
            !
            if (transient_landcover) then
               if( trotr1_col(c)+trotr2_col(c) > 0.6_r8 )then
+                 ! Burned area from natural, crop and peat fires (before adding deforestation fire)
+                 farea_nodefo = farea_burned(c)
                  if(( kmo == 1 .and. kda == 1 .and. mcsec == 0) .or. &
                       dtrotr_col(c) <=0._r8 )then
                     fbac1(c)        = 0._r8
@@ -654,11 +661,13 @@ contains
                          max(0._r8,min(1._r8,(0.25_r8-(forc_rain(c)+forc_snow(c))*secsphr)/0.25_r8))
 
                     farea_burned(c) = farea_burned(c)+fb*cli*(cli_scale/secspday)
-                    ! burned area out of conversion region due to land use fire
-                    fbac1(c) = max(0._r8,fb*cli*(cli_scale/secspday) - 2.0_r8*lfc(c)/dt)
+                    ! deforestation-driven burned area escaping outside the conversion region
+                    fbac1(c) = max(0._r8,fb*cli*(cli_scale/secspday) - defo_fire_burns_per_conv_area*lfc(c)/dt)
                  end if
-                 ! total burned area out of conversion
-                 fbac(c) = farea_burned(c) + fbac1(c)
+                 ! total burned area out of conversion: non-deforestation burned area plus
+                 ! the deforestation fire that escapes the conversion region (fbac1). Do not
+                 ! use farea_burned here, which already includes the full deforestation fire.
+                 fbac(c) = farea_nodefo + fbac1(c)
               else
                  fbac(c) = farea_burned(c)
               end if

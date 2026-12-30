@@ -3,7 +3,7 @@
 Fire
 ========
 
-The fire parameterization in CLM contains four components: non-peat fires outside cropland and tropical closed forests, agricultural fires in cropland, deforestation fires in the tropical closed forests, and peat fires (see :ref:`Li et al. 2012a <Lietal2012a>`, :ref:`Li et al. 2012b <Lietal2012b>`, :ref:`Li et al. 2013 <Lietal2013a>`, :ref:`Li and Lawrence 2017 <LiLawrence2017>`, :ref:`Li et al. 2024b <Lietal2024b>` for details). In this fire parameterization, burned area is affected by climate and weather conditions, vegetation composition and structure, and human activities. After burned area is calculated, we estimate the fire impact, including biomass and peat burning, fire-induced vegetation mortality, adjustment of the carbon and nitrogen (C/N) pools, and fire emissions.
+The fire parameterization in CLM contains four components: non-peat fires outside cropland and tropical closed forests, agricultural fires in cropland, deforestation fires in the tropical closed forests, and peat fires (see :ref:`Li et al. 2012a <Lietal2012a>`, :ref:`Li et al. 2012b <Lietal2012b>`, :ref:`Li et al. 2013 <Lietal2013>`, :ref:`Li and Lawrence 2017 <LiLawrence2017>`, :ref:`Li et al. 2024b <Lietal2024b>` for details). In this fire parameterization, burned area is affected by climate and weather conditions, vegetation composition and structure, and human activities. After burned area is calculated, we estimate the fire impact, including biomass and peat burning, fire-induced vegetation mortality, adjustment of the carbon and nitrogen (C/N) pools, and fire emissions.
 
 .. _Non-peat fires outside cropland and tropical closed forest:
 
