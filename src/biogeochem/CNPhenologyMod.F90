@@ -3736,8 +3736,11 @@ contains
                   ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
                   !                                        and CNNStateUpdate1::NStateUpdate1
                end if ! use_matrixcn
-               ! this assumes that offset_counter == dt for crops
-               ! if this were ever changed, we'd need to add code to the "else"
+               ! Prognostic crops always enter the offset with offset_counter == dt (set at
+               ! harvest in CropPhenology), so their grain, reproductive, livestem, biofuel,
+               ! and residue fluxes are handled only here. If crops were ever given a
+               ! multi-step offset, the litterfall-ramp branch below (offset_counter > dt)
+               ! would need equivalent crop handling.
                if (is_prognostic_crop(ivt(p))) then
 
                   ! How many harvests have occurred?
@@ -3889,6 +3892,20 @@ contains
                      end if
                   else
                      ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
+                     !                                        and CNNStateUpdate1::NStateUpdate1
+                  end if ! use_matrixcn
+               else
+                  ! Non-crop deciduous PFTs: drop all remaining leaf C on the last step of
+                  ! the offset period (the end point of the linearly increasing litterfall ramp)
+                  leafc_to_litter(p)  = t1 * leafc(p)  + cpool_to_leafc(p)
+                  if (use_matrixcn) then
+                     if (leafc(p) > 0._r8) then
+                        leafc_to_litter(p) = leafc(p) * matrix_update_phc(p,ileaf_to_iout_phc,leafc_to_litter(p) / leafc(p),dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+                     else
+                        leafc_to_litter(p) = 0._r8
+                     end if
+                  else
+                     ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1
                      !                                        and CNNStateUpdate1::NStateUpdate1
                   end if ! use_matrixcn
                end if
