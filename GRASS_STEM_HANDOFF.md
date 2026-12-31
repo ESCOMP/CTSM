@@ -1,8 +1,8 @@
 # Grass live stem in CTSM: handoff
 
-Status as of 2026-12-19 (evening). The design rationale is in `GRASS_STEM_PLAN.md`, next to this file. Results so far are in "Results" below, and are tracked on LMWG_dev issue #198 (https://github.com/NCAR/LMWG_dev/issues/198). The issue description mentions ESCOMP/CTSM#4455.
+Status as of 2026-12-30. The design rationale is in `GRASS_STEM_PLAN.md`, next to this file. Results so far are in "Results" below, and are tracked on LMWG_dev issue #198 (https://github.com/NCAR/LMWG_dev/issues/198). The issue description mentions ESCOMP/CTSM#4455.
 
-**Latest:** the stem:leaf ratio is now LAI-dependent, and generic crops (PFTs 15–16) can have a stem. Tests pass, and the NEON HIST reruns are done (see "NEON sites, HIST with LAI-dependent stem:leaf"). The global 30-yr AD run with it is done: it removes almost all of the grass die-off seen in 198, but C3 grasses lose more LAI and GPP than with the fixed ratio (see "Global f19 AD with LAI-dependent stem:leaf"). A full AD → SASU → pSASU → HIST series with it is running. The branch is pushed to the fork and a draft PR text targeting `b4b-dev` is ready for the user to open (see "Draft PR").
+**Latest:** the stem:leaf ratio is now LAI-dependent, and generic crops (PFTs 15–16) can have a stem. Tests pass, and the NEON HIST reruns are done (see "NEON sites, HIST with LAI-dependent stem:leaf"). The global 30-yr AD run with it is done: it removes almost all of the grass die-off seen in 198, but C3 grasses lose more LAI and GPP than with the fixed ratio (see "Global f19 AD with LAI-dependent stem:leaf"). The full AD → SASU → pSASU → HIST series with it (198) finished on 2026-12-23. The draft PR is open as ESCOMP/CTSM#4464 (see "Draft PR"). On 2026-12-30 the clm6_0 default parameter files were switched to new versions that contain the grass stem parameters with the stem off, and `pheno_rain_threshold` for #4461. Their b4b checks are running (see "Default parameter files for the PR").
 
 ## What this is
 
@@ -15,12 +15,12 @@ Grasses (PFT 12 c3_arctic, 13 c3_non-arctic, 14 c4) and the generic crops (PFT 1
 - **Stem litter is 25% lignin and 75% cellulose.**
 - **htop and tsai are unchanged.**
 
-The feature is switched on only by parameters. A PFT from 12 to 16 gets a stem when it has `woody==0` and `stem_leaf>0`. The default parameter file has `stem_leaf=0` for these PFTs, so default runs are **bit-for-bit** with ctsm5.4.073. That is confirmed with all fixes and the LAI-dependent ratio in place (`tests_1219-090027de`, below).
+The feature is switched on only by parameters. A PFT from 12 to 16 gets a stem when it has `woody==0` and `stem_leaf>0`. The default parameter file has `stem_leaf=0` for these PFTs, so default runs are **bit-for-bit** with ctsm5.4.073. That is confirmed with all fixes and the LAI-dependent ratio in place (`tests_1219-090027de`, below). The new c261218 default files also keep `stem_leaf=0`; their b4b checks are listed in "Default parameter files for the PR".
 
 ## Code
 
 - **Where it is:** worktree `~/grass_stem`, branch `grass_stem`, based on `ctsm5.4.073` (05034f489).
-- **Commits on `grass_stem`:** source (6a6bdc7fd), local testmods (a231c86bf), working notes (e549f140b, c955ec49e), generic crops (3b5414f44, "Extend grass live stem to generic crops") and the LAI-dependent ratio (e6c5f77b0, "Make grass stem:leaf allocation depend on LAI"). This handoff update is not committed yet.
+- **Commits on `grass_stem`:** source (6a6bdc7fd), local testmods (a231c86bf), working notes (e549f140b, c955ec49e), generic crops (3b5414f44, "Extend grass live stem to generic crops") the LAI-dependent ratio (e6c5f77b0, "Make grass stem:leaf allocation depend on LAI"), a notes update (af6fe2870) and the new default parameter files (8a0068d04, "Point CLM6 default parameter files to versions with grass stem parameters"). All of these are pushed.
 - **Pushed** to the user's fork, https://github.com/wwieder/ctsm/tree/grass_stem (remote `upstream`). The branch still tracks `origin/master` (ESCOMP/CTSM), so push with `git push upstream grass_stem`, never a bare `git push`.
 - **`audit-all_grass-stem`** (worktree `~/audit-all_grass-stem`, on top of `audit-all-fixes` 2fdea236c) has the same commits; the last two were cherry-picked as b66f7ed63 and 89a5b5df8. Not pushed.
 - **The switch:** `pftcon%grass_stem(ivt)`, set in `pftconMod.F90` for PFTs `nc3_arctic_grass` to `nc3irrig`.
@@ -99,6 +99,31 @@ Made with `/glade/work/wwieder/grass_stem_params/make_grass_stem_dyn_params.py B
 |---|---|---|---|
 | `/glade/work/wwieder/grass_stem_params/ctsm60_params_grass_stem_dyn.c261219.nc` | `ctsm60_params.c260518.nc` (via the static test file) | testmod `grassStemParams`, NEON `gstemdyn` HIST | 0.8/0.8 for all (PFT 14 not set to leaf values) |
 | `/glade/work/wwieder/clm6_bug_fixes/paramfiles/clm6bugRecal0012_grass_stem_dyn.nc` | `clm6bugRecal0012.nc` | global `grass_stem_dyn` case | **Set to the leaf values for PFTs 12–16** by hand after the script (only PFT 14 changes, to 0.6/0.2). The original is kept as `clm6bugRecal0012_grass_stem_dyn.orig_c20261219.nc`. The script does not make this edit. |
+| `/glade/work/wwieder/clm6_bug_fixes/paramfiles/clm6bugRecal0029_grass_stem_dyn_survival4.nc` | `clm6bugRecal0029.nc` | global 203 series (`ctsm5.4.074_audit_all_cal0029_grass-stem-survival4_f19_BGCcrop_203_*`, code `~/audit-all_grass-stem-survival`) | Leaf values for PFTs 12–16. Also has the survival4 changes (`cc_other` 0.45, `fm_other` 0.1 and `pheno_rain_threshold` 10 for PFTs 13–16) and `unsat_aere_ratio` 0.003, where `clm6bugRecal0029.nc` has 0.01. |
+
+### Default parameter files for the PR (2026-12-30)
+
+The PR's clm6_0 namelist defaults (commit 8a0068d04) point to three new files, in `/glade/work/wwieder/grass_stem_params/`:
+
+| Replaces (inputdata) | New file |
+|---|---|
+| `ctsm60_params.c260518.nc` | `ctsm60_params.c261218.nc` |
+| `ctsm60-cam70_params.c260518.nc` | `ctsm60-cam70_params.c261218.nc` |
+| `ctsm60-HH_params.c260518.nc` | `ctsm60-HH_params.c261218.nc` |
+
+- **Made with** `make_default_grass_stem_params.py BASE.nc OUT.nc`, in the same folder. It prints every changed and added variable.
+- **Contents:** each new file is its c260518 file plus:
+  - for PFTs 12–16: `livewdcn` 70, `stem_flab`/`stem_fcel`/`stem_flig` 0/0.75/0.25, `stem_nretrans` 0.25, `stem_leaf_lai_low`/`stem_leaf_lai_high` 0.5/2.5, with the new variables 0 for other PFTs;
+  - `cc_lstem`/`fm_lstem` set to `cc_leaf`/`fm_leaf` for PFTs 12–16 (only PFT 14 changes, 0.8/0.8 → 0.6/0.2);
+  - `pheno_rain_threshold` 20 mm for all PFTs. This is for ESCOMP/CTSM#4461; this branch doesn't read it.
+- **Stem off:** `stem_leaf` stays 0, so `grass_stem` is false and answers should not change. Setting `stem_leaf` > 0 for PFTs 12–16 is the only edit needed to turn the stem on with the 198/203 values.
+- **Shared with #4461:** the same three names are #4461's clm6_0 defaults. These files are supersets of #4461's: they differ only in the grass `livewdcn`, `cc_lstem` and `fm_lstem`, plus the six grass stem variables. #4461's older c261218 versions in `/glade/work/wwieder/rain_threshold_paramfiles/` are superseded and must not go to inputdata. The clm5_0, clm4_5 and testmod files from #4461 stay in `rain_threshold_paramfiles`.
+- **Not in inputdata yet.** Until they are, runs with the new defaults fail unless `paramfile` points to the `/glade/work` copies.
+- **b4b checks (running 2026-12-30):**
+  - **grass_stem code**, in `/glade/derecho/scratch/wwieder/grass_stem_tests/tests_1230-164935de`: `ERP_D_P64x2_Ld3.f10_f10_mt201.I2000Clm60BgcCrop.derecho_intel.clm-coldStart` and `SMS_D.1x1_brazil.I1850Clm60BgcCropCrujraRsGs.derecho_gnu.clm-mimics_matrixcn`. Both use the local, uncommitted testmod `paramsC261230`, which points to `ctsm60_params.c261230.nc`, a copy with the same data. They run with `--skip-compare`. Their history files are then compared with cprnc against `/glade/campaign/cgd/tss/ctsm_baselines/ctsm5.4.073/<test>/`.
+  - **#4461 code**, in `/glade/derecho/scratch/wwieder/rain_threshold_tests/branch_gstemparams`: a `--keepexe` clone of the 12-18 `branch` case with the new `ctsm60_params.c261218.nc`, run for 1 year on NCGD0076. All 12 h0a files and the restart are compared with cprnc against `base_b4bdev`. Output goes in `rain_threshold_tests/cprnc/`.
+  - **Cleanup:** once both pass, `ctsm60_params.c261230.nc` and the `paramsC261230` testmod can be deleted.
+- **PR description edits** for the user to paste: `/glade/work/wwieder/grass_stem_analysis/PR_update_paramfiles_c261218.md` (#4464) and `/glade/work/wwieder/grass_stem_analysis/PR4461_update_paramfiles.md` (#4461).
 
 ## Tests
 
@@ -358,7 +383,7 @@ LAI is area-weighted. GPP and TOTVEGC are PFT totals; percentages are 198 dyn re
 - **C4 grass is closer to 189** than in 198 (GPP loss −1.9 instead of −3.5 PgC/yr). Part of this may come from the PFT 14 fire change rather than the LAI rule; this run can't separate them.
 - **C3 grasses lose more than in 198.** The maximum stem:leaf of 1.0 is far above the fixed 0.05 (PFT 12) and 0.3 (PFT 13), so productive C3 grassland now allocates much more to stem. PFT 12 goes from almost no change to about −1 m²/m² max LAI. PFT 13 losses are concentrated in the eastern US and in Europe through central Asia. A lower maximum `stem_leaf` for C3 grasses, or for PFT 12 alone, is the obvious knob.
 
-### Global spinup series with LAI-dependent stem:leaf (running)
+### Global spinup series with LAI-dependent stem:leaf (done 2026-12-23)
 
 - **Cases:** `/glade/work/wwieder/clm6_bug_fixes/ctsm5.4.073_audit_all_cal0012_grass_stem_dyn_f19_BGCcrop_198_{AD,SASU,pSASU,HIST}`, built from `~/audit-all_grass-stem` at 89a5b5df8, project NCGD0076, `paramfile` = `clm6bugRecal0012_grass_stem_dyn.nc`. They mirror the cal0012 189 series; the generated namelists differ from 189 only in `paramfile` (`boreal_peatfire_c` = 0.58d-4 is set explicitly to match 189).
 - **Scripts** (in `/glade/work/wwieder/clm6_bug_fixes/`): `setup_grass_stem_dyn_198_series.sh` (steps `base`, `clones`, `tether`), `build_grass_stem_dyn_198_series.sh` (builds AD and HIST; SASU and pSASU reuse the AD build), and `tether_series.sh`.
@@ -370,12 +395,12 @@ LAI is area-weighted. GPP and TOTVEGC are PFT totals; percentages are 198 dyn re
 - **Tethering:** `tether_series.sh` is the `POSTRUN_SCRIPT` of every case, configured by a `tether.cfg` in each case directory.
   - Spinup stages: when the stage's final restart exists, it submits a 1-core develop job that waits (`afterok`) on that segment's st_archive job and then runs `case.submit` in the next case. Logged in `tether_next.log`, and it runs once (marker `.tether_submitted`).
   - HIST: after the first 51-yr segment, it switches to the continuation settings (`DATM_YR_END`=2023, `DATM_SKIP_RESTART_READ`, `CONTINUE_RUN`, `STOP_N`=`REST_N`=41, `RESUBMIT`=3). Marker `.tether_hist_switched`.
-- **Status:** AD submitted 2026-12-19 11:07. Segment 1 (run 8599803) finished years 1–120 in about 6.5 h of the 12 h wallclock, and st_archive resubmitted segment 2 (run 8603299) at 17:41. Check `qstat -u $USER` and each case's `tether_next.log`.
+- **Status:** finished 2026-12-23. All stages ran through the tethers, and HIST has restarts at 1901, 1942, 1983 and 2024. The 197 survival3 series (`ctsm5.4.073_audit_all_cal0012_grass_survival3_f19_BGCcrop_197_*`) finished the same day. Time series and maps against 189 cal0012 are made by `timeseries.py STAGE` and `maps.py STAGE` in `/glade/work/wwieder/clm6_bug_fixes/grass_series_timeseries/`. So far they have been run for AD (year 360) and SASU (year 300); results are in issue #198.
 
 ## Draft PR (ESCOMP/CTSM, target `b4b-dev`)
 
-- **Text:** `/glade/work/wwieder/grass_stem_analysis/PR_draft_grass_stem.md`. The user wrote the summary. It resolves #4455 and has a "TODO before review" list: set `cc_lstem`/`fm_lstem` to the leaf values for all grasses (notably C4), pick default parameter values, remove these notes and the `/glade` testmods, and update the Tech Note.
-- **Status:** not opened. CTSM's `AGENTS.md` forbids agents from opening, editing or commenting on ESCOMP/CTSM issues or PRs, so the user opens it, e.g. `gh pr create -R ESCOMP/CTSM --draft --base b4b-dev --head wwieder:grass_stem --title "Optional live stem allocation for grasses" --body-file <draft>`.
+- **PR:** ESCOMP/CTSM#4464, open as a draft from `wwieder:grass_stem`. Its head is 8a0068d04 (2026-12-30). CTSM's `AGENTS.md` forbids agents from editing or commenting on ESCOMP/CTSM issues or PRs, so the user makes all PR edits.
+- **Text:** the original draft is `/glade/work/wwieder/grass_stem_analysis/PR_draft_grass_stem.md`. The user wrote the summary. The description resolves #4455 and has a "TODO before review" list. Edits for the new default parameter files are in `PR_update_paramfiles_c261218.md` (see "Default parameter files for the PR"); they had not been pasted in as of 2026-12-30. The user added a comment with the stem:leaf function figure, `/glade/work/wwieder/grass_stem_analysis/figures/stem_leaf_function.png`.
 - **Checks done:** against `b4b-dev` the PR is exactly the six grass_stem commits, a test merge has no conflicts, and the only whitespace-only diffs are reindentation of code newly wrapped in `if (grass_stem)` blocks (allowed). Redo these checks if the branch changes, and update the PR description to match.
 
 ## Deferred decision: forced annual stem shed
@@ -413,8 +438,7 @@ LAI is area-weighted. GPP and TOTVEGC are PFT totals; percentages are 198 dyn re
 6. **Decide on the forced annual stem shed.** The default-plan results are now in; see "Deferred decision" above. KONZ 2023 and the global tropics and Southern Hemisphere both show stems that never shed.
 7. **Setup scripts share executables** between base and gstem via `--keepexe`. Any code change means rebuilding before rerunning: the old base/gstem/gstemfire executables predate the LAI-dependent ratio, which is why the gstemdyn HIST cases have their own builds. Use `setup_site_cases.sh` (CPER directory) for new sites.
 8. **Before review of the PR** (see "Draft PR"):
-   - Set `cc_lstem`/`fm_lstem` to the leaf values for all grasses (notably C4) on the parameter file. Done only in `clm6bugRecal0012_grass_stem_dyn.nc` so far; the NEON `ctsm60_params_grass_stem_dyn.c261219.nc` still has 0.8/0.8 for PFT 14.
-   - Add the new parameters to the official parameter file with values that keep current behavior.
+   - **Done (2026-12-30):** `cc_lstem`/`fm_lstem` set to the leaf values, and the new parameters added with the stem off, in the three clm6_0 default files (see "Default parameter files for the PR"). Still open: the b4b checks, adding the files to inputdata, and whether the stem should be on by default. The NEON and testmod file `ctsm60_params_grass_stem_dyn.c261219.nc` still has 0.8/0.8 for PFT 14.
    - Consider a grass-stem test in `aux_clm`, and one where generic crops (PFTs 15–16) grow.
    - Remove the testmods that point at `/glade/work`, and these notes.
    - Update the Tech Note.
