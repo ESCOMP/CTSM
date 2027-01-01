@@ -130,7 +130,7 @@ Corresponding nitrogen fluxes during litterfall take into account retranslocatio
 .. math::
    :label: N_litterfall_froot
 
-   NF_{froot,litter} ={CF_{leaf,litter} \mathord{\left/ {\vphantom {CF_{leaf,litter}  CN_{froot} }} \right.} CN_{froot} }
+   NF_{froot,litter} ={CF_{froot,litter} \mathord{\left/ {\vphantom {CF_{froot,litter}  CN_{froot} }} \right.} CN_{froot} }
 
 .. math::
    :label: N_retranslocation_leaf
