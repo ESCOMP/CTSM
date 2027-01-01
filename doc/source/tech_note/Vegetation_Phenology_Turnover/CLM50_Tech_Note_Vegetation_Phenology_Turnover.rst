@@ -97,7 +97,7 @@ and *t*\ :sub:`onset` (s) is the number of seconds remaining in the current phen
 Offset Periods
 ^^^^^^^^^^^^^^^^^^^^^
 
-The deciduous phenology algorithms also specify the occurrence of litterfall during offset periods. In contrast to the onset periods, only leaf and fine root state variables are subject to litterfall fluxes. Carbon fluxes from display pools into litter are calculated during these periods as:
+The deciduous phenology algorithms also specify the occurrence of litterfall during offset periods. In contrast to the onset periods, only leaf and fine root state variables, and the grass live stem where present (see below), are subject to litterfall fluxes. Carbon fluxes from display pools into litter are calculated during these periods as:
 
 .. math::
    :label: C_litterfall_leaf
@@ -130,7 +130,7 @@ Corresponding nitrogen fluxes during litterfall take into account retranslocatio
 .. math::
    :label: N_litterfall_froot
 
-   NF_{froot,litter} ={CF_{leaf,litter} \mathord{\left/ {\vphantom {CF_{leaf,litter}  CN_{froot} }} \right.} CN_{froot} }
+   NF_{froot,litter} ={CF_{froot,litter} \mathord{\left/ {\vphantom {CF_{froot,litter}  CN_{froot} }} \right.} CN_{froot} }
 
 .. math::
    :label: N_retranslocation_leaf
@@ -138,6 +138,27 @@ Corresponding nitrogen fluxes during litterfall take into account retranslocatio
    NF_{leaf,retrans} =\left({CF_{leaf,litter} \mathord{\left/ {\vphantom {CF_{leaf,litter}  CN_{leaf} }} \right.} CN_{leaf} } \right)-NF_{leaf,litter} .
 
 where CN is C:N.
+
+For grasses and generic crops with a live stem (Section :numref:`Grass live stem`), the displayed live stem is lost at the same fractional rate as the displayed leaf, and any stem remaining on the final litterfall timestep is sent to litter:
+
+.. math::
+   :label: C_litterfall_grass_livestem
+
+   CF_{livestem,litter} =\left\{\begin{array}{l} {r_{leaf,litter} CS_{livestem} \qquad {\rm for\; }t_{offset} \ne \Delta t} \\ {{CS_{livestem} \mathord{\left/ {\vphantom {CS_{livestem}  \Delta t}} \right.} \Delta t} \qquad {\rm for\; }t_{offset} =\Delta t} \end{array}\right.
+
+where :math:`r_{leaf,litter} = CF_{leaf,litter} / CS_{leaf}` (s\ :sup:`-1`) is the fractional leaf litterfall rate. Stem nitrogen leaves the displayed pool at the same fractional rate, at the stem's actual C:N. A fraction :math:`f_{nretrans\_ stem}` (``stem_nretrans``) of it is retranslocated and the rest goes to litter:
+
+.. math::
+   :label: N_litterfall_grass_livestem
+
+   NF_{livestem,litter} =\left(1-f_{nretrans\_ stem} \right)\frac{CF_{livestem,litter} }{CS_{livestem} } NS_{livestem}
+
+.. math::
+   :label: N_retranslocation_grass_livestem
+
+   NF_{livestem,retrans} =f_{nretrans\_ stem} \frac{CF_{livestem,litter} }{CS_{livestem} } NS_{livestem} .
+
+The grass live stem storage and transfer pools follow the same onset, background onset, and storage-to-transfer fluxes as the live stem pools of woody PFTs.
 
 Background Onset Growth
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -238,6 +259,15 @@ with corresponding nitrogen litterfall and retranslocation fluxes:
 
    NF_{leaf,retrans} =\left({CF_{leaf,litter} \mathord{\left/ {\vphantom {CF_{leaf,litter}  CN_{leaf} }} \right.} CN_{leaf} } \right)-NF_{leaf,litter} .
 
+For grasses and generic crops with a live stem, background litterfall removes the displayed live stem at the same rate,
+
+.. math::
+   :label: C_BGlitter_grass_livestem
+
+   CF_{livestem,litter} =r_{bglf} CS_{livestem} ,
+
+with the nitrogen litterfall and retranslocation fluxes of Eqs. :eq:`N_litterfall_grass_livestem` and :eq:`N_retranslocation_grass_livestem`.
+
 Livewood Turnover
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -283,6 +313,8 @@ and the associated nitrogen fluxes, including retranslocation of nitrogen out of
    :label: Nflux_livecroot_retranslocation
 
    NF_{livecroot,retrans} =\left({CF_{livecroot,deadcroot} \mathord{\left/ {\vphantom {CF_{livecroot,deadcroot}  CN_{lw} }} \right.} CN_{lw} } \right)-NF_{livecroot,deadcroot} .
+
+Livewood turnover does not apply to the grass live stem, which has no dead stem pool. The grass live stem turns over through litterfall instead (Eqs. :eq:`C_litterfall_grass_livestem` and :eq:`C_BGlitter_grass_livestem`).
 
 Evergreen Phenology
 ------------------------
@@ -652,3 +684,17 @@ where :math:`{f}_{lab\_leaf,p}`, :math:`{f}_{cel\_leaf,p}`, and :math:`{f}_{lig\
    :label: Nflux_froot2lit3
 
    NF_{froot,lit3} =\sum _{p=0}^{npfts}NF_{froot,litter} f_{lig\_ froot,p} wcol_{p}  .
+
+Litterfall from the grass live stem is added to the same three litter pools, distributed vertically in the same way as leaf litter, using the grass stem litter fractions :math:`{f}_{lab\_stem,p}`, :math:`{f}_{cel\_stem,p}`, and :math:`{f}_{lig\_stem,p}` (``stem_flab``, ``stem_fcel`` and ``stem_flig``, which sum to 1):
+
+.. math::
+   :label: Cflux_grass_livestem2lit
+
+   CF_{livestem,lit\, i} =\sum _{p=0}^{npfts}CF_{livestem,litter} f_{i\_ stem,p} wcol_{p} \qquad i = lab, cel, lig
+
+.. math::
+   :label: Nflux_grass_livestem2lit
+
+   NF_{livestem,lit\, i} =\sum _{p=0}^{npfts}NF_{livestem,litter} f_{i\_ stem,p} wcol_{p} \qquad i = lab, cel, lig
+
+where :math:`lab`, :math:`cel` and :math:`lig` correspond to LIT1, LIT2 and LIT3. These fluxes are zero for PFTs without a grass live stem.

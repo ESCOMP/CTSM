@@ -29,6 +29,8 @@ Live stem maintenance respiration carbon flux is calculated as:
 
    CF_{mr\_ livestem} =NS_{livestem} MR_{base} MR_{Q10} ^{(T_{2m} -20)/10}
 
+This includes the live stem of grasses and generic crops that have one (Section :numref:`Grass live stem`). Growth respiration on new grass stem growth is calculated as for the other tissues.
+
 Live coarse root respiration carbon flux is calculated as:
 
 .. math::

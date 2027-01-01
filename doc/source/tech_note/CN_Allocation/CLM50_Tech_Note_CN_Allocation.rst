@@ -172,12 +172,12 @@ where
 .. math::
    :label: 19.11
 
-   \begin{array}{l} {C_{allom} =\left\{\begin{array}{l} {\left(1+g_{1} \right)\left(1+a_{1} +a_{3} \left(1+a_{2} \right)\right)\qquad {\rm for\; woody\; PFT}} \\ {1+g_{1} +a_{1} \left(1+g_{1} \right)\qquad \qquad {\rm for\; non-woody\; PFT}} \end{array}\right. } \\ {} \end{array}
+   \begin{array}{l} {C_{allom} =\left\{\begin{array}{l} {\left(1+g_{1} \right)\left(1+a_{1} +a_{3} \left(1+a_{2} \right)\right)\qquad {\rm for\; woody\; PFT}} \\ {\left(1+g_{1} \right)\left(1+a_{1} +a_{3} \right)\qquad \qquad {\rm for\; grass\; with\; live\; stem}} \\ {1+g_{1} +a_{1} \left(1+g_{1} \right)\qquad \qquad {\rm for\; other\; non-woody\; PFT}} \end{array}\right. } \\ {} \end{array}
 
 .. math::
    :label: 19.12
 
-   N_{allom} =\left\{\begin{array}{l} {\frac{1}{CN_{leaf} } +\frac{a_{1} }{CN_{fr} } +\frac{a_{3} a_{4} \left(1+a_{2} \right)}{CN_{lw} } +} \\ {\qquad \frac{a_{3} \left(1-a_{4} \right)\left(1+a_{2} \right)}{CN_{dw} } \qquad {\rm for\; woody\; PFT}} \\ {\frac{1}{CN_{leaf} } +\frac{a_{1} }{CN_{fr} } \qquad \qquad \qquad {\rm for\; non-woody\; PFT.}} \end{array}\right.
+   N_{allom} =\left\{\begin{array}{l} {\frac{1}{CN_{leaf} } +\frac{a_{1} }{CN_{fr} } +\frac{a_{3} a_{4} \left(1+a_{2} \right)}{CN_{lw} } +} \\ {\qquad \frac{a_{3} \left(1-a_{4} \right)\left(1+a_{2} \right)}{CN_{dw} } \qquad {\rm for\; woody\; PFT}} \\ {\frac{1}{CN_{leaf} } +\frac{a_{1} }{CN_{fr} } +\frac{a_{3} }{CN_{lw} } \qquad \qquad {\rm for\; grass\; with\; live\; stem}} \\ {\frac{1}{CN_{leaf} } +\frac{a_{1} }{CN_{fr} } \qquad \qquad \qquad {\rm for\; other\; non-woody\; PFT.}} \end{array}\right.
 
 Since the C:N stoichiometry for new growth allocation is defined, from :eq:`19.10` together with :eq:`19.11` and :eq:`19.12`, as :math:`C_{allom} / N_{allom}`, the total carbon available for new growth allocation (:math:`CF_{avail\_alloc}`) can be used to calculate the total plant nitrogen demand for new growth (:math:`NF_{plant\_demand}`, gN m\ :sup:`-2` s\ :sup:`-1`) as:
 
@@ -185,6 +185,20 @@ Since the C:N stoichiometry for new growth allocation is defined, from :eq:`19.1
    :label: 19.13
 
    NF_{plant\_ demand} =CF_{avail\_ alloc} \frac{N_{allom} }{C_{allom} } .
+
+.. _Grass live stem:
+
+Grass live stem
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The grasses (C\ :sub:`3` arctic, C\ :sub:`3`, and C\ :sub:`4` grass) and the generic crops (C\ :sub:`3` rainfed and irrigated crop) can optionally allocate carbon and nitrogen to an aboveground live stem pool, representing non-photosynthetic structural tissue. The live stem is switched on for one of these PFTs by a positive value of :math:`a_{3}` on the parameter file (``stem_leaf``). The default parameter files have :math:`a_{3}` = 0 for these PFTs (:numref:`Table Allocation and CN ratio parameters`), so the live stem is off by default. When it is on, :math:`a_{3}` depends on the patch's total one-sided leaf area index (:math:`L`, m\ :sup:`2` m\ :sup:`-2`, not adjusted for burial by snow), so that sparse canopies put no carbon into stem:
+
+.. math::
+   :label: grass_stem_leaf_ratio
+
+   a_{3} = a_{3,max} \min \left(1, \max \left(0, \frac{L - L_{low}}{L_{high} - L_{low}} \right) \right)
+
+where :math:`a_{3,max}` is the value of :math:`a_{3}` on the parameter file, and :math:`L_{low}` and :math:`L_{high}` (m\ :sup:`2` m\ :sup:`-2`) are the leaf area indices at or below which the ratio is 0 and at or above which it equals :math:`a_{3,max}` (``stem_leaf_lai_low`` and ``stem_leaf_lai_high``). If both are 0, :math:`a_{3} = a_{3,max}`. All new grass stem is live stem (:math:`a_{4}` = 1) and there is no coarse root (:math:`a_{2}` = 0), so the allometry of Eqs. :eq:`19.11` and :eq:`19.12` has a separate form for grasses with a live stem. The grass live stem takes the live stem allocation and nitrogen demand fluxes of Section :numref:`Carbon Allocation to New Growth`, and the dead stem and coarse root fluxes are zero. The grass stem C:N is :math:`CN_{lw}` (``livewdcn``). The same value of :math:`a_{3}` is used for the nitrogen demand and for the allocation fluxes in a time step. The turnover of the grass live stem is described in Chapter :numref:`rst_Vegetation Phenology and Turnover`, and its fate under gap mortality and fire in Chapters :numref:`rst_Plant Mortality` and :numref:`rst_Fire`.
 
 .. _Carbon Allocation to New Growth:
 

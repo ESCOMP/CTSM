@@ -16,7 +16,7 @@ module CNVegNitrogenFluxType
   use clm_varpar                         , only : mxharvests
   use clm_varcon                         , only : spval, ispval, dzsoi_decomp
   use clm_varctl                         , only : use_nitrif_denitrif, use_crop, use_grainproduct
-  use pftconMod                          , only : is_prognostic_crop
+  use pftconMod                          , only : is_prognostic_crop, pftcon
   use CNSharedParamsMod                  , only : use_fun, use_matrixcn
   use decompMod                          , only : bounds_type
   use abortutils                         , only : endrun
@@ -2462,10 +2462,15 @@ contains
        this%crop_harvestn_to_cropprodn_patch(i)                 = value_patch
     end do
 
+    ! live stem litterfall is used by prognostic crops and by grasses with live stem
+    do fi = 1,num_patch
+       i = filter_patch(fi)
+       this%livestemn_to_litter_patch(i)              = value_patch
+    end do
+
     if ( use_crop )then
        do fi = 1,num_patch
           i = filter_patch(fi)
-          this%livestemn_to_litter_patch(i)              = value_patch
           this%leafn_to_biofueln_patch(i)                = value_patch
           this%livestemn_to_biofueln_patch(i)            = value_patch
           this%leafn_to_removedresiduen_patch(i)         = value_patch
@@ -2781,6 +2786,12 @@ contains
             this%gru_livecrootn_to_litter_patch(p)            + &
             this%gru_deadcrootn_to_litter_patch(p)            + &
             this%gru_retransn_to_litter_patch(p)
+
+       if ( pftcon%grass_stem(patch%itype(p)) ) then
+          this%litfalln_patch(p) = &
+               this%litfalln_patch(p) + &
+               this%livestemn_to_litter_patch(p)
+       end if
 
        if ( use_crop .and. is_prognostic_crop(patch%itype(p)) ) then
           this%litfalln_patch(p) = &

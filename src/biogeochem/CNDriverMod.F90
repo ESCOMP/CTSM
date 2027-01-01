@@ -427,7 +427,7 @@ contains
        end if
        
        call calc_allometry(num_bgc_vegp, filter_bgc_vegp, &
-            cnveg_carbonflux_inst, cnveg_state_inst, cnveg_nitrogenstate_inst)
+            cnveg_carbonflux_inst, cnveg_state_inst, cnveg_nitrogenstate_inst, canopystate_inst)
        call t_stopf('cnalloc')
     end if
     
@@ -1277,7 +1277,8 @@ contains
          soilbiogeochem_carbonstate_inst%cwdc_col(begc:endc), &
          soilbiogeochem_nitrogenstate_inst%cwdn_col(begc:endc), &
          leafc_to_litter_patch=cnveg_carbonflux_inst%leafc_to_litter_patch, &
-         frootc_to_litter_patch=cnveg_carbonflux_inst%frootc_to_litter_patch)
+         frootc_to_litter_patch=cnveg_carbonflux_inst%frootc_to_litter_patch, &
+         livestemc_to_litter_patch=cnveg_carbonflux_inst%livestemc_to_litter_patch(begp:endp))
     if ( use_c13 ) then
        call c13_soilbiogeochem_carbonflux_inst%Summary(bounds, num_bgc_soilc, filter_bgc_soilc, &
          num_bgc_vegp, filter_bgc_vegp, &
@@ -1285,7 +1286,8 @@ contains
          c13_soilbiogeochem_carbonstate_inst%cwdc_col(begc:endc), &
          soilbiogeochem_nitrogenstate_inst%cwdn_col(begc:endc), &
          leafc_to_litter_patch=c13_cnveg_carbonflux_inst%leafc_to_litter_patch, &
-         frootc_to_litter_patch=c13_cnveg_carbonflux_inst%frootc_to_litter_patch)
+         frootc_to_litter_patch=c13_cnveg_carbonflux_inst%frootc_to_litter_patch, &
+         livestemc_to_litter_patch=c13_cnveg_carbonflux_inst%livestemc_to_litter_patch(begp:endp))
     end if
     if ( use_c14 ) then
        call c14_soilbiogeochem_carbonflux_inst%Summary(bounds, num_bgc_soilc, filter_bgc_soilc, &
@@ -1294,7 +1296,8 @@ contains
          c14_soilbiogeochem_carbonstate_inst%cwdc_col(begc:endc), &
          soilbiogeochem_nitrogenstate_inst%cwdn_col(begc:endc), &
          leafc_to_litter_patch=c14_cnveg_carbonflux_inst%leafc_to_litter_patch, &
-         frootc_to_litter_patch=c14_cnveg_carbonflux_inst%frootc_to_litter_patch)
+         frootc_to_litter_patch=c14_cnveg_carbonflux_inst%frootc_to_litter_patch, &
+         livestemc_to_litter_patch=c14_cnveg_carbonflux_inst%livestemc_to_litter_patch(begp:endp))
     end if
     call soilbiogeochem_nitrogenflux_inst%Summary(bounds, num_bgc_soilc, filter_bgc_soilc)
 

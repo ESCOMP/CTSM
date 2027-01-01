@@ -742,6 +742,9 @@ contains
                livecrootc_storage_to_xfer(p)  = livecrootc_storage(p) * matrix_update_phc(p,ilivecrootst_to_ilivecrootxf_phc,tranr/dt,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
                deadcrootc_storage_to_xfer(p)  = deadcrootc_storage(p) * matrix_update_phc(p,ideadcrootst_to_ideadcrootxf_phc,tranr/dt,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
             end if
+            if (pftcon%grass_stem(ivt(p))) then
+               livestemc_storage_to_xfer(p)   = livestemc_storage(p)  * matrix_update_phc(p,ilivestemst_to_ilivestemxf_phc,tranr/dt ,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+            end if
          else
             ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
             leafc_storage_to_xfer(p)  = tranr * leafc_storage(p)/dt    
@@ -753,6 +756,9 @@ contains
                deadcrootc_storage_to_xfer(p) = tranr * deadcrootc_storage(p)/dt   
                gresp_storage_to_xfer(p)      = tranr * gresp_storage(p)/dt        
             end if    
+            if (pftcon%grass_stem(ivt(p))) then
+               livestemc_storage_to_xfer(p)  = tranr * livestemc_storage(p)/dt    
+            end if
          end if !use_matrixcn
 
         ! set nitrogen fluxes for shifting storage pools to transfer pools    
@@ -765,6 +771,9 @@ contains
               livecrootn_storage_to_xfer(p) = livecrootn_storage(p) * matrix_update_phn(p,ilivecrootst_to_ilivecrootxf_phn,tranr/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
               deadcrootn_storage_to_xfer(p) = deadcrootn_storage(p) * matrix_update_phn(p,ideadcrootst_to_ideadcrootxf_phn,tranr/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
            end if
+           if (pftcon%grass_stem(ivt(p))) then
+              livestemn_storage_to_xfer(p)  = livestemn_storage(p)  * matrix_update_phn(p,ilivestemst_to_ilivestemxf_phn,tranr/dt ,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+           end if
         else
            ! NOTE: The non matrix version of this is in CNNStateUpdate1::NStateUpdate1 EBK (11/26/2019)
            leafn_storage_to_xfer(p)  = tranr * leafn_storage(p)/dt    
@@ -775,6 +784,9 @@ contains
                livecrootn_storage_to_xfer(p) = tranr * livecrootn_storage(p)/dt   
                deadcrootn_storage_to_xfer(p) = tranr * deadcrootn_storage(p)/dt   
            end if    
+           if (pftcon%grass_stem(ivt(p))) then
+               livestemn_storage_to_xfer(p)  = tranr * livestemn_storage(p)/dt    
+           end if
         end if !use_matrixcn  
                         
         t1 = 1.0_r8 / dt   
@@ -796,6 +808,10 @@ contains
               livecrootn_xfer_to_livecrootn(p) = livecrootn_xfer(p) * matrix_update_phn(p,ilivecrootxf_to_ilivecroot_phn,t1,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
               deadcrootn_xfer_to_deadcrootn(p) = deadcrootn_xfer(p) * matrix_update_phn(p,ideadcrootxf_to_ideadcroot_phn,t1,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
            end if
+           if (pftcon%grass_stem(ivt(p))) then
+              livestemc_xfer_to_livestemc(p)   = livestemc_xfer(p)  * matrix_update_phc(p,ilivestemxf_to_ilivestem_phc,t1,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+              livestemn_xfer_to_livestemn(p)   = livestemn_xfer(p)  * matrix_update_phn(p,ilivestemxf_to_ilivestem_phn,t1,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+           end if
         else
            ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
            !                                        and CNNStateUpdate1::NStateUpdate1
@@ -814,6 +830,10 @@ contains
                deadstemn_xfer_to_deadstemn(p)   = t1 * deadstemn_xfer(p)   
                livecrootn_xfer_to_livecrootn(p) = t1 * livecrootn_xfer(p)  
                deadcrootn_xfer_to_deadcrootn(p) = t1 * deadcrootn_xfer(p)  
+           end if
+           if (pftcon%grass_stem(ivt(p))) then
+               livestemc_xfer_to_livestemc(p)   = t1 * livestemc_xfer(p)   
+               livestemn_xfer_to_livestemn(p)   = t1 * livestemn_xfer(p)   
            end if
         end if !use_matrixcn
                 
@@ -1072,6 +1092,10 @@ contains
                      livecrootn_xfer_to_livecrootn(p) = 0.0_r8
                      deadcrootn_xfer_to_deadcrootn(p) = 0.0_r8
                   end if
+                  if (pftcon%grass_stem(ivt(p))) then
+                     livestemc_xfer_to_livestemc(p)   = 0.0_r8
+                     livestemn_xfer_to_livestemn(p)   = 0.0_r8
+                  end if
                   ! set transfer pools to 0.0
                   leafc_xfer(p) = 0.0_r8
                   leafn_xfer(p) = 0.0_r8
@@ -1086,6 +1110,10 @@ contains
                      livecrootn_xfer(p) = 0.0_r8
                      deadcrootc_xfer(p) = 0.0_r8
                      deadcrootn_xfer(p) = 0.0_r8
+                  end if
+                  if (pftcon%grass_stem(ivt(p))) then
+                     livestemc_xfer(p) = 0.0_r8
+                     livestemn_xfer(p) = 0.0_r8
                   end if
                end if
             end if
@@ -1123,6 +1151,9 @@ contains
                         deadcrootc_storage_to_xfer(p) = deadcrootc_storage(p) * matrix_update_phc(p,ideadcrootst_to_ideadcrootxf_phc,fstor2tran/dt,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
                         gresp_storage_to_xfer(p)      = fstor2tran * gresp_storage(p)/dt
                      end if
+                     if (pftcon%grass_stem(ivt(p))) then
+                       livestemc_storage_to_xfer(p)  = livestemc_storage(p)  * matrix_update_phc(p,ilivestemst_to_ilivestemxf_phc ,fstor2tran/dt,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+                     end if
                      leafn_storage_to_xfer(p)  = leafn_storage(p)  * matrix_update_phn(p,ileafst_to_ileafxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                      frootn_storage_to_xfer(p) = frootn_storage(p) * matrix_update_phn(p,ifrootst_to_ifrootxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
 
@@ -1131,6 +1162,9 @@ contains
                         deadstemn_storage_to_xfer(p)  = deadstemn_storage(p)  * matrix_update_phn(p,ideadstemst_to_ideadstemxf_phn ,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                         livecrootn_storage_to_xfer(p) = livecrootn_storage(p) * matrix_update_phn(p,ilivecrootst_to_ilivecrootxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                         deadcrootn_storage_to_xfer(p) = deadcrootn_storage(p) * matrix_update_phn(p,ideadcrootst_to_ideadcrootxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+                     end if
+                     if (pftcon%grass_stem(ivt(p))) then
+                        livestemn_storage_to_xfer(p)  = livestemn_storage(p)  * matrix_update_phn(p,ilivestemst_to_ilivestemxf_phn ,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                      end if
                   else
                      ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
@@ -1144,6 +1178,9 @@ contains
                         deadcrootc_storage_to_xfer(p) = fstor2tran * deadcrootc_storage(p)/dt
                         gresp_storage_to_xfer(p)      = fstor2tran * gresp_storage(p)/dt
                      end if
+                     if (pftcon%grass_stem(ivt(p))) then
+                        livestemc_storage_to_xfer(p)  = fstor2tran * livestemc_storage(p)/dt
+                     end if
 
                      ! set nitrogen fluxes for shifting storage pools to transfer pools
                      leafn_storage_to_xfer(p)  = fstor2tran * leafn_storage(p)/dt
@@ -1153,6 +1190,9 @@ contains
                         deadstemn_storage_to_xfer(p)  = fstor2tran * deadstemn_storage(p)/dt
                         livecrootn_storage_to_xfer(p) = fstor2tran * livecrootn_storage(p)/dt
                         deadcrootn_storage_to_xfer(p) = fstor2tran * deadcrootn_storage(p)/dt
+                     end if
+                     if (pftcon%grass_stem(ivt(p))) then
+                        livestemn_storage_to_xfer(p)  = fstor2tran * livestemn_storage(p)/dt
                      end if
                   end if  ! use_matrixcn
                end if
@@ -1587,6 +1627,10 @@ contains
                      livecrootn_xfer_to_livecrootn(p) = 0._r8
                      deadcrootn_xfer_to_deadcrootn(p) = 0._r8
                   end if
+                  if (pftcon%grass_stem(ivt(p))) then
+                     livestemc_xfer_to_livestemc(p)   = 0._r8
+                     livestemn_xfer_to_livestemn(p)   = 0._r8
+                  end if
                   ! set transfer pools to 0.0
                   leafc_xfer(p) = 0._r8
                   leafn_xfer(p) = 0._r8
@@ -1601,6 +1645,10 @@ contains
                      livecrootn_xfer(p) = 0._r8
                      deadcrootc_xfer(p) = 0._r8
                      deadcrootn_xfer(p) = 0._r8
+                  end if
+                  if (pftcon%grass_stem(ivt(p))) then
+                     livestemc_xfer(p) = 0._r8
+                     livestemn_xfer(p) = 0._r8
                   end if
                end if
             end if
@@ -1694,6 +1742,9 @@ contains
                         livecrootc_storage_to_xfer(p) = livecrootc_storage(p) * matrix_update_phc(p,ilivecrootst_to_ilivecrootxf_phc,fstor2tran/dt,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
                         deadcrootc_storage_to_xfer(p) = deadcrootc_storage(p) * matrix_update_phc(p,ideadcrootst_to_ideadcrootxf_phc,fstor2tran/dt,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
                      end if
+                     if (pftcon%grass_stem(ivt(p))) then
+                        livestemc_storage_to_xfer(p)  = livestemc_storage(p)  * matrix_update_phc(p,ilivestemst_to_ilivestemxf_phc,fstor2tran/dt,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+                     end if
 
                      leafn_storage_to_xfer(p)  = leafn_storage(p)  * matrix_update_phn(p,ileafst_to_ileafxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                      frootn_storage_to_xfer(p) = frootn_storage(p) * matrix_update_phn(p,ifrootst_to_ifrootxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
@@ -1702,6 +1753,9 @@ contains
                         deadstemn_storage_to_xfer(p)  = deadstemn_storage(p)  * matrix_update_phn(p,ideadstemst_to_ideadstemxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                         livecrootn_storage_to_xfer(p) = livecrootn_storage(p) * matrix_update_phn(p,ilivecrootst_to_ilivecrootxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                         deadcrootn_storage_to_xfer(p) = deadcrootn_storage(p) * matrix_update_phn(p,ideadcrootst_to_ideadcrootxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+                     end if
+                     if (pftcon%grass_stem(ivt(p))) then
+                        livestemn_storage_to_xfer(p)  = livestemn_storage(p)  * matrix_update_phn(p,ilivestemst_to_ilivestemxf_phn,fstor2tran/dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                      end if
                   else
                      ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
@@ -1715,6 +1769,9 @@ contains
                         deadcrootc_storage_to_xfer(p) = fstor2tran * deadcrootc_storage(p)/dt
                         gresp_storage_to_xfer(p)      = fstor2tran * gresp_storage(p)/dt
                      end if
+                     if (pftcon%grass_stem(ivt(p))) then
+                        livestemc_storage_to_xfer(p)  = fstor2tran * livestemc_storage(p)/dt
+                     end if
 
                      ! set nitrogen fluxes for shifting storage pools to transfer pools
                      leafn_storage_to_xfer(p)  = fstor2tran * leafn_storage(p)/dt
@@ -1724,6 +1781,9 @@ contains
                         deadstemn_storage_to_xfer(p)  = fstor2tran * deadstemn_storage(p)/dt
                         livecrootn_storage_to_xfer(p) = fstor2tran * livecrootn_storage(p)/dt
                         deadcrootn_storage_to_xfer(p) = fstor2tran * deadcrootn_storage(p)/dt
+                     end if
+                     if (pftcon%grass_stem(ivt(p))) then
+                        livestemn_storage_to_xfer(p)  = fstor2tran * livestemn_storage(p)/dt
                      end if
                   end if
                end if
@@ -1845,6 +1905,9 @@ contains
                      livecrootc_storage_to_xfer(p) = livecrootc_storage(p) * matrix_update_phc(p,ilivecrootst_to_ilivecrootxf_phc,bgtr(p),dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
                      deadcrootc_storage_to_xfer(p) = deadcrootc_storage(p) * matrix_update_phc(p,ideadcrootst_to_ideadcrootxf_phc,bgtr(p),dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
                  end if
+                if (pftcon%grass_stem(ivt(p))) then
+                     livestemc_storage_to_xfer(p)  = livestemc_storage(p)  * matrix_update_phc(p,ilivestemst_to_ilivestemxf_phc ,bgtr(p),dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+                end if
               else
                  ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
                  !                                        and CNNStateUpdate1::NStateUpdate1
@@ -1854,6 +1917,9 @@ contains
                     livecrootc_storage_to_xfer(p) = livecrootc_storage(p) * bgtr(p)
                     deadcrootc_storage_to_xfer(p) = deadcrootc_storage(p) * bgtr(p)
                     gresp_storage_to_xfer(p)      = gresp_storage(p) * bgtr(p)
+                 end if
+                 if (pftcon%grass_stem(ivt(p))) then
+                    livestemc_storage_to_xfer(p)  = livestemc_storage(p) * bgtr(p)
                  end if
               end if !use_matrixcn
 
@@ -1867,6 +1933,9 @@ contains
                      livecrootn_storage_to_xfer(p) = livecrootn_storage(p) * matrix_update_phn(p,ilivecrootst_to_ilivecrootxf_phn,bgtr(p),dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                      deadcrootn_storage_to_xfer(p) = deadcrootn_storage(p) * matrix_update_phn(p,ideadcrootst_to_ideadcrootxf_phn,bgtr(p),dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                   end if
+                  if (pftcon%grass_stem(ivt(p))) then
+                     livestemn_storage_to_xfer(p)  = livestemn_storage(p)  * matrix_update_phn(p,ilivestemst_to_ilivestemxf_phn,bgtr(p) ,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+                  end if
                else
                   ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
                   !                                        and CNNStateUpdate1::NStateUpdate1
@@ -1877,6 +1946,9 @@ contains
                      deadstemn_storage_to_xfer(p)  = deadstemn_storage(p) * bgtr(p)
                      livecrootn_storage_to_xfer(p) = livecrootn_storage(p) * bgtr(p)
                      deadcrootn_storage_to_xfer(p) = deadcrootn_storage(p) * bgtr(p)
+                  end if
+                  if (pftcon%grass_stem(ivt(p))) then
+                     livestemn_storage_to_xfer(p)  = livestemn_storage(p) * bgtr(p)
                   end if
                end if !use_matrixcn
             end if
@@ -3483,6 +3555,10 @@ contains
                   livecrootn_xfer_to_livecrootn(p) = livecrootn_xfer(p) * matrix_update_phn(p,ilivecrootxf_to_ilivecroot_phn,t1,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                   deadcrootn_xfer_to_deadcrootn(p) = deadcrootn_xfer(p) * matrix_update_phn(p,ideadcrootxf_to_ideadcroot_phn,t1,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                end if
+               if (pftcon%grass_stem(ivt(p))) then
+                  livestemc_xfer_to_livestemc(p)   = livestemc_xfer(p)  * matrix_update_phc(p,ilivestemxf_to_ilivestem_phc,t1,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+                  livestemn_xfer_to_livestemn(p)   = livestemn_xfer(p)  * matrix_update_phn(p,ilivestemxf_to_ilivestem_phn,t1,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+               end if
             else
                ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
                !                                        and CNNStateUpdate1::NStateUpdate1
@@ -3499,6 +3575,10 @@ contains
                   deadstemn_xfer_to_deadstemn(p)   = t1 * deadstemn_xfer(p)
                   livecrootn_xfer_to_livecrootn(p) = t1 * livecrootn_xfer(p)
                   deadcrootn_xfer_to_deadcrootn(p) = t1 * deadcrootn_xfer(p)
+               end if
+               if (pftcon%grass_stem(ivt(p))) then
+                  livestemc_xfer_to_livestemc(p)   = t1 * livestemc_xfer(p)
+                  livestemn_xfer_to_livestemn(p)   = t1 * livestemn_xfer(p)
                end if
             end if !use_matrixcn
 
@@ -3526,6 +3606,10 @@ contains
                   livecrootn_xfer_to_livecrootn(p) = livecrootn_xfer(p)  * matrix_update_phn(p,ilivecrootxf_to_ilivecroot_phn,1._r8 / dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                   deadcrootn_xfer_to_deadcrootn(p) = deadcrootn_xfer(p)  * matrix_update_phn(p,ideadcrootxf_to_ideadcroot_phn,1._r8 / dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
                end if
+               if (pftcon%grass_stem(ivt(p))) then
+                  livestemc_xfer_to_livestemc(p)   = livestemc_xfer(p)  * matrix_update_phc(p,ilivestemxf_to_ilivestem_phc,1._r8 / dt,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+                  livestemn_xfer_to_livestemn(p)   = livestemn_xfer(p)  * matrix_update_phn(p,ilivestemxf_to_ilivestem_phn,1._r8 / dt,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+               end if
             else
                ! NOTE: The non matrix version of this is in CNCStateUpdate1::CStateUpdate1 EBK (11/26/2019)
                !                                        and CNNStateUpdate1::NStateUpdate1
@@ -3542,6 +3626,10 @@ contains
                   deadstemn_xfer_to_deadstemn(p)   = deadstemn_xfer(p) / dt
                   livecrootn_xfer_to_livecrootn(p) = livecrootn_xfer(p) / dt
                   deadcrootn_xfer_to_deadcrootn(p) = deadcrootn_xfer(p) / dt
+               end if
+               if (pftcon%grass_stem(ivt(p))) then
+                  livestemc_xfer_to_livestemc(p)   = livestemc_xfer(p) / dt
+                  livestemn_xfer_to_livestemn(p)   = livestemn_xfer(p) / dt
                end if
             end if !use_matrixcn
          end if ! end if bgtr
@@ -3593,6 +3681,7 @@ contains
     real(r8) :: repr_grainc_to_food_thispool ! amount added to / subtracted from repr_grainc_to_food for the pool in question (gC/m2/s)
     real(r8) :: repr_grainn_to_food_thispool ! amount added to / subtracted from repr_grainn_to_food for the pool in question (gN/m2/s)
     real(r8) :: leafc_remaining, livestemc_remaining
+    real(r8) :: stem_rate          ! grass live stem litterfall rate (1/s)
     real(r8) :: leafn_remaining, livestemn_remaining
     real(r8) :: removedresidue_fraction
     !-----------------------------------------------------------------------
@@ -3942,6 +4031,7 @@ contains
             end if
             
             
+
             if ( use_fun ) then
                leafc_to_litter_fun(p)      =  leafc_to_litter(p)
                leafn_to_retransn(p)        =  paid_retransn_to_npool(p) + free_retransn_to_npool(p)
@@ -3998,6 +4088,22 @@ contains
                   ! NOTE: The non matrix version of this is in CNNStateUpdate1::NStateUpdate1 EBK (11/26/2019)
                end if !use_matrixcn
             end if    
+
+            ! grass live stem: lost at the same fractional rate as the leaves; all
+            ! remaining stem drops on the last time step of the offset period.
+            ! Called after the leaf N block, which with FUN reads free_retransn_to_npool;
+            ! with matrix CN and FUN the stem adds its retranslocated N to that flux.
+            if (pftcon%grass_stem(ivt(p))) then
+               if (abs(offset_counter(p) - dt) <= dt/2._r8) then
+                  stem_rate = 1._r8 / dt
+               else if (leafc(p) > 0._r8) then
+                  stem_rate = leafc_to_litter(p) / leafc(p)
+               else
+                  stem_rate = 1._r8 / dt
+               end if
+               call GrassStemLitterfall(p, stem_rate, dt, &
+                    cnveg_carbonstate_inst, cnveg_nitrogenstate_inst, cnveg_carbonflux_inst, cnveg_nitrogenflux_inst)
+            end if
 
             ! calculate fine root N litterfall (no retranslocation of fine root N)
             frootn_to_litter(p) = frootc_to_litter(p) / frootcn(ivt(p))
@@ -4227,6 +4333,14 @@ contains
                end if !use_matrixcn
             end if    
 
+            ! grass live stem turns over at the background leaf litterfall rate.
+            ! Called after the leaf N block, which with FUN reads free_retransn_to_npool;
+            ! with matrix CN and FUN the stem adds its retranslocated N to that flux.
+            if (pftcon%grass_stem(ivt(p))) then
+               call GrassStemLitterfall(p, bglfr(p), dt, &
+                    cnveg_carbonstate_inst, cnveg_nitrogenstate_inst, cnveg_carbonflux_inst, cnveg_nitrogenflux_inst)
+            end if
+
             ! calculate fine root N litterfall (no retranslocation of fine root N)
             frootn_to_litter(p) = frootc_to_litter(p) / frootcn(ivt(p))
             
@@ -4277,6 +4391,85 @@ contains
     end associate 
 
   end subroutine CNBackgroundLitterfall
+
+  !-----------------------------------------------------------------------
+  subroutine GrassStemLitterfall (p, rate, dt, &
+       cnveg_carbonstate_inst, cnveg_nitrogenstate_inst, cnveg_carbonflux_inst, cnveg_nitrogenflux_inst)
+    !
+    ! !DESCRIPTION:
+    ! Litterfall of grass live stem. The displayed live stem is lost at the same
+    ! fractional rate as the leaves (rate, 1/s). Stem N leaves at the stem's actual
+    ! C:N; the fraction stem_nretrans is retranslocated and the rest goes to litter.
+    ! Only called for patches with pftcon%grass_stem true.
+    !
+    ! !USES:
+    use CNSharedParamsMod, only : use_fun
+    !
+    ! !ARGUMENTS:
+    implicit none
+    integer                       , intent(in)    :: p     ! patch index
+    real(r8)                      , intent(in)    :: rate  ! fractional loss rate of displayed live stem (1/s)
+    real(r8)                      , intent(in)    :: dt    ! time step (s)
+    type(cnveg_carbonstate_type)  , intent(in)    :: cnveg_carbonstate_inst
+    type(cnveg_nitrogenstate_type), intent(in)    :: cnveg_nitrogenstate_inst
+    type(cnveg_carbonflux_type)   , intent(inout) :: cnveg_carbonflux_inst
+    type(cnveg_nitrogenflux_type) , intent(inout) :: cnveg_nitrogenflux_inst
+    !
+    ! !LOCAL VARIABLES:
+    real(r8) :: r       ! loss rate limited to 1/dt (1/s)
+    real(r8) :: fretr   ! fraction of stem N retranslocated
+    !-----------------------------------------------------------------------
+
+    associate(                                                                                  &
+         ivt                   => patch%itype                                                 , & ! Input:  [integer  (:) ]  patch vegetation type
+         livestemc             => cnveg_carbonstate_inst%livestemc_patch                      , & ! Input:  [real(r8) (:) ]  (gC/m2) live stem C
+         livestemn             => cnveg_nitrogenstate_inst%livestemn_patch                    , & ! Input:  [real(r8) (:) ]  (gN/m2) live stem N
+         livestemc_to_litter   => cnveg_carbonflux_inst%livestemc_to_litter_patch             , & ! Output: [real(r8) (:) ]  live stem C litterfall (gC/m2/s)
+         livestemn_to_litter   => cnveg_nitrogenflux_inst%livestemn_to_litter_patch           , & ! Output: [real(r8) (:) ]  live stem N litterfall (gN/m2/s)
+         livestemn_to_retransn => cnveg_nitrogenflux_inst%livestemn_to_retransn_patch         , & ! Output: [real(r8) (:) ]  live stem N to retranslocated N pool (gN/m2/s)
+         retransn              => cnveg_nitrogenstate_inst%retransn_patch                     , & ! Input:  [real(r8) (:) ]  (gN/m2) plant pool of retranslocated N
+         free_retransn_to_npool => cnveg_nitrogenflux_inst%free_retransn_to_npool_patch       , & ! Output: [real(r8) (:) ]  free retranslocated N to npool (gN/m2/s)
+         iretransn_to_iout     => cnveg_nitrogenflux_inst%iretransn_to_iout_ph                 , & ! Input:  [integer] matrix index, retranslocated N to outside of vegetation
+         ilivestem_to_iout_phc => cnveg_carbonflux_inst%ilivestem_to_iout_ph                  , & ! Input:  [integer] matrix index, live stem C to litter
+         ilivestem_to_iout_phn => cnveg_nitrogenflux_inst%ilivestem_to_iout_ph                , & ! Input:  [integer] matrix index, live stem N to litter
+         ilivestem_to_iretransn_phn => cnveg_nitrogenflux_inst%ilivestem_to_iretransn_ph        & ! Input:  [integer] matrix index, live stem N to retranslocated N
+         )
+
+      r     = max(0._r8, min(rate, 1._r8/dt))
+      fretr = pftcon%stem_nretrans(ivt(p))
+
+      if (use_matrixcn) then
+         if (livestemc(p) > 0._r8) then
+            livestemc_to_litter(p) = livestemc(p) * matrix_update_phc(p,ilivestem_to_iout_phc,r,dt,cnveg_carbonflux_inst,matrixcheck_ph,acc_ph)
+         else
+            livestemc_to_litter(p) = 0._r8
+         end if
+         if (livestemn(p) > 0._r8) then
+            livestemn_to_litter(p)   = livestemn(p) * matrix_update_phn(p,ilivestem_to_iout_phn,r*(1._r8-fretr),dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+            livestemn_to_retransn(p) = livestemn(p) * matrix_update_phn(p,ilivestem_to_iretransn_phn,r*fretr,dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc_ph)
+         else
+            livestemn_to_litter(p)   = 0._r8
+            livestemn_to_retransn(p) = 0._r8
+         end if
+         ! As for woody live stem (CNLivewoodTurnover), with FUN retranslocated
+         ! stem N goes to npool via the free retranslocation flux. The non-matrix
+         ! version of this is in NStateUpdate1.
+         if (use_fun) then
+            if (retransn(p) > 0._r8) then
+               free_retransn_to_npool(p) = free_retransn_to_npool(p) + retransn(p) * matrix_update_phn(p,iretransn_to_iout, &
+                    livestemn_to_retransn(p) / retransn(p),dt,cnveg_nitrogenflux_inst,matrixcheck_ph,acc=.true.)
+            end if
+         end if
+      else
+         ! NOTE: The state updates are in CNCStateUpdate1::CStateUpdate1 and CNNStateUpdate1::NStateUpdate1
+         livestemc_to_litter(p)   = livestemc(p) * r
+         livestemn_to_litter(p)   = livestemn(p) * r * (1._r8 - fretr)
+         livestemn_to_retransn(p) = livestemn(p) * r * fretr
+      end if
+
+    end associate
+
+  end subroutine GrassStemLitterfall
 
   !-----------------------------------------------------------------------
   subroutine CNLivewoodTurnover (num_soilp, filter_soilp, &
@@ -4661,6 +4854,18 @@ ptch: do fp = 1,num_soilp
             ! new ones for now (slevis)
             ! also for simplicity I've put "food" into the litter pools
             
+            if (pftcon%grass_stem(ivt(p))) then ! add grass live stem to litter
+               do i = i_litr_min, i_litr_max
+                  ! grass stem litter uses its own litter fractions (stem_f), with the leaf profile
+                  phenology_c_to_litr_c(c,j,i) = &
+                       phenology_c_to_litr_c(c,j,i) + &
+                       livestemc_to_litter(p) * pftcon%stem_f(ivt(p),i) * wtcol(p) * leaf_prof(p,j)
+                  phenology_n_to_litr_n(c,j,i) = &
+                       phenology_n_to_litr_n(c,j,i) + &
+                       livestemn_to_litter(p) * pftcon%stem_f(ivt(p),i) * wtcol(p) * leaf_prof(p,j)
+               end do
+            end if
+
             if (is_prognostic_crop(ivt(p))) then ! add livestemc to litter
                do i = i_litr_min, i_litr_max
                   ! stem litter carbon fluxes

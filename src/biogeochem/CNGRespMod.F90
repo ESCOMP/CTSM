@@ -207,6 +207,15 @@ respfact_livecroot_storage
 
             transfer_deadcroot_gr(p) = deadcrootc_xfer_to_deadcrootc(p) * grperc(ivt(p)) * (1._r8 - grpnow(ivt(p))) 
          end if
+         if (pftcon%grass_stem(ivt(p))) then
+            cpool_livestem_gr(p) = cpool_to_livestemc(p) * grperc(ivt(p)) * respfact_livestem
+
+            cpool_livestem_storage_gr(p) = cpool_to_livestemc_storage(p) * grperc(ivt(p)) * grpnow(ivt(p)) * &
+                 respfact_livestem_storage
+
+            transfer_livestem_gr(p) = livestemc_xfer_to_livestemc(p) * grperc(ivt(p)) * (1._r8 - grpnow(ivt(p))) * &
+                 respfact_livestem_storage
+         end if
 
       end do
 
