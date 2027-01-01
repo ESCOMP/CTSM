@@ -279,6 +279,8 @@ where :math:`M_{j1} =(M_{{leaf}},M_{{livestem,1}},M_{{deadstem}},M_{{root}},M_{{
 
 where :math:`M_{livestem,2}` is the corresponding mortality factor (:numref:`Table PFT-specific fire parameters`).
 
+Grasses and generic crops with a live stem (Section :numref:`Grass live stem`) have no dead stem pool. For them, all fire-induced mortality of uncombusted live stem goes to litter: the live stem mortality factor in :math:`M_{j1}` is the total live stem mortality factor (``fm_lstem``), and :math:`M_{livestem,2}` = 0. This litter is split among the litter pools by the grass stem litter fractions (Eq. :eq:`Cflux_grass_livestem2lit`), not sent to coarse woody debris. The combustion completeness of the grass live stem is :math:`CC_{stem}` (``cc_lstem``). In the default parameter files, ``cc_lstem`` and ``fm_lstem`` for these PFTs equal the leaf values, so grass stems burn like leaves.
+
 Fire nitrogen emissions and nitrogen transfers due to fire-induced mortality are calculated the same way as for carbon, using the same values for combustion completeness and mortality factors.
 
 .. _Agricultural fires:

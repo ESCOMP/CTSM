@@ -180,10 +180,19 @@ Nitrogen fluxes to the litter pools are assumed to follow the C:N of the senesce
 
    NF_{froot\_ mort,lit3} =\sum _{p=0}^{n_{\mathrm{pft}}}NF_{froot\_ mort} f_{lig\_ froot,p} wcol_{p}  .
 
+For grasses and generic crops with a live stem (Section :numref:`Grass live stem`), mortality of the displayed live stem is also a non-woody flux. It goes to the litter pools, distributed vertically like leaf litter and split by the grass stem litter fractions of Eqs. :eq:`Cflux_grass_livestem2lit` and :eq:`Nflux_grass_livestem2lit`:
+
+.. math::
+   :label: Cflux_grass_livestem_mort2lit
+
+   CF_{livestem\_ mort,lit\, i} =\sum _{p=0}^{n_{\mathrm{pft}}}CF_{livestem\_ mort} f_{i\_ stem,p} wcol_{p} \qquad i = lab, cel, lig
+
+and likewise for nitrogen.
+
 
 - Woody tissue pools
 
-Carbon and nitrogen mortality fluxes from displayed live and dead stem and coarse root pools are merged to the column level and deposited in the coarse woody debris (*cwd*) pools:
+Carbon and nitrogen mortality fluxes from displayed live and dead stem and coarse root pools of woody PFTs are merged to the column level and deposited in the coarse woody debris (*cwd*) pools:
 
 .. math::
    :label: 33.16)
