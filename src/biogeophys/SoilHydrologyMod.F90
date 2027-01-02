@@ -229,12 +229,10 @@ contains
     real(r8) :: dtime                                              ! land model time step (sec)
     integer  :: filter_modc(bounds%endc-bounds%begc+1)             ! local filter
     integer  :: num_modc                                           ! number of values in local filter
-    real(r8) :: evaporation_limit                                  ! top layer moisture available for evaporation
-    real(r8) :: evaporation_demand                                 ! evaporative demand 
-    real(r8) :: soil_fraction                                      ! fraction of top soil layer exposed to atmosphere
-    real(r8) :: new_soil_liquid                                    ! target value of top layer liquid soil moisture
-    real(r8) :: old_soil_liquid                                    ! original value of top layer liquid soil moisture 
-    real(r8) :: flux_adjustment                                    ! flux representing adjustment from old to new soil moisture values
+    real(r8) :: soil_fraction                                      ! fraction of top soil layer exposed to atmosphere (unitless)
+    real(r8) :: new_soil_liquid                                    ! target value of top layer liquid soil moisture (kg/m2)
+    real(r8) :: old_soil_liquid                                    ! original value of top layer liquid soil moisture (kg/m2)
+    real(r8) :: flux_adjustment                                    ! flux representing adjustment from old to new soil moisture values (kg/m2/s)
     !-----------------------------------------------------------------------
 
     associate(                                                                &
@@ -296,7 +294,7 @@ contains
                   qflx_evap_tot(p) = qflx_evap_tot(p) - flux_adjustment
                   
                   ! conserve total energy flux
-                  eflx_sh_soil(p) = eflx_sh_soil(p) - (flux_adjustment/soil_fraction)
+                  eflx_sh_soil(p) = eflx_sh_soil(p) + htvp(c)*(flux_adjustment/soil_fraction)
                   eflx_sh_grnd(p) = eflx_sh_grnd(p) + htvp(c)*flux_adjustment
                   eflx_lh_tot(p)  = eflx_lh_tot(p)  - htvp(c)*flux_adjustment
                   eflx_sh_tot(p)  = eflx_sh_tot(p)  + htvp(c)*flux_adjustment

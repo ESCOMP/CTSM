@@ -233,11 +233,11 @@ contains
          ! liquid evaporation, solid evaporation (sublimation), liquid dew, or solid dew (frost).  
          ! The partitioned variables will represent the components of
          ! soil or snow evaporation
-         ! (qflx_ev_soil/snow = qflx_liqevap_from_top_layer + qflx_solidevap_from_top_layer
-         ! - qflx_liqdew_to_top_layer - qflx_soliddew_to_top_layer).
+         ! (qflx_ev_soil/snow = qflx_liqevap_from_soil/snow + qflx_solidevap_from_soil/snow
+         ! - qflx_liqdew_to_soil/snow - qflx_soliddew_to_soil/snow).
          ! In the case of urban columns (and lake columns - see LakeHydrologyMod), there are no subgrid
-         ! patches and qflx_evap_soi is used. qflx_evap_soi = qflx_liqevap_from_top_layer + qflx_solidevap_from_top_layer
-         ! - qflx_liqdew_to_top_layer - qflx_soliddew_to_top_layer.
+         ! patches and qflx_evap_soi is used. qflx_evap_soi = qflx_liqevap_from_soil/snow + qflx_solidevap_from_soil/snow
+         ! - qflx_liqdew_to_soil/snow - qflx_soliddew_to_soil/snow.
          if (.not. lun%urbpoi(l)) then
             ! for evaporation partitioning between liquid evap and ice sublimation,
             ! use the ratio of liquid to (liquid+ice) in the top layer to determine split
