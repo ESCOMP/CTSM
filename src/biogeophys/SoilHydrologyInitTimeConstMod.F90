@@ -13,6 +13,7 @@ module SoilHydrologyInitTimeConstMod
   use WaterStateBulkType, only : waterstatebulk_type
   use LandunitType      , only : lun                
   use ColumnType        , only : col                
+  use DistParamType     , only : distparams => distributed_parameters
   use SoilStateInitTimeConstMod, only: organic_max
   !
   implicit none
@@ -222,7 +223,7 @@ contains
             pc = max(pc_hillslope(col%hill_slope(c)), 0.01_r8)
          else
             ! use standard value
-            pc = params_inst%pc
+            pc = distparams%pc%param_val(col%gridcell(c))
          endif
 
          soilhydrology_inst%h2osfc_thresh_col(c) = 0._r8

@@ -14,6 +14,10 @@ module atm2lndType
   use decompMod     , only : bounds_type
   use abortutils    , only : endrun
   use PatchType     , only : patch
+  use DistParamType , only : distparam_class, distparams => distributed_parameters
+
+
+  use GridcellType                   , only : grc ! debug
   !
   ! !PUBLIC TYPES:
   implicit none
@@ -43,14 +47,19 @@ module atm2lndType
      ! Rain-snow ramp for glacier landunits
      ! frac_rain = (temp - all_snow_t) * frac_rain_slope
      ! (all_snow_t is in K)
-     real(r8) :: precip_repartition_glc_all_snow_t
-     real(r8) :: precip_repartition_glc_frac_rain_slope
+     class(distparam_class), pointer :: precip_repartition_glc_all_snow_t => NULL() 
+     class(distparam_class), pointer :: precip_repartition_glc_frac_rain_slope => NULL()
+!     real(r8) :: precip_repartition_glc_all_snow_t
+!     real(r8) :: precip_repartition_glc_frac_rain_slope
 
      ! Rain-snow ramp for non-glacier landunits
      ! frac_rain = (temp - all_snow_t) * frac_rain_slope
      ! (all_snow_t is in K)
-     real(r8) :: precip_repartition_nonglc_all_snow_t
-     real(r8) :: precip_repartition_nonglc_frac_rain_slope
+     class(distparam_class), pointer :: precip_repartition_nonglc_all_snow_t => NULL() 
+     class(distparam_class), pointer :: precip_repartition_nonglc_frac_rain_slope => NULL()
+     
+!     real(r8) :: precip_repartition_nonglc_all_snow_t
+!     real(r8) :: precip_repartition_nonglc_frac_rain_slope
   end type atm2lnd_params_type
 
   !----------------------------------------------------
@@ -182,6 +191,7 @@ contains
     real(r8), intent(in), optional :: precip_repartition_nonglc_all_rain_t
     !
     ! !LOCAL VARIABLES:
+    integer :: beg_index, end_index
     character(len=*), parameter :: subname = 'atm2lnd_params_constructor'
     !-----------------------------------------------------------------------
 
@@ -213,70 +223,88 @@ contains
        params%longwave_downscaling_limit = nan
     end if
 
+
+    ! allocate derived type variables
+    allocate(params%precip_repartition_glc_all_snow_t)
+    allocate(params%precip_repartition_glc_frac_rain_slope)
+    allocate(params%precip_repartition_nonglc_all_snow_t)
+    allocate(params%precip_repartition_nonglc_frac_rain_slope)
+    
+    ! allocate derived type arrays based on distributed parameter arrays
+    if (.not. allocated(distparams%precip_repartition_glc_all_rain_t_celsius%val)) then
+       call endrun(subname //' ERROR: Must initialize precip_repartition_glc_all_rain_t_celsius')  
+    endif
+    if (.not. allocated(distparams%precip_repartition_glc_all_snow_t_celsius%val)) then
+       call endrun(subname //' ERROR: Must initialize precip_repartition_glc_all_snow_t_celsius')  
+    endif
+    if (.not. allocated(distparams%precip_repartition_nonglc_all_rain_t_celsius%val)) then
+       call endrun(subname //' ERROR: Must initialize precip_repartition_nonglc_all_rain_t_celsius')  
+    endif
+    if  (.not. allocated(distparams%precip_repartition_nonglc_all_snow_t_celsius%val)) then
+       call endrun(subname //' ERROR: Must initialize precip_repartition_nonglc_all_snow_t_celsius')  
+    endif
+
+    ! set %is_distributed based on distparams values
+    params%precip_repartition_glc_all_snow_t%is_distributed = &
+         distparams%precip_repartition_glc_all_rain_t_celsius%is_distributed
+    params%precip_repartition_glc_frac_rain_slope%is_distributed = &
+         distparams%precip_repartition_glc_all_rain_t_celsius%is_distributed
+    params%precip_repartition_nonglc_all_snow_t%is_distributed = &
+         distparams%precip_repartition_nonglc_all_rain_t_celsius%is_distributed
+    params%precip_repartition_nonglc_frac_rain_slope%is_distributed = &
+         distparams%precip_repartition_nonglc_all_rain_t_celsius%is_distributed
+    
+    ! allocate glacier parameter arrays
+    beg_index = lbound(distparams%precip_repartition_glc_all_rain_t_celsius%val,1)
+    end_index = ubound(distparams%precip_repartition_glc_all_rain_t_celsius%val,1)
+    allocate(params%precip_repartition_glc_all_snow_t%val(beg_index:end_index))
+    allocate(params%precip_repartition_glc_frac_rain_slope%val(beg_index:end_index))
+    params%precip_repartition_glc_all_snow_t%val(:)         = nan
+    params%precip_repartition_glc_frac_rain_slope%val(:)    = nan
+
+    ! allocate non-glacier parameter arrays
+    beg_index = lbound(distparams%precip_repartition_nonglc_all_rain_t_celsius%val,1)
+    end_index = ubound(distparams%precip_repartition_nonglc_all_rain_t_celsius%val,1)
+    allocate(params%precip_repartition_nonglc_all_snow_t%val(beg_index:end_index))
+    allocate(params%precip_repartition_nonglc_frac_rain_slope%val(beg_index:end_index))
+    params%precip_repartition_nonglc_all_snow_t%val(:)      = nan
+    params%precip_repartition_nonglc_frac_rain_slope%val(:) = nan
+
     if (repartition_rain_snow) then
-
-       ! Make sure all of the repartitioning-related parameters are present
-
-       if (.not. present(precip_repartition_glc_all_snow_t)) then
-          call endrun(subname // &
-               ' ERROR: For repartition_rain_snow true, precip_repartition_glc_all_snow_t must be provided')
-       end if
-       if (.not. present(precip_repartition_glc_all_rain_t)) then
-          call endrun(subname // &
-               ' ERROR: For repartition_rain_snow true, precip_repartition_glc_all_rain_t must be provided')
-       end if
-       if (.not. present(precip_repartition_nonglc_all_snow_t)) then
-          call endrun(subname // &
-               ' ERROR: For repartition_rain_snow true, precip_repartition_nonglc_all_snow_t must be provided')
-       end if
-       if (.not. present(precip_repartition_nonglc_all_rain_t)) then
-          call endrun(subname // &
-               ' ERROR: For repartition_rain_snow true, precip_repartition_nonglc_all_rain_t must be provided')
-       end if
-
-       ! Do some other error checking
-
-       if (precip_repartition_glc_all_rain_t <= precip_repartition_glc_all_snow_t) then
-          call endrun(subname // &
-               ' ERROR: Must have precip_repartition_glc_all_snow_t < precip_repartition_glc_all_rain_t')
-       end if
-
-       if (precip_repartition_nonglc_all_rain_t <= precip_repartition_nonglc_all_snow_t) then
-          call endrun(subname // &
-               ' ERROR: Must have precip_repartition_nonglc_all_snow_t < precip_repartition_nonglc_all_rain_t')
-       end if
 
        ! Convert to the form of the parameters we want for the main code
 
        call compute_ramp_params( &
-            all_snow_t_c = precip_repartition_glc_all_snow_t, &
-            all_rain_t_c = precip_repartition_glc_all_rain_t, &
-            all_snow_t_k = params%precip_repartition_glc_all_snow_t, &
-            frac_rain_slope = params%precip_repartition_glc_frac_rain_slope)
+            all_snow_t_c = distparams%precip_repartition_glc_all_snow_t_celsius%val, &
+            all_rain_t_c = distparams%precip_repartition_glc_all_rain_t_celsius%val, &
+            all_snow_t_k = params%precip_repartition_glc_all_snow_t%val, &
+            frac_rain_slope = params%precip_repartition_glc_frac_rain_slope%val)
 
        call compute_ramp_params( &
-            all_snow_t_c = precip_repartition_nonglc_all_snow_t, &
-            all_rain_t_c = precip_repartition_nonglc_all_rain_t, &
-            all_snow_t_k = params%precip_repartition_nonglc_all_snow_t, &
-            frac_rain_slope = params%precip_repartition_nonglc_frac_rain_slope)
+            all_snow_t_c = distparams%precip_repartition_nonglc_all_snow_t_celsius%val, &
+            all_rain_t_c = distparams%precip_repartition_nonglc_all_rain_t_celsius%val, &
+            all_snow_t_k = params%precip_repartition_nonglc_all_snow_t%val, &
+            frac_rain_slope = params%precip_repartition_nonglc_frac_rain_slope%val)
 
-    else  ! .not. repartition_rain_snow
-       params%precip_repartition_glc_all_snow_t = nan
-       params%precip_repartition_glc_frac_rain_slope = nan
-       params%precip_repartition_nonglc_all_snow_t = nan
-       params%precip_repartition_nonglc_frac_rain_slope = nan
     end if
 
   contains
-    elemental subroutine compute_ramp_params(all_snow_t_c, all_rain_t_c, &
+    subroutine compute_ramp_params(all_snow_t_c, all_rain_t_c, &
          all_snow_t_k, frac_rain_slope)
-      real(r8), intent(in)  :: all_snow_t_c  ! Temperature at which precip falls entirely as rain (deg C)
-      real(r8), intent(in)  :: all_rain_t_c  ! Temperature at which precip falls entirely as snow (deg C)
-      real(r8), intent(out) :: all_snow_t_k  ! Temperature at which precip falls entirely as snow (K)
-      real(r8), intent(out) :: frac_rain_slope ! Slope of the frac_rain vs. T relationship
+      real(r8), intent(in)  :: all_snow_t_c(:)  ! Temperature at which precip falls entirely as rain (deg C)
+      real(r8), intent(in)  :: all_rain_t_c(:)  ! Temperature at which precip falls entirely as snow (deg C)
+      real(r8), intent(out) :: all_snow_t_k(:)  ! Temperature at which precip falls entirely as snow (K)
+      real(r8), intent(out) :: frac_rain_slope(:) ! Slope of the frac_rain vs. T relationship
+      integer :: g
+      integer :: beg_index, end_index
 
-      frac_rain_slope = 1._r8 / (all_rain_t_c - all_snow_t_c)
-      all_snow_t_k = all_snow_t_c + tfrz
+      beg_index = lbound(all_rain_t_c,1)
+      end_index = ubound(all_rain_t_c,1)
+
+      do g = beg_index,end_index
+         frac_rain_slope(g) = 1._r8 / (all_rain_t_c(g) - all_snow_t_c(g))
+         all_snow_t_k(g) = all_snow_t_c(g) + tfrz
+      enddo
     end subroutine compute_ramp_params
 
   end function atm2lnd_params_constructor
@@ -474,7 +502,6 @@ contains
 
   end subroutine ReadNamelist
 
-
   !-----------------------------------------------------------------------
   subroutine ReadParams(this, paramfile, &
     repartition_rain_snow, &
@@ -536,7 +563,6 @@ contains
     end if
 
   end subroutine ReadParams
-
 
   !------------------------------------------------------------------------
   subroutine InitAllocate(this, bounds)
