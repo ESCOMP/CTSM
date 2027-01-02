@@ -32,7 +32,8 @@ module FireEmisFactorsMod
 !
   type(emis_eff_t), pointer :: comp_factors_table(:)  ! hash table of FireEmis factors (points to an array of pointers)
   integer, pointer :: hash_table_indices(:)           ! pointer to hash table indices
-  integer, parameter :: tbl_hash_sz = 2**16           ! hash table size
+  integer, parameter :: tbl_hash_sz = 2**16           ! hash table size (must be a power of 2)
+  character(len=64), allocatable :: comp_names(:)     ! FireEmis compound names (kept for name checks in lookups)
 !
 !
 ! !REVISION HISTORY:
@@ -62,11 +63,10 @@ contains
 !EOP
 !-----------------------------------------------------------------------
 ! local vars:
-    integer :: hashkey, ndx
+    integer :: ndx
     character(len=120) :: errmes
 
-    hashkey = gen_hashkey(comp_name)
-    ndx = hash_table_indices(hashkey)
+    ndx = get_table_index(comp_name)
 
     if (ndx<1) then 
        errmes = 'fire_emis_factors_get: '//trim(comp_name)//' compound not found in FireEmis table'
@@ -116,11 +116,10 @@ contains
     integer :: n_pfts_min
 
     real(r8),          allocatable :: comp_factors(:)
-    character(len=64), allocatable :: comp_names(:)     ! FireEmis compound names
     real(r8),          allocatable :: comp_molecwghts(:)! FireEmis compound molecular weights
 
     allocate(comp_factors_table(150))
-    allocate(hash_table_indices(tbl_hash_sz))
+    allocate(hash_table_indices(0:tbl_hash_sz-1)) ! gen_hashkey returns values on [0, tbl_hash_sz-1]
 
     call getfil(filename, locfn, 0)
     call ncd_pio_openfile (ncid, trim(locfn), 0)
@@ -168,7 +167,7 @@ contains
 
     call pio_closefile(ncid)
 
-    deallocate( comp_factors, comp_names, comp_molecwghts )
+    deallocate( comp_factors, comp_molecwghts )
 
   endsubroutine fire_emis_factors_init
 !-----------------------------------------------------------------------
@@ -181,17 +180,71 @@ contains
   subroutine bld_hash_table_indices( names )
     character(len=*),intent(in) :: names(:)
 
-    integer :: n, i, hashkey
+    integer :: n, i, hashkey, nprobe
 
     hash_table_indices(:) = 0
 
     n = size(names)
     do i=1,n
+       ! Resolve hash collisions by linear probing to the next free slot
        hashkey = gen_hashkey(names(i))
+       nprobe = 0
+       do while (hash_table_indices(hashkey) /= 0)
+          if (names_match(names(hash_table_indices(hashkey)), names(i))) then
+             call endrun('FireEmis factors file has duplicate compound name: '//trim(names(i)))
+          end if
+          nprobe = nprobe + 1
+          if (nprobe >= tbl_hash_sz) then
+             call endrun('FireEmis hash table is full')
+          end if
+          hashkey = iand(hashkey+1, tbl_hash_sz-1)
+       end do
        hash_table_indices(hashkey) = i
     enddo
 
   endsubroutine bld_hash_table_indices
+
+  !-----------------------------------------------------------------------
+  !-----------------------------------------------------------------------
+  integer function get_table_index( name )
+    ! Return the index in comp_names / comp_factors_table of compound name,
+    ! or 0 if it is not found. Follows the linear probing used in
+    ! bld_hash_table_indices and checks the stored name, so that compounds
+    ! with colliding hash keys are distinguished.
+    character(len=*), intent(in) :: name
+
+    integer :: hashkey, ndx, nprobe
+
+    get_table_index = 0
+    hashkey = gen_hashkey(name)
+    do nprobe = 1, tbl_hash_sz
+       ndx = hash_table_indices(hashkey)
+       if (ndx == 0) return
+       if (names_match(comp_names(ndx), name)) then
+          get_table_index = ndx
+          return
+       end if
+       hashkey = iand(hashkey+1, tbl_hash_sz-1)
+    end do
+
+  end function get_table_index
+
+  !-----------------------------------------------------------------------
+  !-----------------------------------------------------------------------
+  logical function names_match( name1, name2 )
+    ! Compare two compound names, ignoring trailing blanks and anything
+    ! after a null character (netCDF char padding)
+    character(len=*), intent(in) :: name1, name2
+
+    integer :: n1, n2
+
+    n1 = index(name1, achar(0)) - 1
+    if (n1 < 0) n1 = len(name1)
+    n2 = index(name2, achar(0)) - 1
+    if (n2 < 0) n2 = len(name2)
+    names_match = (trim(name1(1:n1)) == trim(name2(1:n2)))
+
+  end function names_match
 
   !-----------------------------------------------------------------------
   !-----------------------------------------------------------------------
@@ -200,15 +253,14 @@ contains
     real(r8), intent(in) :: data(:)
     real(r8), intent(in) :: molec_wght
 
-    integer :: hashkey, ndx
+    integer :: ndx
     integer :: nfactors
 
-    hashkey = gen_hashkey(name)
     nfactors = size(data)
-    ndx = hash_table_indices(hashkey)
+    ndx = get_table_index(name)
 
     if(ndx < 1) then
-       call endrun('ndx out of bounds '//name)
+       call endrun('FireEmis compound not found in hash table: '//trim(name))
     endif
 
     allocate (comp_factors_table(ndx)%eff(nfactors))
