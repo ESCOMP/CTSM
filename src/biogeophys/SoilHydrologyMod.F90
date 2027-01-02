@@ -217,8 +217,8 @@ contains
     !
     ! !ARGUMENTS:
     type(bounds_type)      , intent(in)    :: bounds    
-    integer                , intent(in)    :: num_hydrologyc           ! number of column non-lake points in pft filter
-    integer                , intent(in)    :: filter_hydrologyc(:)     ! patch filter for non-lake points
+    integer                , intent(in)    :: num_hydrologyc           ! number of column soil points in column filter
+    integer                , intent(in)    :: filter_hydrologyc(:)     ! column filter for soil points
     type(waterstatebulk_type)  , intent(inout)    :: waterstatebulk_inst
     type(waterdiagnosticbulk_type), intent(in)    :: waterdiagnosticbulk_inst
     type(waterfluxbulk_type)   , intent(inout) :: waterfluxbulk_inst
@@ -451,7 +451,6 @@ contains
           qflx_rain_plus_snomelt  =>    waterfluxbulk_inst%qflx_rain_plus_snomelt_col , & ! Input:  [real(r8) (:)]  rain plus snow melt falling on the soil (mm/s)
           qflx_snow_h2osfc        =>    waterfluxbulk_inst%qflx_snow_h2osfc_col       , & ! Input:  [real(r8) (:)]  snow falling on surface water (mm/s)
           qflx_floodc             =>    waterfluxbulk_inst%qflx_floodc_col            , & ! Input:  [real(r8) (:)]  column flux of flood water from RTM
-          qflx_ev_soil            =>    waterfluxbulk_inst%qflx_ev_soil_col           , & ! Input:  [real(r8) (:)]  evaporation flux from soil (W/m**2) [+ to atm]
           qflx_liqdew_to_soil    => waterfluxbulk_inst%qflx_liqdew_to_soil_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
           qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
           qflx_ev_h2osfc          =>    waterfluxbulk_inst%qflx_ev_h2osfc_col         , & ! Input:  [real(r8) (:)]  evaporation flux from h2osfc (W/m**2) [+ to atm]
@@ -2763,21 +2762,17 @@ contains
    !-----------------------------------------------------------------------
    subroutine ApplyFrostAndSublimation(bounds, &
         num_hydrologyc, filter_hydrologyc, &
-        soilhydrology_inst, soilstate_inst, &
-        waterstatebulk_inst, waterdiagnosticbulk_inst, waterfluxbulk_inst) 
+        soilhydrology_inst, waterstatebulk_inst, &
+        waterdiagnosticbulk_inst, waterfluxbulk_inst)
      !
      ! !DESCRIPTION:
      ! Apply frost and sublimation fluxes.
-     !
-     ! !USES:
-     use column_varcon    , only : icol_roof, icol_road_imperv
      !
      ! !ARGUMENTS:
      type(bounds_type)        , intent(in)    :: bounds  
      integer                  , intent(in)    :: num_hydrologyc       ! number of column soil points in column filter
      integer                  , intent(in)    :: filter_hydrologyc(:) ! column filter for soil points
      type(soilhydrology_type) , intent(inout) :: soilhydrology_inst
-     type(soilstate_type)     , intent(in)    :: soilstate_inst
      type(waterstatebulk_type)    , intent(inout) :: waterstatebulk_inst
      type(waterdiagnosticbulk_type)    , intent(inout) :: waterdiagnosticbulk_inst
      type(waterfluxbulk_type)     , intent(inout) :: waterfluxbulk_inst

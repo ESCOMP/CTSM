@@ -336,8 +336,8 @@ contains
            b_waterstate_inst, soilhydrology_inst, b_waterflux_inst)
 
       call ApplyFrostAndSublimation(bounds, num_hydrologyc, filter_hydrologyc, &
-           soilhydrology_inst, soilstate_inst, &
-           b_waterstate_inst, b_waterdiagnostic_inst, b_waterflux_inst)
+           soilhydrology_inst, b_waterstate_inst, &
+           b_waterdiagnostic_inst, b_waterflux_inst)
 
       call Compute_EffecRootFrac_And_VertTranSink(bounds, num_hydrologyc, &
            filter_hydrologyc, soilstate_inst, canopystate_inst, b_waterflux_inst, energyflux_inst)

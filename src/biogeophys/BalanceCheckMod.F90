@@ -536,10 +536,10 @@ contains
           qflx_ice_runoff_grc     =>    waterlnd2atm_inst%qflx_rofice_grc       , & ! Input:  [real(r8) (:)   ] grid cell-level solid runoff from snow capping and from excess ice in soil (mm H2O /s)
           qflx_sl_top_soil        =>    waterflux_inst%qflx_sl_top_soil_col     , & ! Input:  [real(r8) (:)   ]  liquid water + ice from layer above soil to top soil layer or sent to qflx_qrgwl (mm H2O/s)
 
-          qflx_liqevap_from_soil   => waterflux_inst%qflx_liqevap_from_soil_col , & ! col rate of liquid water evaporated from top soil layer (mm H2O/s) [+]    
-          qflx_liqdew_to_soil      => waterflux_inst%qflx_liqdew_to_soil_col    , & ! col rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
-          qflx_solidevap_from_soil   => waterflux_inst%qflx_solidevap_from_soil_col , & ! col rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
-          qflx_soliddew_to_soil      => waterflux_inst%qflx_soliddew_to_soil_col    , & ! col rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
+          qflx_liqevap_from_soil   => waterflux_inst%qflx_liqevap_from_soil_col , & ! col rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]    
+          qflx_liqdew_to_soil      => waterflux_inst%qflx_liqdew_to_soil_col    , & ! col rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
+          qflx_solidevap_from_soil   => waterflux_inst%qflx_solidevap_from_soil_col , & ! col rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
+          qflx_soliddew_to_soil      => waterflux_inst%qflx_soliddew_to_soil_col    , & ! col rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]
           qflx_evap_soi           => waterflux_inst%qflx_evap_soi_col     , & ! Output: [real(r8) (:)   ]  soil evaporation (mm H2O/s) (+ = to atm)
           qflx_evap_veg           => waterflux_inst%qflx_evap_veg_col     , & ! Output: [real(r8) (:)   ]  vegetation evaporation (mm H2O/s) (+ = to atm)
           qflx_tran_veg           => waterflux_inst%qflx_tran_veg_col      , & ! Input:  [real(r8) (:)   ]  vegetation transpiration (mm H2O/s) (+ = to atm)
@@ -632,13 +632,13 @@ contains
               write(iulog,*)'frac_h2osfc               = ',frac_h2osfc(indexc)
 
               write(iulog,*)'liqevap_from_soil         = ',qflx_liqevap_from_soil(indexc)*dtime
-              write(iulog,*)'liqdew_from_soil          = ',qflx_liqdew_to_soil(indexc)*dtime
+              write(iulog,*)'liqdew_to_soil            = ',qflx_liqdew_to_soil(indexc)*dtime
               write(iulog,*)'solidevap_from_soil       = ',qflx_solidevap_from_soil(indexc)*dtime
-              write(iulog,*)'soliddew_from_soil        = ',qflx_soliddew_to_soil(indexc)*dtime
+              write(iulog,*)'soliddew_to_soil          = ',qflx_soliddew_to_soil(indexc)*dtime
               write(iulog,*)'liqevap_from_snow         = ',qflx_liqevap_from_snow(indexc)*dtime
-              write(iulog,*)'liqdew_from_snow          = ',qflx_liqdew_to_snow(indexc)*dtime
+              write(iulog,*)'liqdew_to_snow            = ',qflx_liqdew_to_snow(indexc)*dtime
               write(iulog,*)'solidevap_from_snow       = ',qflx_solidevap_from_snow(indexc)*dtime
-              write(iulog,*)'soliddew_from_snow        = ',qflx_soliddew_to_snow(indexc)*dtime
+              write(iulog,*)'soliddew_to_snow          = ',qflx_soliddew_to_snow(indexc)*dtime
 
               write(iulog,*)'qflx_evap_soi             = ',qflx_evap_soi(indexc)*dtime
               write(iulog,*)'qflx_evap_veg             = ',qflx_evap_veg(indexc)*dtime
@@ -814,9 +814,8 @@ contains
                           + qflx_soliddew_to_snow(c) + qflx_liqdew_to_snow(c) ) &
                           + qflx_h2osfc_to_ice(c)
                    ! add extra frost term for exposed soil fraction (applied in ApplyFrostAndSublimation)
-                   if(col%itype(c) == icol_road_perv .or. lun%itype(l) == istsoil .or. &
-                      lun%itype(l) == istcrop) then
-                      snow_sources(c) = snow_sources(c) + (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c)) * waterflux_inst%qflx_soliddew_to_soil_col(c)
+                   if (col%hydrologically_active(c)) then
+                      snow_sources(c) = snow_sources(c) + (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c)) * qflx_soliddew_to_soil(c)
                    endif
                    snow_sinks(c) = frac_sno_fluxes(c) * (qflx_solidevap_from_snow(c) &
                           + qflx_liqevap_from_snow(c)) + qflx_snwcp_ice(c) + qflx_snwcp_liq(c) &
