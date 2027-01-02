@@ -24,6 +24,7 @@ Module HydrologyNoDrainageMod
   use SnowHydrologyMod     , only : SnowCompaction, CombineSnowLayers, DivideSnowLayers, SnowCapping
   use SnowHydrologyMod     , only : SnowWater, ZeroEmptySnowLayers, BuildSnowFilter 
   use SnowCoverFractionBaseMod , only : snow_cover_fraction_base_type
+  use SoilHydrologyMod      , only : AdjustNegativeSoilMoistureEvaporation
   use WaterType , only : water_type
   use Wateratm2lndBulkType, only : wateratm2lndbulk_type
   use WaterFluxBulkType     , only : waterfluxbulk_type
@@ -164,7 +165,7 @@ contains
     use SoilHydrologyMod     , only : Infiltration, TotalSurfaceRunoff
     use SoilHydrologyMod     , only : UpdateUrbanPonding
     use SoilHydrologyMod     , only : WaterTable, PerchedWaterTable
-    use SoilHydrologyMod     , only : ThetaBasedWaterTable, RenewCondensation
+    use SoilHydrologyMod     , only : ThetaBasedWaterTable, ApplyFrostAndSublimation
     use SoilWaterMovementMod , only : SoilWater
     use SoilWaterRetentionCurveMod, only : soil_water_retention_curve_type
     use SoilWaterMovementMod , only : use_aquifer_layer
@@ -187,7 +188,7 @@ contains
     type(hlm_fates_interface_type), intent(inout) :: clm_fates
     type(atm2lnd_type)       , intent(in)    :: atm2lnd_inst
     type(soilstate_type)     , intent(inout) :: soilstate_inst
-    type(energyflux_type)    , intent(in)    :: energyflux_inst
+    type(energyflux_type)    , intent(inout) :: energyflux_inst
     type(temperature_type)   , intent(inout) :: temperature_inst
     type(water_type)         , intent(inout) :: water_inst
     type(aerosol_type)       , intent(inout) :: aerosol_inst
@@ -334,6 +335,10 @@ contains
       call UpdateUrbanPonding(bounds, num_urbanc, filter_urbanc, &
            b_waterstate_inst, soilhydrology_inst, b_waterflux_inst)
 
+      call ApplyFrostAndSublimation(bounds, num_hydrologyc, filter_hydrologyc, &
+           soilhydrology_inst, b_waterstate_inst, &
+           b_waterdiagnostic_inst, b_waterflux_inst)
+
       call Compute_EffecRootFrac_And_VertTranSink(bounds, num_hydrologyc, &
            filter_hydrologyc, soilstate_inst, canopystate_inst, b_waterflux_inst, energyflux_inst)
       
@@ -345,6 +350,11 @@ contains
            soilhydrology_inst, soilstate_inst, b_waterflux_inst, b_waterstate_inst, temperature_inst, &
            canopystate_inst, energyflux_inst, soil_water_retention_curve)
 
+      call AdjustNegativeSoilMoistureEvaporation (bounds, &
+           num_hydrologyc, filter_hydrologyc, &
+           energyflux_inst, b_waterstate_inst, &
+           b_waterdiagnostic_inst, b_waterflux_inst)   
+      
       if (use_vichydro) then
          ! mapping soilmoist from CLM to VIC layers for runoff calculations
          call CLMVICMap(bounds, num_hydrologyc, filter_hydrologyc, &
@@ -366,11 +376,6 @@ contains
               b_waterstate_inst, b_waterflux_inst) 
 
       end if
-
-      call RenewCondensation(bounds, num_hydrologyc, filter_hydrologyc, &
-           num_urbanc, filter_urbanc,&
-           soilhydrology_inst, soilstate_inst, &
-           b_waterstate_inst, b_waterdiagnostic_inst, b_waterflux_inst)
 
       ! BUG(wjs, 2019-09-16, ESCOMP/ctsm#762) This is needed so that we can test the
       ! tracerization of the following snow stuff without having tracerized everything

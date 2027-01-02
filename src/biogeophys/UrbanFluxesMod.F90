@@ -773,7 +773,7 @@ contains
          else if (ctype(c) == icol_road_perv) then
             ! Evaporation assigned to soil term if dew or snow
             ! or if no liquid water available in soil column
-            if (dqh(l) > 0._r8 .or. frac_sno_albedo(c) > 0._r8 .or. soilalpha_u(c) <= 0._r8) then
+            if (dqh(l) > 0._r8 .or. snl(c) < 0 .or. soilalpha_u(c) <= 0._r8) then
                qflx_evap_soi(p) = -forc_rho(g)*wtuq_road_perv_unscl(l)*dqh(l)
                qflx_tran_veg(p) = 0._r8
                ! Otherwise, evaporation assigned to transpiration term

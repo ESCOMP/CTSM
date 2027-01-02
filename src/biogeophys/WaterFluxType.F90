@@ -38,8 +38,6 @@ module WaterFluxType
      real(r8), pointer :: qflx_liq_grnd_col        (:)   ! col liquid (rain+irrigation) on ground after interception (mm H2O/s) [+]
      real(r8), pointer :: qflx_snow_grnd_col       (:)   ! col snow on ground after interception (mm H2O/s) [+]
      real(r8), pointer :: qflx_rain_plus_snomelt_col(:)  ! col rain plus snow melt falling on the soil (mm/s)
-     real(r8), pointer :: qflx_solidevap_from_top_layer_patch(:) ! patch rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_solidevap_from_top_layer_col(:)   ! col rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
      real(r8), pointer :: qflx_evap_soi_patch      (:)   ! patch soil evaporation (mm H2O/s) (+ = to atm)
      real(r8), pointer :: qflx_evap_soi_col        (:)   ! col soil evaporation (mm H2O/s) (+ = to atm)
      real(r8), pointer :: qflx_evap_veg_patch      (:)   ! patch vegetation evaporation (mm H2O/s) (+ = to atm)
@@ -48,8 +46,6 @@ module WaterFluxType
      real(r8), pointer :: qflx_evap_can_col        (:)   ! col evaporation from leaves and stems (mm H2O/s) (+ = to atm)
      real(r8), pointer :: qflx_evap_tot_patch      (:)   ! patch pft_qflx_evap_soi + pft_qflx_evap_veg + qflx_tran_veg
      real(r8), pointer :: qflx_evap_tot_col        (:)   ! col col_qflx_evap_soi + col_qflx_evap_veg + qflx_tran_veg
-     real(r8), pointer :: qflx_liqevap_from_top_layer_patch(:) ! patch rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
-     real(r8), pointer :: qflx_liqevap_from_top_layer_col(:)   ! col rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
      real(r8), pointer :: qflx_condensate_from_ac_col(:) ! col condensate due to dehumidification from air-conditioning (mm H2O/S) [+]
      real(r8), pointer :: qflx_condensate_from_ac_lun(:) ! lun condensate due to dehumidification from air-conditioning (mm H2O/S) [+]
   
@@ -66,10 +62,23 @@ module WaterFluxType
 
      real(r8), pointer :: qflx_tran_veg_patch      (:)   ! patch vegetation transpiration (mm H2O/s) (+ = to atm)
      real(r8), pointer :: qflx_tran_veg_col        (:)   ! col vegetation transpiration (mm H2O/s) (+ = to atm)
-     real(r8), pointer :: qflx_soliddew_to_top_layer_patch(:) ! patch rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_soliddew_to_top_layer_col(:)   ! col rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
-     real(r8), pointer :: qflx_liqdew_to_top_layer_patch(:)   ! patch rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_liqdew_to_top_layer_col(:)     ! col rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
+
+    real(r8), pointer :: qflx_liqdew_to_snow_patch(:)   ! patch rate of liquid water deposited on top snow layer (dew) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_liqdew_to_snow_col(:)     ! col rate of liquid water deposited on top snow layer (dew) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_solidevap_from_snow_patch(:) ! patch rate of ice evaporated from top snow layer (sublimation) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_solidevap_from_snow_col(:)   ! col rate of ice evaporated from top snow layer (sublimation) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_liqevap_from_snow_patch(:) ! patch rate of liquid water evaporated from top snow layer (mm H2O/s) [+]
+     real(r8), pointer :: qflx_liqevap_from_snow_col(:)   ! col rate of liquid water evaporated from top snow layer (mm H2O/s) [+]     
+     real(r8), pointer :: qflx_soliddew_to_snow_patch(:) ! patch rate of solid water deposited on top snow layer (frost) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_soliddew_to_snow_col(:)   ! col rate of solid water deposited on top snow layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
+     real(r8), pointer :: qflx_liqdew_to_soil_patch(:)   ! patch rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_liqdew_to_soil_col(:)     ! col rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_solidevap_from_soil_patch(:) ! patch rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_solidevap_from_soil_col(:)   ! col rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_liqevap_from_soil_patch(:) ! patch rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
+     real(r8), pointer :: qflx_liqevap_from_soil_col(:)   ! col rate of liquid water evaporated from top soil layer (mm H2O/s) [+]     
+     real(r8), pointer :: qflx_soliddew_to_soil_patch(:) ! patch rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_soliddew_to_soil_col(:)   ! col rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
 
      real(r8), pointer :: qflx_infl_col            (:)   ! col infiltration (mm H2O /s)
      real(r8), pointer :: qflx_surf_col            (:)   ! col total surface runoff (mm H2O /s)
@@ -176,17 +185,7 @@ contains
     call AllocateVar1d(var = this%qflx_snow_unload_patch, name = 'qflx_snow_unload_patch', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_patch)
-    call AllocateVar1d(var = this%qflx_solidevap_from_top_layer_patch, name = 'qflx_solidevap_from_top_layer_patch', &
-         container = tracer_vars, &
-         bounds = bounds, subgrid_level = subgrid_level_patch, &
-         ival = 0.0_r8)
     call AllocateVar1d(var = this%qflx_tran_veg_patch, name = 'qflx_tran_veg_patch', &
-         container = tracer_vars, &
-         bounds = bounds, subgrid_level = subgrid_level_patch)
-    call AllocateVar1d(var = this%qflx_liqdew_to_top_layer_patch, name = 'qflx_liqdew_to_top_layer_patch', &
-         container = tracer_vars, &
-         bounds = bounds, subgrid_level = subgrid_level_patch)
-    call AllocateVar1d(var = this%qflx_soliddew_to_top_layer_patch, name = 'qflx_soliddew_to_top_layer_patch', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_patch)
 
@@ -199,10 +198,6 @@ contains
     call AllocateVar1d(var = this%qflx_rain_plus_snomelt_col, name = 'qflx_rain_plus_snomelt_col', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_column)
-    call AllocateVar1d(var = this%qflx_solidevap_from_top_layer_col, name = 'qflx_solidevap_from_top_layer_col', &
-         container = tracer_vars, &
-         bounds = bounds, subgrid_level = subgrid_level_column, &
-         ival = 0.0_r8)
     call AllocateVar1d(var = this%qflx_snwcp_liq_col, name = 'qflx_snwcp_liq_col', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_column)
@@ -242,13 +237,57 @@ contains
     call AllocateVar1d(var = this%qflx_evap_tot_col, name = 'qflx_evap_tot_col', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_column)
-    call AllocateVar1d(var = this%qflx_liqevap_from_top_layer_col, name = 'qflx_liqevap_from_top_layer_col', &
+    call AllocateVar1d(var = this%qflx_liqdew_to_snow_patch, name = 'qflx_liqdew_to_snow_patch', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_patch)
+    call AllocateVar1d(var = this%qflx_soliddew_to_snow_patch, name = 'qflx_soliddew_to_snow_patch', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_patch)
+    call AllocateVar1d(var = this%qflx_solidevap_from_snow_patch, name = 'qflx_solidevap_from_snow_patch', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_patch, &
+         ival = 0.0_r8)
+    call AllocateVar1d(var = this%qflx_liqevap_from_snow_patch, name = 'qflx_liqevap_from_snow_patch', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_patch)
+    call AllocateVar1d(var = this%qflx_solidevap_from_snow_col, name = 'qflx_solidevap_from_snow_col', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_column, &
+         ival = 0.0_r8)
+    call AllocateVar1d(var = this%qflx_liqevap_from_snow_col, name = 'qflx_liqevap_from_snow_col', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_column)
-    call AllocateVar1d(var = this%qflx_liqdew_to_top_layer_col, name = 'qflx_liqdew_to_top_layer_col', &
+    call AllocateVar1d(var = this%qflx_liqdew_to_snow_col, name = 'qflx_liqdew_to_snow_col', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_column)
-    call AllocateVar1d(var = this%qflx_soliddew_to_top_layer_col, name = 'qflx_soliddew_to_top_layer_col', &
+    call AllocateVar1d(var = this%qflx_soliddew_to_snow_col, name = 'qflx_soliddew_to_snow_col', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_column)
+    
+    call AllocateVar1d(var = this%qflx_liqdew_to_soil_patch, name = 'qflx_liqdew_to_soil_patch', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_patch)
+    call AllocateVar1d(var = this%qflx_soliddew_to_soil_patch, name = 'qflx_soliddew_to_soil_patch', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_patch)
+    call AllocateVar1d(var = this%qflx_solidevap_from_soil_patch, name = 'qflx_solidevap_from_soil_patch', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_patch, &
+         ival = 0.0_r8)
+    call AllocateVar1d(var = this%qflx_liqevap_from_soil_patch, name = 'qflx_liqevap_from_soil_patch', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_patch)
+    call AllocateVar1d(var = this%qflx_solidevap_from_soil_col, name = 'qflx_solidevap_from_soil_col', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_column, &
+         ival = 0.0_r8)
+    call AllocateVar1d(var = this%qflx_liqevap_from_soil_col, name = 'qflx_liqevap_from_soil_col', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_column)
+    call AllocateVar1d(var = this%qflx_liqdew_to_soil_col, name = 'qflx_liqdew_to_soil_col', &
+         container = tracer_vars, &
+         bounds = bounds, subgrid_level = subgrid_level_column)
+    call AllocateVar1d(var = this%qflx_soliddew_to_soil_col, name = 'qflx_soliddew_to_soil_col', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_column)
     call AllocateVar1d(var = this%qflx_evap_veg_patch, name = 'qflx_evap_veg_patch', &
@@ -261,9 +300,6 @@ contains
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_patch)
     call AllocateVar1d(var = this%qflx_evap_tot_patch, name = 'qflx_evap_tot_patch', &
-         container = tracer_vars, &
-         bounds = bounds, subgrid_level = subgrid_level_patch)
-    call AllocateVar1d(var = this%qflx_liqevap_from_top_layer_patch, name = 'qflx_liqevap_from_top_layer_patch', &
          container = tracer_vars, &
          bounds = bounds, subgrid_level = subgrid_level_patch)
     ! The following two vars are initialized as 0.0_r8 rather than spval 
@@ -745,14 +781,6 @@ contains
          long_name=this%info%lname('snow on ground after interception'), &
          ptr_col=this%qflx_snow_grnd_col, default='inactive', c2l_scale_type='urbanf')
 
-    this%qflx_liqevap_from_top_layer_patch(begp:endp) = spval
-    call hist_addfld1d ( &
-         fname=this%info%fname('QFLX_LIQEVAP_FROM_TOP_LAYER'), &
-         units='mm H2O/s', &
-         avgflag='A', &
-         long_name=this%info%lname('rate of liquid water evaporated from top soil or snow layer'), &
-         ptr_patch=this%qflx_liqevap_from_top_layer_patch, c2l_scale_type='urbanf')
-
     this%qflx_evap_veg_patch(begp:endp) = spval
     call hist_addfld1d ( &
          fname=this%info%fname('QFLX_EVAP_VEG'), &
@@ -769,38 +797,87 @@ contains
          long_name=this%info%lname('qflx_evap_soi + qflx_evap_can + qflx_tran_veg'), &
          ptr_patch=this%qflx_evap_tot_patch, c2l_scale_type='urbanf')
 
-    this%qflx_liqdew_to_top_layer_patch(begp:endp) = spval
+    this%qflx_liqevap_from_snow_patch(begp:endp) = spval
     call hist_addfld1d ( &
-         fname=this%info%fname('QFLX_LIQDEW_TO_TOP_LAYER'), &
+         fname=this%info%fname('QFLX_LIQEVAP_FROM_SNOW'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of liquid water deposited on top soil or snow layer (dew)'), &
-         ptr_patch=this%qflx_liqdew_to_top_layer_patch, c2l_scale_type='urbanf')
+         long_name=this%info%lname('rate of liquid water evaporated from top snow layer'), &
+         ptr_patch=this%qflx_liqevap_from_snow_patch, c2l_scale_type='urbanf')
 
-    this%qflx_solidevap_from_top_layer_patch(begp:endp) = spval
+    this%qflx_liqdew_to_snow_patch(begp:endp) = spval
     call hist_addfld1d ( &
-         fname=this%info%fname('QFLX_SOLIDEVAP_FROM_TOP_LAYER'), &
+         fname=this%info%fname('QFLX_LIQDEW_TO_SNOW'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of ice evaporated from top soil or snow layer (sublimation) (also includes bare ice sublimation from glacier columns)'), &
-         ptr_patch=this%qflx_solidevap_from_top_layer_patch, c2l_scale_type='urbanf')
+         long_name=this%info%lname('rate of liquid water deposited on top snow layer (dew)'), &
+         ptr_patch=this%qflx_liqdew_to_snow_patch, c2l_scale_type='urbanf')
+
+    this%qflx_solidevap_from_snow_patch(begp:endp) = spval
+    call hist_addfld1d ( &
+         fname=this%info%fname('QFLX_SOLIDEVAP_FROM_SNOW'), &
+         units='mm H2O/s', &
+         avgflag='A', &
+         long_name=this%info%lname('rate of ice evaporated from top snow layer (sublimation) (also includes bare ice sublimation from glacier columns)'), &
+         ptr_patch=this%qflx_solidevap_from_snow_patch, c2l_scale_type='urbanf')
+
+    this%qflx_soliddew_to_snow_patch(begp:endp) = spval
+    call hist_addfld1d ( &
+         fname=this%info%fname('QFLX_SOLIDDEW_TO_SNOW'), &
+         units='mm H2O/s', &
+         avgflag='A', &
+         long_name=this%info%lname('rate of solid water deposited on top snow layer (frost)'), &
+         ptr_patch=this%qflx_soliddew_to_snow_patch, c2l_scale_type='urbanf')
 
     call hist_addfld1d ( &
-         fname=this%info%fname('QFLX_SOLIDEVAP_FROM_TOP_LAYER_ICE'), &
+         fname=this%info%fname('QFLX_SOLIDEVAP_FROM_SNOW_ICE'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of ice evaporated from top soil or snow layer (sublimation) (also includes bare ice sublimation from glacier columns) '// &
+         long_name=this%info%lname('rate of ice evaporated from top snow layer (sublimation) (also includes bare ice sublimation from glacier columns) '// &
          '(ice landunits only)'), &
-         ptr_patch=this%qflx_solidevap_from_top_layer_patch, c2l_scale_type='urbanf', l2g_scale_type='ice', &
+         ptr_patch=this%qflx_solidevap_from_snow_patch, c2l_scale_type='urbanf', l2g_scale_type='ice', &
          default='inactive')
 
-    this%qflx_soliddew_to_top_layer_patch(begp:endp) = spval
+    this%qflx_liqevap_from_soil_patch(begp:endp) = spval
     call hist_addfld1d ( &
-         fname=this%info%fname('QFLX_SOLIDDEW_TO_TOP_LAYER'), &
+         fname=this%info%fname('QFLX_LIQEVAP_FROM_SOIL'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of solid water deposited on top soil or snow layer (frost)'), &
-         ptr_patch=this%qflx_soliddew_to_top_layer_patch, c2l_scale_type='urbanf')
+         long_name=this%info%lname('rate of liquid water evaporated from top soil layer'), &
+         ptr_patch=this%qflx_liqevap_from_soil_patch, c2l_scale_type='urbanf')
+
+    this%qflx_liqdew_to_soil_patch(begp:endp) = spval
+    call hist_addfld1d ( &
+         fname=this%info%fname('QFLX_LIQDEW_TO_SOIL'), &
+         units='mm H2O/s', &
+         avgflag='A', &
+         long_name=this%info%lname('rate of liquid water deposited on top soil layer (dew)'), &
+         ptr_patch=this%qflx_liqdew_to_soil_patch, c2l_scale_type='urbanf')
+
+    this%qflx_solidevap_from_soil_patch(begp:endp) = spval
+    call hist_addfld1d ( &
+         fname=this%info%fname('QFLX_SOLIDEVAP_FROM_SOIL'), &
+         units='mm H2O/s', &
+         avgflag='A', &
+         long_name=this%info%lname('rate of ice evaporated from top soil layer (sublimation) (also includes bare ice sublimation from glacier columns)'), &
+         ptr_patch=this%qflx_solidevap_from_soil_patch, c2l_scale_type='urbanf')
+
+    this%qflx_soliddew_to_soil_patch(begp:endp) = spval
+    call hist_addfld1d ( &
+         fname=this%info%fname('QFLX_SOLIDDEW_TO_SOIL'), &
+         units='mm H2O/s', &
+         avgflag='A', &
+         long_name=this%info%lname('rate of solid water deposited on top soil layer (frost)'), &
+         ptr_patch=this%qflx_soliddew_to_soil_patch, c2l_scale_type='urbanf')
+
+    call hist_addfld1d ( &
+         fname=this%info%fname('QFLX_SOLIDEVAP_FROM_SOIL_ICE'), &
+         units='mm H2O/s', &
+         avgflag='A', &
+         long_name=this%info%lname('rate of ice evaporated from top soil layer (sublimation) (also includes bare ice sublimation from glacier columns) '// &
+         '(ice landunits only)'), &
+         ptr_patch=this%qflx_solidevap_from_soil_patch, c2l_scale_type='urbanf', l2g_scale_type='ice', &
+         default='inactive')
 
     this%qflx_rsub_sat_col(begc:endc) = spval
     call hist_addfld1d ( &
@@ -883,9 +960,14 @@ contains
     this%qflx_liqcanfall_patch(bounds%begp:bounds%endp)       = 0.0_r8
     this%qflx_snow_unload_patch(bounds%begp:bounds%endp)      = 0.0_r8
 
-    this%qflx_liqevap_from_top_layer_patch(bounds%begp:bounds%endp) = 0.0_r8
-    this%qflx_liqdew_to_top_layer_patch(bounds%begp:bounds%endp)    = 0.0_r8
-    this%qflx_soliddew_to_top_layer_patch (bounds%begp:bounds%endp) = 0.0_r8
+    this%qflx_solidevap_from_snow_patch(bounds%begp:bounds%endp) = 0.0_r8
+    this%qflx_liqevap_from_snow_patch(bounds%begp:bounds%endp) = 0.0_r8
+    this%qflx_liqdew_to_snow_patch(bounds%begp:bounds%endp)    = 0.0_r8
+    this%qflx_soliddew_to_snow_patch (bounds%begp:bounds%endp) = 0.0_r8
+    this%qflx_solidevap_from_soil_patch(bounds%begp:bounds%endp) = 0.0_r8
+    this%qflx_liqevap_from_soil_patch(bounds%begp:bounds%endp) = 0.0_r8
+    this%qflx_liqdew_to_soil_patch(bounds%begp:bounds%endp)    = 0.0_r8
+    this%qflx_soliddew_to_soil_patch (bounds%begp:bounds%endp) = 0.0_r8
 
     this%qflx_sfc_irrig_col (bounds%begc:bounds%endc)         = 0.0_r8
     this%qflx_gw_uncon_irrig_col (bounds%begc:bounds%endc)    = 0.0_r8
@@ -894,9 +976,16 @@ contains
     this%qflx_irrig_drip_patch (bounds%begp:bounds%endp)      = 0.0_r8
     this%qflx_irrig_sprinkler_patch (bounds%begp:bounds%endp) = 0.0_r8
     
-    this%qflx_liqevap_from_top_layer_col(bounds%begc:bounds%endc) = 0.0_r8
-    this%qflx_liqdew_to_top_layer_col(bounds%begc:bounds%endc)    = 0.0_r8
-    this%qflx_soliddew_to_top_layer_col (bounds%begc:bounds%endc) = 0.0_r8
+    this%qflx_solidevap_from_snow_col(bounds%begc:bounds%endc) = 0.0_r8
+    this%qflx_liqevap_from_snow_col(bounds%begc:bounds%endc) = 0.0_r8
+    this%qflx_liqdew_to_snow_col(bounds%begc:bounds%endc)    = 0.0_r8
+    this%qflx_soliddew_to_snow_col (bounds%begc:bounds%endc) = 0.0_r8
+
+    this%qflx_solidevap_from_soil_col(bounds%begc:bounds%endc) = 0.0_r8
+    this%qflx_liqevap_from_soil_col(bounds%begc:bounds%endc) = 0.0_r8
+    this%qflx_liqdew_to_soil_col(bounds%begc:bounds%endc)    = 0.0_r8
+    this%qflx_soliddew_to_soil_col (bounds%begc:bounds%endc) = 0.0_r8
+
     this%qflx_snow_drain_col(bounds%begc:bounds%endc)  = 0._r8
 
     ! This variable only gets set in the hydrology filter; need to initialize it to 0 for

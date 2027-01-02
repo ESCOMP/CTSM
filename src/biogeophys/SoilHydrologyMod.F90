@@ -41,6 +41,7 @@ module SoilHydrologyMod
   save
   !
   ! !PUBLIC MEMBER FUNCTIONS:
+  public :: AdjustNegativeSoilMoistureEvaporation ! Adjust evaporation when top soil layer becomes negative
   public :: SetSoilWaterFractions ! Set diagnostic variables related to the fraction of water and ice in each layer
   public :: SetFloodc            ! Apply gridcell flood water flux to non-lake columns
   public :: SetQflxInputs        ! Set the flux of water into the soil from the top
@@ -54,7 +55,7 @@ module SoilHydrologyMod
   public :: PerchedLateralFlow   ! Calculate lateral flow from perched saturated zone
   public :: ThetaBasedWaterTable ! Calculate water table from soil moisture state
   public :: SubsurfaceLateralFlow ! Calculate subsurface lateral flow from saturated zone
-  public :: RenewCondensation    ! Misc. corrections
+  public :: ApplyFrostAndSublimation    ! Apply frost and sublimation fluxes
   public :: CalcIrrigWithdrawals ! Calculate irrigation withdrawals from groundwater by layer
   public :: WithdrawGroundwaterIrrigation   ! Remove groundwater irrigation from unconfined and confined aquifers
   public :: readParams
@@ -200,6 +201,130 @@ contains
   end subroutine readParams
   
   !-----------------------------------------------------------------------
+  subroutine AdjustNegativeSoilMoistureEvaporation (bounds, &
+       num_hydrologyc, filter_hydrologyc, &
+       energyflux_inst, &
+       waterstatebulk_inst, waterdiagnosticbulk_inst, waterfluxbulk_inst)
+    
+    !
+    ! !DESCRIPTION: 
+    ! Adjust evaporation when top soil layer becomes negative
+    !
+    ! !USES:
+    use clm_time_manager , only : get_step_size_real
+    use clm_varcon       , only : hvap, watmin
+    use subgridAveMod    , only : p2c
+    !
+    ! !ARGUMENTS:
+    type(bounds_type)      , intent(in)    :: bounds    
+    integer                , intent(in)    :: num_hydrologyc           ! number of column soil points in column filter
+    integer                , intent(in)    :: filter_hydrologyc(:)     ! column filter for soil points
+    type(waterstatebulk_type)  , intent(inout)    :: waterstatebulk_inst
+    type(waterdiagnosticbulk_type), intent(in)    :: waterdiagnosticbulk_inst
+    type(waterfluxbulk_type)   , intent(inout) :: waterfluxbulk_inst
+    type(energyflux_type)      , intent(inout) :: energyflux_inst
+    !
+    ! !LOCAL VARIABLES:
+    integer  :: p,c,fc
+    real(r8) :: dtime                                              ! land model time step (sec)
+    integer  :: filter_modc(bounds%endc-bounds%begc+1)             ! local filter
+    integer  :: num_modc                                           ! number of values in local filter
+    real(r8) :: soil_fraction                                      ! fraction of top soil layer exposed to atmosphere (unitless)
+    real(r8) :: new_soil_liquid                                    ! target value of top layer liquid soil moisture (kg/m2)
+    real(r8) :: old_soil_liquid                                    ! original value of top layer liquid soil moisture (kg/m2)
+    real(r8) :: flux_adjustment                                    ! flux representing adjustment from old to new soil moisture values (kg/m2/s)
+    !-----------------------------------------------------------------------
+
+    associate(                                                                &
+         frac_sno_fluxes         => waterdiagnosticbulk_inst%frac_sno_fluxes_col        , & ! Input:  [real(r8) (:)   ]  eff. fraction of ground covered by snow (0 to 1)
+         frac_h2osfc             => waterdiagnosticbulk_inst%frac_h2osfc_col         , & ! Input:  [real(r8) (:)   ]  fraction of ground covered by surface water (0 to 1)
+         h2osoi_ice              => waterstatebulk_inst%h2osoi_ice_col          , & ! Input:  [real(r8) (:,:) ]  ice lens (kg/m2) (new)                
+         h2osoi_liq              => waterstatebulk_inst%h2osoi_liq_col          , & ! Input:  [real(r8) (:,:) ]  liquid water (kg/m2) (new)            
+
+         htvp                    => energyflux_inst%htvp_col                , & ! Input:  [real(r8) (:)   ]  latent heat of vapor of water (or sublimation) [j/kg]
+         
+         qflx_liqevap_from_soil  => waterfluxbulk_inst%qflx_liqevap_from_soil_patch  , & ! In/Out: [real(r8) (:)   ]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
+         qflx_ev_soil            => waterfluxbulk_inst%qflx_ev_soil_patch            , & ! In/Out: [real(r8) (:)   ]  evaporation flux from soil (mm H2O/s) [+ to atm]
+         qflx_evap_soi           => waterfluxbulk_inst%qflx_evap_soi_patch           , & ! Output: [real(r8) (:)   ]  soil evaporation (mm H2O/s) (+ = to atm)
+         qflx_evap_tot           => waterfluxbulk_inst%qflx_evap_tot_patch           , & ! Output: [real(r8) (:)   ]  qflx_evap_soi + qflx_evap_can + qflx_tran_veg
+
+         eflx_sh_soil            => energyflux_inst%eflx_sh_soil_patch      , & ! Input:  [real(r8) (:)   ]  sensible heat flux from soil (W/m**2) [+ to atm]
+         eflx_sh_grnd            => energyflux_inst%eflx_sh_grnd_patch      , & ! Output: [real(r8) (:)   ]  sensible heat flux from ground (W/m**2) [+ to atm]
+         eflx_sh_tot             => energyflux_inst%eflx_sh_tot_patch       , & ! Output: [real(r8) (:)   ]  total sensible heat flux (W/m**2) [+ to atm]
+         eflx_lh_tot             => energyflux_inst%eflx_lh_tot_patch       , & ! Output: [real(r8) (:)   ]  total latent heat flux (W/m**2)  [+ to atm]
+         eflx_lh_grnd            => energyflux_inst%eflx_lh_grnd_patch       & ! Output: [real(r8) (:)   ]  ground evaporation heat flux (W/m**2) [+ to atm]
+         )
+
+      ! Get step size
+
+      dtime = get_step_size_real()
+
+      ! initialize local filter counter
+      num_modc = 0
+
+      do fc = 1,num_hydrologyc
+         c = filter_hydrologyc(fc)
+         ! modify evaporation if h2osoi_liq(c,1) is below threshold
+         if(h2osoi_liq(c,1) < watmin) then
+            
+            if (col%snl(c) < 0) then
+               soil_fraction = (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c))
+            else
+               soil_fraction = (1._r8 - frac_h2osfc(c))
+            endif
+            
+            if (soil_fraction > 0._r8) then
+               ! update local filter
+               num_modc = num_modc + 1
+               filter_modc(num_modc) = c
+
+               new_soil_liquid = watmin
+               old_soil_liquid = h2osoi_liq(c,1)               
+               flux_adjustment = (new_soil_liquid - old_soil_liquid)/dtime
+               h2osoi_liq(c,1) = watmin
+               ! adjust fluxes to correct negative soil moisture
+               do p = col%patchi(c), col%patchf(c)
+                  ! qflx_liqevap_from_soil and qflx_ev_soil are applied to the soil_fraction area, while qflx_evap_soi and qflx_evap_tot represents the entire area
+
+                  qflx_liqevap_from_soil(p) = qflx_liqevap_from_soil(p) &
+                       - (flux_adjustment/soil_fraction)
+                  qflx_ev_soil(p) = qflx_ev_soil(p) &
+                       - (flux_adjustment/soil_fraction)
+                  qflx_evap_soi(p) = qflx_evap_soi(p) - flux_adjustment
+                  qflx_evap_tot(p) = qflx_evap_tot(p) - flux_adjustment
+                  
+                  ! conserve total energy flux
+                  eflx_sh_soil(p) = eflx_sh_soil(p) + htvp(c)*(flux_adjustment/soil_fraction)
+                  eflx_sh_grnd(p) = eflx_sh_grnd(p) + htvp(c)*flux_adjustment
+                  eflx_lh_tot(p)  = eflx_lh_tot(p)  - htvp(c)*flux_adjustment
+                  eflx_sh_tot(p)  = eflx_sh_tot(p)  + htvp(c)*flux_adjustment
+               enddo
+            endif
+         endif
+      enddo
+      ! update column level variables in local filter
+      
+      call p2c (bounds, num_modc, filter_modc, &
+           waterfluxbulk_inst%qflx_ev_soil_patch(bounds%begp:bounds%endp), &
+           waterfluxbulk_inst%qflx_ev_soil_col(bounds%begc:bounds%endc))
+      
+      call p2c (bounds, num_modc, filter_modc, &
+           waterfluxbulk_inst%qflx_evap_soi_patch(bounds%begp:bounds%endp), &
+           waterfluxbulk_inst%qflx_evap_soi_col(bounds%begc:bounds%endc))
+      
+      call p2c (bounds, num_modc, filter_modc, &
+           waterfluxbulk_inst%qflx_evap_tot_patch(bounds%begp:bounds%endp), &
+           waterfluxbulk_inst%qflx_evap_tot_col(bounds%begc:bounds%endc))
+      
+      call p2c (bounds, num_modc, filter_modc, &
+           waterfluxbulk_inst%qflx_liqevap_from_soil_patch(bounds%begp:bounds%endp), &
+           waterfluxbulk_inst%qflx_liqevap_from_soil_col(bounds%begc:bounds%endc))      
+      
+    end associate 
+
+  end subroutine AdjustNegativeSoilMoistureEvaporation
+  
+  !-----------------------------------------------------------------------
   subroutine SetSoilWaterFractions(bounds, num_hydrologyc, filter_hydrologyc, &
        soilhydrology_inst, soilstate_inst, waterstatebulk_inst)
     !
@@ -326,8 +451,8 @@ contains
           qflx_rain_plus_snomelt  =>    waterfluxbulk_inst%qflx_rain_plus_snomelt_col , & ! Input:  [real(r8) (:)]  rain plus snow melt falling on the soil (mm/s)
           qflx_snow_h2osfc        =>    waterfluxbulk_inst%qflx_snow_h2osfc_col       , & ! Input:  [real(r8) (:)]  snow falling on surface water (mm/s)
           qflx_floodc             =>    waterfluxbulk_inst%qflx_floodc_col            , & ! Input:  [real(r8) (:)]  column flux of flood water from RTM
-          qflx_ev_soil            =>    waterfluxbulk_inst%qflx_ev_soil_col           , & ! Input:  [real(r8) (:)]  evaporation flux from soil (W/m**2) [+ to atm]
-          qflx_liqevap_from_top_layer => waterfluxbulk_inst%qflx_liqevap_from_top_layer_col, & ! Input:  [real(r8) (:)]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
+          qflx_liqdew_to_soil    => waterfluxbulk_inst%qflx_liqdew_to_soil_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+          qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
           qflx_ev_h2osfc          =>    waterfluxbulk_inst%qflx_ev_h2osfc_col         , & ! Input:  [real(r8) (:)]  evaporation flux from h2osfc (W/m**2) [+ to atm]
           qflx_sat_excess_surf    =>    waterfluxbulk_inst%qflx_sat_excess_surf_col   , & ! Input:  [real(r8) (:)]  surface runoff due to saturated surface (mm H2O /s)
 
@@ -346,12 +471,10 @@ contains
 
         if (snl(c) >= 0) then
            frac_sno_fluxes_copy=0._r8
-           ! if no snow layers, sublimation is removed from h2osoi_ice in drainage
-           qflx_evap=qflx_liqevap_from_top_layer(c)
         else
            frac_sno_fluxes_copy=frac_sno_fluxes(c)
-           qflx_evap=qflx_ev_soil(c)
         endif
+        qflx_evap = qflx_liqevap_from_soil(c) - qflx_liqdew_to_soil(c)
 
         qflx_in_soil(c) = (1._r8 - frac_h2osfc(c)) * (qflx_top_soil(c)  - qflx_sat_excess_surf(c))
         qflx_top_soil_to_h2osfc(c) = frac_h2osfc(c) * (qflx_top_soil(c)  - qflx_sat_excess_surf(c))
@@ -495,7 +618,10 @@ contains
           qflx_infl_excess_surf => waterfluxbulk_inst%qflx_infl_excess_surf_col, & ! Input:  [real(r8) (:)   ]  surface runoff due to infiltration excess (mm H2O /s)
           qflx_h2osfc_surf =>    waterfluxbulk_inst%qflx_h2osfc_surf_col,  & ! Input:  [real(r8) (:)   ]  surface water runoff (mm H2O /s)
           qflx_rain_plus_snomelt => waterfluxbulk_inst%qflx_rain_plus_snomelt_col , & ! Input: [real(r8) (:)   ] rain plus snow melt falling on the soil (mm/s)
-          qflx_liqevap_from_top_layer => waterfluxbulk_inst%qflx_liqevap_from_top_layer_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]    
+          qflx_liqevap_from_snow => waterfluxbulk_inst%qflx_liqevap_from_snow_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top snow layer (mm H2O/s) [+]    
+          qflx_liqdew_to_snow    => waterfluxbulk_inst%qflx_liqdew_to_snow_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top snow layer (dew) (mm H2O /s) [+]
+          qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]    
+          qflx_liqdew_to_soil    => waterfluxbulk_inst%qflx_liqdew_to_soil_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
           qflx_floodc      =>    waterfluxbulk_inst%qflx_floodc_col      , & ! Input:  [real(r8) (:)   ]  column flux of flood water from RTM               
           qflx_sat_excess_surf => waterfluxbulk_inst%qflx_sat_excess_surf_col , & ! Input:  [real(r8) (:)   ]  surface runoff due to saturated surface (mm H2O /s)
           qflx_condensate_from_ac => waterfluxbulk_inst%qflx_condensate_from_ac_col, & ! Input: [real(r8) (:)   ] condensate from air-conditioning (mm H2O /s)
@@ -528,6 +654,7 @@ contains
      do fc = 1, num_urbanc
         c = filter_urbanc(fc)
         if (col%itype(c) == icol_roof .or. col%itype(c) == icol_road_imperv) then
+
            ! If there are snow layers then all qflx_rain_plus_snomelt goes to surface runoff
            if (snl(c) < 0) then
               qflx_surf(c) = max(0._r8,qflx_rain_plus_snomelt(c))
@@ -536,8 +663,11 @@ contains
               ! h2osoi_liq(c,1) are roughly analogous to h2osfc in hydrologically-active
               ! columns. Why not use h2osfc for urban columns, too?
               xs_urban(c) = max(0._r8, &
-                   h2osoi_liq(c,1)/dtime + qflx_rain_plus_snomelt(c) - qflx_liqevap_from_top_layer(c) - &
-                   pondmx_urban/dtime)
+                   h2osoi_liq(c,1)/dtime &
+                   + qflx_rain_plus_snomelt(c) &
+                   + qflx_liqdew_to_soil(c) &
+                   - qflx_liqevap_from_soil(c) &
+                   - pondmx_urban/dtime)
               qflx_surf(c) = xs_urban(c)
            end if
            ! Send flood water flux and air-conditioning condensate (the latter exists only
@@ -575,6 +705,9 @@ contains
      ! !LOCAL VARIABLES:
      integer  :: fc, c
      real(r8) :: dtime ! land model time step (sec)
+     integer  :: num_modifiedc                                   ! number of columns in filter_modifiedc
+     integer  :: filter_modifiedc(bounds%endc-bounds%begc+1)     ! column filter of points modified in this subroutine
+     real(r8) :: h2osoi_ice_before_evap(bounds%begc:bounds%endc) ! h2osoi_ice in layer 1 before applying solidevap
 
      character(len=*), parameter :: subname = 'UpdateUrbanPonding'
      !-----------------------------------------------------------------------
@@ -583,27 +716,65 @@ contains
          snl              =>    col%snl                             , & ! Input:  [integer  (:)   ]  minus number of snow layers                        
 
          h2osoi_liq       =>    waterstatebulk_inst%h2osoi_liq_col      , & ! Output: [real(r8) (:,:) ]  liquid water (kg/m2)
+         h2osoi_ice       =>    waterstatebulk_inst%h2osoi_ice_col  , & ! Output: [real(r8) (:,:) ]  ice lens (kg/m2)
 
          xs_urban         =>    soilhydrology_inst%xs_urban_col     , & ! Input:  [real(r8) (:)   ]  excess soil water above urban ponding limit
 
          qflx_rain_plus_snomelt => waterfluxbulk_inst%qflx_rain_plus_snomelt_col , & ! Input: [real(r8) (:)   ] rain plus snow melt falling on the soil (mm/s)
-         qflx_liqevap_from_top_layer => waterfluxbulk_inst%qflx_liqevap_from_top_layer_col & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]    
+         qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
+         qflx_liqdew_to_soil       => waterfluxbulk_inst%qflx_liqdew_to_soil_col    , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+          qflx_soliddew_to_soil    => waterfluxbulk_inst%qflx_soliddew_to_soil_col  , & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+]
+          qflx_solidevap_from_soil => waterfluxbulk_inst%qflx_solidevap_from_soil_col & ! Input: [real(r8) (:)   ]  rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
          )
 
      dtime = get_step_size_real()
 
+     num_modifiedc = 0
      do fc = 1, num_urbanc
         c = filter_urbanc(fc)
         
         if (col%itype(c) == icol_roof .or. col%itype(c) == icol_road_imperv) then
+
            if (snl(c) >= 0) then
               if (xs_urban(c) > 0.) then
                  h2osoi_liq(c,1) = pondmx_urban
               else
                  h2osoi_liq(c,1) = max(0._r8,h2osoi_liq(c,1)+ &
-                      (qflx_rain_plus_snomelt(c)-qflx_liqevap_from_top_layer(c))*dtime)
+                      (qflx_rain_plus_snomelt(c) + qflx_liqdew_to_soil(c) - qflx_liqevap_from_soil(c))*dtime)
               end if
+
+              ! frost and sublimation when there are no explicit snow layers
+              num_modifiedc = num_modifiedc + 1
+              filter_modifiedc(num_modifiedc) = c
+              h2osoi_ice(c,1) = h2osoi_ice(c,1) + (qflx_soliddew_to_soil(c) * dtime)
+              h2osoi_ice_before_evap(c) = h2osoi_ice(c,1)
+              h2osoi_ice(c,1) = h2osoi_ice(c,1) - (qflx_solidevap_from_soil(c) * dtime)
+
            end if
+        end if
+
+     end do
+
+     call truncate_small_values( &
+          num_f              = num_modifiedc, &
+          filter_f           = filter_modifiedc, &
+          lb                 = bounds%begc, &
+          ub                 = bounds%endc, &
+          data_baseline      = h2osoi_ice_before_evap(bounds%begc:bounds%endc), &
+          data               = h2osoi_ice(bounds%begc:bounds%endc, 1), &
+          custom_rel_epsilon = tolerance)
+
+     do fc = 1, num_modifiedc
+        c = filter_modifiedc(fc)
+
+        if (h2osoi_ice(c,1) < 0._r8) then
+           write(iulog,*) "ERROR: In UpdateUrbanPonding, h2osoi_ice has gone significantly negative"
+           write(iulog,*) "c = ", c
+           write(iulog,*) "h2osoi_ice_before_evap = ", h2osoi_ice_before_evap(c)
+           write(iulog,*) "h2osoi_ice(c,1)        = ", h2osoi_ice(c,1)
+           write(iulog,*) "qflx_solidevap_from_soil*dtime = ", qflx_solidevap_from_soil(c)*dtime
+           call endrun(subgrid_index=c, subgrid_level=subgrid_level_column, &
+                msg="In UpdateUrbanPonding, h2osoi_ice has gone significantly negative")
         end if
      end do
 
@@ -665,7 +836,6 @@ contains
      real(r8) :: q_perch
      real(r8) :: q_perch_max
      real(r8) :: dflag=0._r8
-     real(r8) :: qflx_solidevap_from_top_layer_save      ! temporary
      !-----------------------------------------------------------------------
 
      associate(                                                            & 
@@ -978,9 +1148,6 @@ contains
           
           qflx_snwcp_liq     =>    waterfluxbulk_inst%qflx_snwcp_liq_col     , & ! Output: [real(r8) (:)   ] excess liquid h2o due to snow capping (outgoing) (mm H2O /s) [+]
           qflx_ice_runoff_xs =>    waterfluxbulk_inst%qflx_ice_runoff_xs_col , & ! Output: [real(r8) (:)   ] solid runoff from excess ice in soil (mm H2O /s) [+]
-          qflx_liqdew_to_top_layer      => waterfluxbulk_inst%qflx_liqdew_to_top_layer_col     , & ! Output: [real(r8) (:)   ] rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]    
-          qflx_soliddew_to_top_layer    => waterfluxbulk_inst%qflx_soliddew_to_top_layer_col   , & ! Output: [real(r8) (:)   ] rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]      
-          qflx_solidevap_from_top_layer => waterfluxbulk_inst%qflx_solidevap_from_top_layer_col, & ! Output: [real(r8) (:)   ] rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]   
           qflx_drain         =>    waterfluxbulk_inst%qflx_drain_col         , & ! Output: [real(r8) (:)   ] sub-surface runoff (mm H2O /s)                    
           qflx_qrgwl         =>    waterfluxbulk_inst%qflx_qrgwl_col         , & ! Output: [real(r8) (:)   ] qflx_surf at glaciers, wetlands, lakes (mm H2O /s)
           qflx_rsub_sat      =>    waterfluxbulk_inst%qflx_rsub_sat_col      , & ! Output: [real(r8) (:)   ] soil saturation excess [mm h2o/s]                 
@@ -2593,24 +2760,19 @@ contains
 
 !#7
    !-----------------------------------------------------------------------
-   subroutine RenewCondensation(bounds, num_hydrologyc, filter_hydrologyc, &
-        num_urbanc, filter_urbanc, soilhydrology_inst, soilstate_inst, &
-        waterstatebulk_inst, waterdiagnosticbulk_inst, waterfluxbulk_inst) 
+   subroutine ApplyFrostAndSublimation(bounds, &
+        num_hydrologyc, filter_hydrologyc, &
+        soilhydrology_inst, waterstatebulk_inst, &
+        waterdiagnosticbulk_inst, waterfluxbulk_inst)
      !
      ! !DESCRIPTION:
-     ! Calculate watertable, considering aquifer recharge but no drainage.
-     !
-     ! !USES:
-     use column_varcon    , only : icol_roof, icol_road_imperv
+     ! Apply frost and sublimation fluxes.
      !
      ! !ARGUMENTS:
      type(bounds_type)        , intent(in)    :: bounds  
      integer                  , intent(in)    :: num_hydrologyc       ! number of column soil points in column filter
-     integer                  , intent(in)    :: num_urbanc           ! number of column urban points in column filter
-     integer                  , intent(in)    :: filter_urbanc(:)     ! column filter for urban points
      integer                  , intent(in)    :: filter_hydrologyc(:) ! column filter for soil points
      type(soilhydrology_type) , intent(inout) :: soilhydrology_inst
-     type(soilstate_type)     , intent(in)    :: soilstate_inst
      type(waterstatebulk_type)    , intent(inout) :: waterstatebulk_inst
      type(waterdiagnosticbulk_type)    , intent(inout) :: waterdiagnosticbulk_inst
      type(waterfluxbulk_type)     , intent(inout) :: waterfluxbulk_inst
@@ -2618,7 +2780,6 @@ contains
      ! !LOCAL VARIABLES:
      integer  :: c ,j,fc,i                                       ! indices
      real(r8) :: dtime                                           ! land model time step (sec)
-     real(r8) :: qflx_solidevap_from_top_layer_save              ! temporary
      integer  :: num_modifiedc                                   ! number of columns in filter_modifiedc
      integer  :: filter_modifiedc(bounds%endc-bounds%begc+1)     ! column filter of points modified in this subroutine
      real(r8) :: h2osoi_ice_before_evap(bounds%begc:bounds%endc) ! h2osoi_ice in layer 1 before applying solidevap
@@ -2626,13 +2787,12 @@ contains
 
      associate(                                                            & 
           snl                =>    col%snl                               , & ! Input:  [integer  (:)   ]  number of snow layers                              
-          h2osoi_liq         =>    waterstatebulk_inst%h2osoi_liq_col        , & ! Output: [real(r8) (:,:) ]  liquid water (kg/m2)                            
-          h2osoi_ice         =>    waterstatebulk_inst%h2osoi_ice_col        , & ! Output: [real(r8) (:,:) ]  ice lens (kg/m2)                                
+          h2osno_no_layers   => waterstatebulk_inst%h2osno_no_layers_col , & ! Output: [real(r8) (:)   ]  snow that is not resolved into layers (kg/m2)
+          h2osoi_ice         =>    waterstatebulk_inst%h2osoi_ice_col    , & ! Output: [real(r8) (:,:) ]  ice lens (kg/m2)                                
           frac_h2osfc        =>    waterdiagnosticbulk_inst%frac_h2osfc_col       , & ! Input:  [real(r8) (:)   ]                                                    
-          qflx_liqdew_to_top_layer      => waterfluxbulk_inst%qflx_liqdew_to_top_layer_col  , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]    
-          qflx_soliddew_to_top_layer    => waterfluxbulk_inst%qflx_soliddew_to_top_layer_col, & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]      
-          qflx_ev_snow                  => waterfluxbulk_inst%qflx_ev_snow_col    , & ! In/Out: [real(r8) (:)   ]  evaporation flux from snow (mm H2O/s) [+ to atm]
-          qflx_solidevap_from_top_layer => waterfluxbulk_inst%qflx_solidevap_from_top_layer_col & ! Output: [real(r8) (:)   ]  rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]   
+          frac_sno_fluxes    =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col   , & ! Input:  [real(r8) (:)   ]
+          qflx_soliddew_to_soil    => waterfluxbulk_inst%qflx_soliddew_to_soil_col, & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+]      
+          qflx_solidevap_from_soil => waterfluxbulk_inst%qflx_solidevap_from_soil_col & ! Output: [real(r8) (:)   ]  rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]   
           )
 
        ! Get time step
@@ -2643,40 +2803,32 @@ contains
        do fc = 1, num_hydrologyc
           c = filter_hydrologyc(fc)
 
-          ! Renew the ice and liquid mass due to condensation
+          ! Apply frost and sublimation (solid evaporative fluxes)
 
-          if (snl(c)+1 >= 1) then
+          if (snl(c) >= 0) then
              num_modifiedc = num_modifiedc + 1
              filter_modifiedc(num_modifiedc) = c
 
-             ! make consistent with how evap_grnd removed in infiltration
-             h2osoi_liq(c,1) = h2osoi_liq(c,1) + (1._r8 - frac_h2osfc(c))*qflx_liqdew_to_top_layer(c) * dtime
-             h2osoi_ice(c,1) = h2osoi_ice(c,1) + (1._r8 - frac_h2osfc(c))*qflx_soliddew_to_top_layer(c) * dtime
+             ! apply frost to unresolved snow layer
+             h2osno_no_layers(c) = h2osno_no_layers(c) + (1._r8 - frac_h2osfc(c))*qflx_soliddew_to_soil(c) * dtime
+
+             ! make sublimation consistent with how evap_grnd removed in infiltration
              h2osoi_ice_before_evap(c) = h2osoi_ice(c,1)
-             h2osoi_ice(c,1) = h2osoi_ice(c,1) - (1._r8 - frac_h2osfc(c)) * qflx_solidevap_from_top_layer(c) * dtime
+             h2osoi_ice(c,1) = h2osoi_ice(c,1) - (1._r8 - frac_h2osfc(c)) * qflx_solidevap_from_soil(c) * dtime
+          else ! snow layers
+             num_modifiedc = num_modifiedc + 1
+             filter_modifiedc(num_modifiedc) = c
+
+             ! apply frost to top snow layer; this is what would have occurred if frost was combined with snowfall and incorporated into the snowpack
+             h2osoi_ice(c,snl(c)+1) = h2osoi_ice(c,snl(c)+1) + (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c))*qflx_soliddew_to_soil(c) * dtime
+             
+             ! make sublimation consistent with how evap_grnd removed in infiltration
+             h2osoi_ice_before_evap(c) = h2osoi_ice(c,1)
+             h2osoi_ice(c,1) = h2osoi_ice(c,1) - (1._r8 - frac_sno_fluxes(c) - frac_h2osfc(c)) * qflx_solidevap_from_soil(c) * dtime
           end if
 
        end do
-
-
-       do fc = 1, num_urbanc
-          c = filter_urbanc(fc)
-          ! Renew the ice and liquid mass due to condensation for urban roof and impervious road
-
-          if (col%itype(c) == icol_roof .or. col%itype(c) == icol_road_imperv) then
-             if (snl(c)+1 >= 1) then
-                num_modifiedc = num_modifiedc + 1
-                filter_modifiedc(num_modifiedc) = c
-
-                h2osoi_liq(c,1) = h2osoi_liq(c,1) + qflx_liqdew_to_top_layer(c) * dtime
-                h2osoi_ice(c,1) = h2osoi_ice(c,1) + (qflx_soliddew_to_top_layer(c) * dtime)
-                h2osoi_ice_before_evap(c) = h2osoi_ice(c,1)
-                h2osoi_ice(c,1) = h2osoi_ice(c,1) - (qflx_solidevap_from_top_layer(c) * dtime)
-             end if
-          end if
-
-       end do
-
+ 
        call truncate_small_values( &
             num_f              = num_modifiedc, &
             filter_f           = filter_modifiedc, &
@@ -2690,19 +2842,19 @@ contains
           c = filter_modifiedc(fc)
 
           if (h2osoi_ice(c,1) < 0._r8) then
-             write(iulog,*) "ERROR: In RenewCondensation, h2osoi_ice has gone significantly negative"
+             write(iulog,*) "ERROR: In ApplyFrostAndSublimation, h2osoi_ice has gone significantly negative"
              write(iulog,*) "c = ", c
              write(iulog,*) "h2osoi_ice_before_evap = ", h2osoi_ice_before_evap(c)
              write(iulog,*) "h2osoi_ice(c,1)        = ", h2osoi_ice(c,1)
-             write(iulog,*) "qflx_solidevap_from_top_layer*dtime = ", qflx_solidevap_from_top_layer(c)*dtime
+             write(iulog,*) "qflx_solidevap_from_soil*dtime = ", qflx_solidevap_from_soil(c)*dtime
              call endrun(subgrid_index=c, subgrid_level=subgrid_level_column, &
-                  msg="In RenewCondensation, h2osoi_ice has gone significantly negative")
+                  msg="In ApplyFrostAndSublimation, h2osoi_ice has gone significantly negative")
           end if
        end do
 
        end associate
 
-   end subroutine RenewCondensation
+   end subroutine ApplyFrostAndSublimation
 !#8
    !-----------------------------------------------------------------------
    subroutine CalcIrrigWithdrawals(bounds, &
