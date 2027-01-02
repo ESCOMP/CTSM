@@ -60,7 +60,9 @@ fxDONOTUSEurl = https://github.com/ESCOMP/MOSART
 [submodule "mizuRoute"]
 path = components/mizuRoute
 url = https://github.com/ESCOMP/mizuRoute
-fxtag = v3.1.1
+#fxtag = v3.1.1
+#branch = main
+fxtag = 0843ee874d165772bfbfa2368ee4f65f5fdfeac9
 fxrequired = ToplevelRequired
 # Standard Fork to compare to with "git fleximod test" to ensure personal forks aren't committed
 fxDONOTUSEurl = https://github.com/ESCOMP/mizuRoute
@@ -75,8 +77,11 @@ fxDONOTUSEurl = https://github.com/ESMCI/ccs_config_cesm.git
 
 [submodule "cime"]
 path = cime
-url = https://github.com/ESMCI/cime
-fxtag = cime6.5.20
+#url = https://github.com/ESMCI/cime
+url = https://github.com/johnpaulalex/cime
+#fxtag = cime6.5.20
+#branch = feature/mizuroute-toml-cime
+fxtag = e2049ff6318822694273d2cb5b3e8af70a23ae07
 fxrequired = ToplevelRequired
 # Standard Fork to compare to with "git fleximod test" to ensure personal forks aren't committed
 fxDONOTUSEurl = https://github.com/ESMCI/cime
