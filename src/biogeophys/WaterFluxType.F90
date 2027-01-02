@@ -63,22 +63,22 @@ module WaterFluxType
      real(r8), pointer :: qflx_tran_veg_patch      (:)   ! patch vegetation transpiration (mm H2O/s) (+ = to atm)
      real(r8), pointer :: qflx_tran_veg_col        (:)   ! col vegetation transpiration (mm H2O/s) (+ = to atm)
 
-    real(r8), pointer :: qflx_liqdew_to_snow_patch(:)   ! patch rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_liqdew_to_snow_col(:)     ! col rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_solidevap_from_snow_patch(:) ! patch rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_solidevap_from_snow_col(:)   ! col rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_liqevap_from_snow_patch(:) ! patch rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
-     real(r8), pointer :: qflx_liqevap_from_snow_col(:)   ! col rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]     
-     real(r8), pointer :: qflx_soliddew_to_snow_patch(:) ! patch rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_soliddew_to_snow_col(:)   ! col rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
-     real(r8), pointer :: qflx_liqdew_to_soil_patch(:)   ! patch rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_liqdew_to_soil_col(:)     ! col rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_solidevap_from_soil_patch(:) ! patch rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_solidevap_from_soil_col(:)   ! col rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_liqevap_from_soil_patch(:) ! patch rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
-     real(r8), pointer :: qflx_liqevap_from_soil_col(:)   ! col rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]     
-     real(r8), pointer :: qflx_soliddew_to_soil_patch(:) ! patch rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]
-     real(r8), pointer :: qflx_soliddew_to_soil_col(:)   ! col rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
+    real(r8), pointer :: qflx_liqdew_to_snow_patch(:)   ! patch rate of liquid water deposited on top snow layer (dew) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_liqdew_to_snow_col(:)     ! col rate of liquid water deposited on top snow layer (dew) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_solidevap_from_snow_patch(:) ! patch rate of ice evaporated from top snow layer (sublimation) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_solidevap_from_snow_col(:)   ! col rate of ice evaporated from top snow layer (sublimation) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_liqevap_from_snow_patch(:) ! patch rate of liquid water evaporated from top snow layer (mm H2O/s) [+]
+     real(r8), pointer :: qflx_liqevap_from_snow_col(:)   ! col rate of liquid water evaporated from top snow layer (mm H2O/s) [+]     
+     real(r8), pointer :: qflx_soliddew_to_snow_patch(:) ! patch rate of solid water deposited on top snow layer (frost) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_soliddew_to_snow_col(:)   ! col rate of solid water deposited on top snow layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
+     real(r8), pointer :: qflx_liqdew_to_soil_patch(:)   ! patch rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_liqdew_to_soil_col(:)     ! col rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_solidevap_from_soil_patch(:) ! patch rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_solidevap_from_soil_col(:)   ! col rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_liqevap_from_soil_patch(:) ! patch rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
+     real(r8), pointer :: qflx_liqevap_from_soil_col(:)   ! col rate of liquid water evaporated from top soil layer (mm H2O/s) [+]     
+     real(r8), pointer :: qflx_soliddew_to_soil_patch(:) ! patch rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+]
+     real(r8), pointer :: qflx_soliddew_to_soil_col(:)   ! col rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
 
      real(r8), pointer :: qflx_infl_col            (:)   ! col infiltration (mm H2O /s)
      real(r8), pointer :: qflx_surf_col            (:)   ! col total surface runoff (mm H2O /s)
@@ -802,7 +802,7 @@ contains
          fname=this%info%fname('QFLX_LIQEVAP_FROM_SNOW'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of liquid water evaporated from top soil or snow layer'), &
+         long_name=this%info%lname('rate of liquid water evaporated from top snow layer'), &
          ptr_patch=this%qflx_liqevap_from_snow_patch, c2l_scale_type='urbanf')
 
     this%qflx_liqdew_to_snow_patch(begp:endp) = spval
@@ -810,7 +810,7 @@ contains
          fname=this%info%fname('QFLX_LIQDEW_TO_SNOW'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of liquid water deposited on top soil or snow layer (dew)'), &
+         long_name=this%info%lname('rate of liquid water deposited on top snow layer (dew)'), &
          ptr_patch=this%qflx_liqdew_to_snow_patch, c2l_scale_type='urbanf')
 
     this%qflx_solidevap_from_snow_patch(begp:endp) = spval
@@ -818,7 +818,7 @@ contains
          fname=this%info%fname('QFLX_SOLIDEVAP_FROM_SNOW'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of ice evaporated from top soil or snow layer (sublimation) (also includes bare ice sublimation from glacier columns)'), &
+         long_name=this%info%lname('rate of ice evaporated from top snow layer (sublimation) (also includes bare ice sublimation from glacier columns)'), &
          ptr_patch=this%qflx_solidevap_from_snow_patch, c2l_scale_type='urbanf')
 
     this%qflx_soliddew_to_snow_patch(begp:endp) = spval
@@ -826,14 +826,14 @@ contains
          fname=this%info%fname('QFLX_SOLIDDEW_TO_SNOW'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of solid water deposited on top soil or snow layer (frost)'), &
+         long_name=this%info%lname('rate of solid water deposited on top snow layer (frost)'), &
          ptr_patch=this%qflx_soliddew_to_snow_patch, c2l_scale_type='urbanf')
 
     call hist_addfld1d ( &
          fname=this%info%fname('QFLX_SOLIDEVAP_FROM_SNOW_ICE'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of ice evaporated from top soil or snow layer (sublimation) (also includes bare ice sublimation from glacier columns) '// &
+         long_name=this%info%lname('rate of ice evaporated from top snow layer (sublimation) (also includes bare ice sublimation from glacier columns) '// &
          '(ice landunits only)'), &
          ptr_patch=this%qflx_solidevap_from_snow_patch, c2l_scale_type='urbanf', l2g_scale_type='ice', &
          default='inactive')
@@ -843,7 +843,7 @@ contains
          fname=this%info%fname('QFLX_LIQEVAP_FROM_SOIL'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of liquid water evaporated from top soil or snow layer'), &
+         long_name=this%info%lname('rate of liquid water evaporated from top soil layer'), &
          ptr_patch=this%qflx_liqevap_from_soil_patch, c2l_scale_type='urbanf')
 
     this%qflx_liqdew_to_soil_patch(begp:endp) = spval
@@ -851,7 +851,7 @@ contains
          fname=this%info%fname('QFLX_LIQDEW_TO_SOIL'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of liquid water deposited on top soil or snow layer (dew)'), &
+         long_name=this%info%lname('rate of liquid water deposited on top soil layer (dew)'), &
          ptr_patch=this%qflx_liqdew_to_soil_patch, c2l_scale_type='urbanf')
 
     this%qflx_solidevap_from_soil_patch(begp:endp) = spval
@@ -859,7 +859,7 @@ contains
          fname=this%info%fname('QFLX_SOLIDEVAP_FROM_SOIL'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of ice evaporated from top soil or snow layer (sublimation) (also includes bare ice sublimation from glacier columns)'), &
+         long_name=this%info%lname('rate of ice evaporated from top soil layer (sublimation) (also includes bare ice sublimation from glacier columns)'), &
          ptr_patch=this%qflx_solidevap_from_soil_patch, c2l_scale_type='urbanf')
 
     this%qflx_soliddew_to_soil_patch(begp:endp) = spval
@@ -867,14 +867,14 @@ contains
          fname=this%info%fname('QFLX_SOLIDDEW_TO_SOIL'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of solid water deposited on top soil or snow layer (frost)'), &
+         long_name=this%info%lname('rate of solid water deposited on top soil layer (frost)'), &
          ptr_patch=this%qflx_soliddew_to_soil_patch, c2l_scale_type='urbanf')
 
     call hist_addfld1d ( &
          fname=this%info%fname('QFLX_SOLIDEVAP_FROM_SOIL_ICE'), &
          units='mm H2O/s', &
          avgflag='A', &
-         long_name=this%info%lname('rate of ice evaporated from top soil or snow layer (sublimation) (also includes bare ice sublimation from glacier columns) '// &
+         long_name=this%info%lname('rate of ice evaporated from top soil layer (sublimation) (also includes bare ice sublimation from glacier columns) '// &
          '(ice landunits only)'), &
          ptr_patch=this%qflx_solidevap_from_soil_patch, c2l_scale_type='urbanf', l2g_scale_type='ice', &
          default='inactive')

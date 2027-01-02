@@ -513,10 +513,10 @@ contains
           qflx_snwcp_discarded_ice_col => waterflux_inst%qflx_snwcp_discarded_ice_col, & ! Input: [real(r8) (:)] column level excess solid h2o due to snow capping, which we simply discard in order to reset the snow pack (mm H2O /s) [+]
           qflx_evap_tot_col       =>    waterflux_inst%qflx_evap_tot_col        , & ! Input:  [real(r8) (:)   ]  column level qflx_evap_soi + qflx_evap_can + qflx_tran_veg
           qflx_evap_tot_grc       =>    waterlnd2atm_inst%qflx_evap_tot_grc     , & ! Input:  [real(r8) (:)   ]  grid cell-level qflx_evap_soi + qflx_evap_can + qflx_tran_veg
-          qflx_soliddew_to_snow    => waterflux_inst%qflx_soliddew_to_snow_col   , & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]
-          qflx_solidevap_from_snow => waterflux_inst%qflx_solidevap_from_snow_col, & ! Input:  [real(r8) (:)   ]  rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-          qflx_liqevap_from_snow   => waterflux_inst%qflx_liqevap_from_snow_col  , & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
-          qflx_liqdew_to_snow      => waterflux_inst%qflx_liqdew_to_snow_col     , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
+          qflx_soliddew_to_snow    => waterflux_inst%qflx_soliddew_to_snow_col   , & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top snow layer (frost) (mm H2O /s) [+]
+          qflx_solidevap_from_snow => waterflux_inst%qflx_solidevap_from_snow_col, & ! Input:  [real(r8) (:)   ]  rate of ice evaporated from top snow layer (sublimation) (mm H2O /s) [+]
+          qflx_liqevap_from_snow   => waterflux_inst%qflx_liqevap_from_snow_col  , & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top snow layer (mm H2O/s) [+]
+          qflx_liqdew_to_snow      => waterflux_inst%qflx_liqdew_to_snow_col     , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top snow layer (dew) (mm H2O /s) [+]
           qflx_prec_grnd          =>    waterdiagnosticbulk_inst%qflx_prec_grnd_col, & ! Input:  [real(r8) (:)   ]  water onto ground including canopy runoff [kg/(m2 s)]
           qflx_snow_h2osfc        =>    waterflux_inst%qflx_snow_h2osfc_col     , & ! Input:  [real(r8) (:)   ]  snow falling on surface water (mm/s)
           qflx_h2osfc_to_ice      =>    waterflux_inst%qflx_h2osfc_to_ice_col   , & ! Input:  [real(r8) (:)   ]  conversion of h2osfc to ice             
@@ -536,10 +536,10 @@ contains
           qflx_ice_runoff_grc     =>    waterlnd2atm_inst%qflx_rofice_grc       , & ! Input:  [real(r8) (:)   ] grid cell-level solid runoff from snow capping and from excess ice in soil (mm H2O /s)
           qflx_sl_top_soil        =>    waterflux_inst%qflx_sl_top_soil_col     , & ! Input:  [real(r8) (:)   ]  liquid water + ice from layer above soil to top soil layer or sent to qflx_qrgwl (mm H2O/s)
 
-          qflx_liqevap_from_soil   => waterflux_inst%qflx_liqevap_from_soil_col , & ! col rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]    
-          qflx_liqdew_to_soil      => waterflux_inst%qflx_liqdew_to_soil_col    , & ! col rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-          qflx_solidevap_from_soil   => waterflux_inst%qflx_solidevap_from_soil_col , & ! col rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-          qflx_soliddew_to_soil      => waterflux_inst%qflx_soliddew_to_soil_col    , & ! col rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
+          qflx_liqevap_from_soil   => waterflux_inst%qflx_liqevap_from_soil_col , & ! col rate of liquid water evaporated from top soil layer (mm H2O/s) [+]    
+          qflx_liqdew_to_soil      => waterflux_inst%qflx_liqdew_to_soil_col    , & ! col rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+          qflx_solidevap_from_soil   => waterflux_inst%qflx_solidevap_from_soil_col , & ! col rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
+          qflx_soliddew_to_soil      => waterflux_inst%qflx_soliddew_to_soil_col    , & ! col rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+] (+ = to atm); usually eflx_bot >= 0)
           qflx_evap_soi           => waterflux_inst%qflx_evap_soi_col     , & ! Output: [real(r8) (:)   ]  soil evaporation (mm H2O/s) (+ = to atm)
           qflx_evap_veg           => waterflux_inst%qflx_evap_veg_col     , & ! Output: [real(r8) (:)   ]  vegetation evaporation (mm H2O/s) (+ = to atm)
           qflx_tran_veg           => waterflux_inst%qflx_tran_veg_col      , & ! Input:  [real(r8) (:)   ]  vegetation transpiration (mm H2O/s) (+ = to atm)

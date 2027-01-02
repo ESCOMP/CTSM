@@ -245,7 +245,7 @@ contains
 
          htvp                    => energyflux_inst%htvp_col                , & ! Input:  [real(r8) (:)   ]  latent heat of vapor of water (or sublimation) [j/kg]
          
-         qflx_liqevap_from_soil  => waterfluxbulk_inst%qflx_liqevap_from_soil_patch  , & ! In/Out: [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
+         qflx_liqevap_from_soil  => waterfluxbulk_inst%qflx_liqevap_from_soil_patch  , & ! In/Out: [real(r8) (:)   ]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
          qflx_ev_soil            => waterfluxbulk_inst%qflx_ev_soil_patch            , & ! In/Out: [real(r8) (:)   ]  evaporation flux from soil (mm H2O/s) [+ to atm]
          qflx_evap_soi           => waterfluxbulk_inst%qflx_evap_soi_patch           , & ! Output: [real(r8) (:)   ]  soil evaporation (mm H2O/s) (+ = to atm)
          qflx_evap_tot           => waterfluxbulk_inst%qflx_evap_tot_patch           , & ! Output: [real(r8) (:)   ]  qflx_evap_soi + qflx_evap_can + qflx_tran_veg
@@ -454,8 +454,8 @@ contains
           qflx_snow_h2osfc        =>    waterfluxbulk_inst%qflx_snow_h2osfc_col       , & ! Input:  [real(r8) (:)]  snow falling on surface water (mm/s)
           qflx_floodc             =>    waterfluxbulk_inst%qflx_floodc_col            , & ! Input:  [real(r8) (:)]  column flux of flood water from RTM
           qflx_ev_soil            =>    waterfluxbulk_inst%qflx_ev_soil_col           , & ! Input:  [real(r8) (:)]  evaporation flux from soil (W/m**2) [+ to atm]
-          qflx_liqdew_to_soil    => waterfluxbulk_inst%qflx_liqdew_to_soil_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-          qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
+          qflx_liqdew_to_soil    => waterfluxbulk_inst%qflx_liqdew_to_soil_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+          qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
           qflx_ev_h2osfc          =>    waterfluxbulk_inst%qflx_ev_h2osfc_col         , & ! Input:  [real(r8) (:)]  evaporation flux from h2osfc (W/m**2) [+ to atm]
           qflx_sat_excess_surf    =>    waterfluxbulk_inst%qflx_sat_excess_surf_col   , & ! Input:  [real(r8) (:)]  surface runoff due to saturated surface (mm H2O /s)
 
@@ -621,10 +621,10 @@ contains
           qflx_infl_excess_surf => waterfluxbulk_inst%qflx_infl_excess_surf_col, & ! Input:  [real(r8) (:)   ]  surface runoff due to infiltration excess (mm H2O /s)
           qflx_h2osfc_surf =>    waterfluxbulk_inst%qflx_h2osfc_surf_col,  & ! Input:  [real(r8) (:)   ]  surface water runoff (mm H2O /s)
           qflx_rain_plus_snomelt => waterfluxbulk_inst%qflx_rain_plus_snomelt_col , & ! Input: [real(r8) (:)   ] rain plus snow melt falling on the soil (mm/s)
-          qflx_liqevap_from_snow => waterfluxbulk_inst%qflx_liqevap_from_snow_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]    
-          qflx_liqdew_to_snow    => waterfluxbulk_inst%qflx_liqdew_to_snow_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-          qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]    
-          qflx_liqdew_to_soil    => waterfluxbulk_inst%qflx_liqdew_to_soil_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
+          qflx_liqevap_from_snow => waterfluxbulk_inst%qflx_liqevap_from_snow_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top snow layer (mm H2O/s) [+]    
+          qflx_liqdew_to_snow    => waterfluxbulk_inst%qflx_liqdew_to_snow_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top snow layer (dew) (mm H2O /s) [+]
+          qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]    
+          qflx_liqdew_to_soil    => waterfluxbulk_inst%qflx_liqdew_to_soil_col   , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
           qflx_floodc      =>    waterfluxbulk_inst%qflx_floodc_col      , & ! Input:  [real(r8) (:)   ]  column flux of flood water from RTM               
           qflx_sat_excess_surf => waterfluxbulk_inst%qflx_sat_excess_surf_col , & ! Input:  [real(r8) (:)   ]  surface runoff due to saturated surface (mm H2O /s)
           qflx_condensate_from_ac => waterfluxbulk_inst%qflx_condensate_from_ac_col, & ! Input: [real(r8) (:)   ] condensate from air-conditioning (mm H2O /s)
@@ -724,10 +724,10 @@ contains
          xs_urban         =>    soilhydrology_inst%xs_urban_col     , & ! Input:  [real(r8) (:)   ]  excess soil water above urban ponding limit
 
          qflx_rain_plus_snomelt => waterfluxbulk_inst%qflx_rain_plus_snomelt_col , & ! Input: [real(r8) (:)   ] rain plus snow melt falling on the soil (mm/s)
-         qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
-         qflx_liqdew_to_soil       => waterfluxbulk_inst%qflx_liqdew_to_soil_col    , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-          qflx_soliddew_to_soil    => waterfluxbulk_inst%qflx_soliddew_to_soil_col  , & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]
-          qflx_solidevap_from_soil => waterfluxbulk_inst%qflx_solidevap_from_soil_col & ! Input: [real(r8) (:)   ]  rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
+         qflx_liqevap_from_soil => waterfluxbulk_inst%qflx_liqevap_from_soil_col, & ! Input:  [real(r8) (:)   ]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
+         qflx_liqdew_to_soil       => waterfluxbulk_inst%qflx_liqdew_to_soil_col    , & ! Input:  [real(r8) (:)   ]  rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+          qflx_soliddew_to_soil    => waterfluxbulk_inst%qflx_soliddew_to_soil_col  , & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+]
+          qflx_solidevap_from_soil => waterfluxbulk_inst%qflx_solidevap_from_soil_col & ! Input: [real(r8) (:)   ]  rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
          )
 
      dtime = get_step_size_real()
@@ -2798,8 +2798,8 @@ contains
           h2osoi_ice         =>    waterstatebulk_inst%h2osoi_ice_col    , & ! Output: [real(r8) (:,:) ]  ice lens (kg/m2)                                
           frac_h2osfc        =>    waterdiagnosticbulk_inst%frac_h2osfc_col       , & ! Input:  [real(r8) (:)   ]                                                    
           frac_sno_fluxes    =>    waterdiagnosticbulk_inst%frac_sno_fluxes_col   , & ! Input:  [real(r8) (:)   ]
-          qflx_soliddew_to_soil    => waterfluxbulk_inst%qflx_soliddew_to_soil_col, & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]      
-          qflx_solidevap_from_soil => waterfluxbulk_inst%qflx_solidevap_from_soil_col & ! Output: [real(r8) (:)   ]  rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]   
+          qflx_soliddew_to_soil    => waterfluxbulk_inst%qflx_soliddew_to_soil_col, & ! Input:  [real(r8) (:)   ]  rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+]      
+          qflx_solidevap_from_soil => waterfluxbulk_inst%qflx_solidevap_from_soil_col & ! Output: [real(r8) (:)   ]  rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]   
           )
 
        ! Get time step

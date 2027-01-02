@@ -130,15 +130,15 @@ contains
          qflx_evap_veg           => waterfluxbulk_inst%qflx_evap_veg_patch      , & ! Output: [real(r8) (:)   ]  vegetation evaporation (mm H2O/s) (+ = to atm)
          qflx_tran_veg           => waterfluxbulk_inst%qflx_tran_veg_patch      , & ! Input:  [real(r8) (:)   ]  vegetation transpiration (mm H2O/s) (+ = to atm)
          qflx_evap_tot           => waterfluxbulk_inst%qflx_evap_tot_patch      , & ! Output: [real(r8) (:)   ]  qflx_evap_soi + qflx_evap_can + qflx_tran_veg
-         qflx_liqevap_from_snow   => waterfluxbulk_inst%qflx_liqevap_from_snow_patch  , & ! Output: [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
-         qflx_solidevap_from_snow => waterfluxbulk_inst%qflx_solidevap_from_snow_patch, & ! Output: [real(r8) (:)   ]  rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-         qflx_liqdew_to_snow      => waterfluxbulk_inst%qflx_liqdew_to_snow_patch     , & ! Output: [real(r8) (:)   ]  rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-         qflx_soliddew_to_snow    => waterfluxbulk_inst%qflx_soliddew_to_snow_patch   , & ! Output: [real(r8) (:)   ]  rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]
+         qflx_liqevap_from_snow   => waterfluxbulk_inst%qflx_liqevap_from_snow_patch  , & ! Output: [real(r8) (:)   ]  rate of liquid water evaporated from top snow layer (mm H2O/s) [+]
+         qflx_solidevap_from_snow => waterfluxbulk_inst%qflx_solidevap_from_snow_patch, & ! Output: [real(r8) (:)   ]  rate of ice evaporated from top snow layer (sublimation) (mm H2O /s) [+]
+         qflx_liqdew_to_snow      => waterfluxbulk_inst%qflx_liqdew_to_snow_patch     , & ! Output: [real(r8) (:)   ]  rate of liquid water deposited on top snow layer (dew) (mm H2O /s) [+]
+         qflx_soliddew_to_snow    => waterfluxbulk_inst%qflx_soliddew_to_snow_patch   , & ! Output: [real(r8) (:)   ]  rate of solid water deposited on top snow layer (frost) (mm H2O /s) [+]
 
-         qflx_liqevap_from_soil   => waterfluxbulk_inst%qflx_liqevap_from_soil_patch  , & ! Output: [real(r8) (:)   ]  rate of liquid water evaporated from top soil or snow layer (mm H2O/s) [+]
-         qflx_solidevap_from_soil => waterfluxbulk_inst%qflx_solidevap_from_soil_patch, & ! Output: [real(r8) (:)   ]  rate of ice evaporated from top soil or snow layer (sublimation) (mm H2O /s) [+]
-         qflx_liqdew_to_soil      => waterfluxbulk_inst%qflx_liqdew_to_soil_patch     , & ! Output: [real(r8) (:)   ]  rate of liquid water deposited on top soil or snow layer (dew) (mm H2O /s) [+]
-         qflx_soliddew_to_soil    => waterfluxbulk_inst%qflx_soliddew_to_soil_patch   , & ! Output: [real(r8) (:)   ]  rate of solid water deposited on top soil or snow layer (frost) (mm H2O /s) [+]
+         qflx_liqevap_from_soil   => waterfluxbulk_inst%qflx_liqevap_from_soil_patch  , & ! Output: [real(r8) (:)   ]  rate of liquid water evaporated from top soil layer (mm H2O/s) [+]
+         qflx_solidevap_from_soil => waterfluxbulk_inst%qflx_solidevap_from_soil_patch, & ! Output: [real(r8) (:)   ]  rate of ice evaporated from top soil layer (sublimation) (mm H2O /s) [+]
+         qflx_liqdew_to_soil      => waterfluxbulk_inst%qflx_liqdew_to_soil_patch     , & ! Output: [real(r8) (:)   ]  rate of liquid water deposited on top soil layer (dew) (mm H2O /s) [+]
+         qflx_soliddew_to_soil    => waterfluxbulk_inst%qflx_soliddew_to_soil_patch   , & ! Output: [real(r8) (:)   ]  rate of solid water deposited on top soil layer (frost) (mm H2O /s) [+]
          qflx_ev_snow            => waterfluxbulk_inst%qflx_ev_snow_patch       , & ! In/Out: [real(r8) (:)   ]  evaporation flux from snow (mm H2O/s) [+ to atm]
          qflx_ev_soil            => waterfluxbulk_inst%qflx_ev_soil_patch       , & ! In/Out: [real(r8) (:)   ]  evaporation flux from soil (mm H2O/s) [+ to atm]
          qflx_ev_h2osfc          => waterfluxbulk_inst%qflx_ev_h2osfc_patch     , & ! In/Out: [real(r8) (:)   ]  evaporation flux from soil (mm H2O/s) [+ to atm]
