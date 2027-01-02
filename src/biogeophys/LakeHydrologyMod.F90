@@ -126,7 +126,7 @@ contains
     real(r8) :: heatsum(bounds%begc:bounds%endc)                ! energy needed to warm the snow pack to freezing and melt all of it [J/m^2]
     real(r8) :: t_lake_bef                                      ! beginning lake temp for energy conservation check [K]
     real(r8) :: energy_diff                                     ! Difference in internal energy of lake [J/m^2]
-    real(r8) :: qflx_dew_minus_sub_snow                         ! qflx_soliddew_to_top_layer - qflx_solidevap_from_top_layer [mm/s]
+    real(r8) :: qflx_frost_minus_sublimation                         ! qflx_soliddew_to_soil - qflx_solidevap_from_soil [mm/s]
     real(r8), parameter :: frac_sno_albedo_small = 1.e-6_r8     ! small value of frac_sno_albedo used when initiating a snow pack due to frost
     real(r8), parameter :: snow_bd = 250._r8                    ! assumed snow bulk density (for lakes w/out resolved snow layers) [kg/m^3]
     ! Should only be used for frost below.
@@ -346,13 +346,13 @@ contains
              end if
           end if
 
-          ! Update snow pack for dew & sub.
+          ! Apply frost and sublimation
 
           h2osno_temp = h2osno_no_layers(c)
-          qflx_dew_minus_sub_snow = -qflx_solidevap_from_soil(p)+qflx_soliddew_to_soil(p)
-          h2osno_no_layers(c) = h2osno_no_layers(c) + qflx_dew_minus_sub_snow*dtime
+          qflx_frost_minus_sublimation = qflx_soliddew_to_soil(p) - qflx_solidevap_from_soil(p)
+          h2osno_no_layers(c) = h2osno_no_layers(c) + qflx_frost_minus_sublimation*dtime
           h2osno_no_layers(c) = max(h2osno_no_layers(c), 0._r8)
-          if (qflx_dew_minus_sub_snow > 0._r8) then
+          if (qflx_frost_minus_sublimation > 0._r8) then
              ! If we're accumulating snow from dew, then ensure that we have at least a
              ! small, non-zero frac_sno_albedo. (It complicates the code too much to call
              ! UpdateSnowDepthAndFrac for this purpose - see
@@ -360,7 +360,7 @@ contains
              if (frac_sno_albedo(c) <= 0._r8) then
                 frac_sno_albedo(c) = frac_sno_albedo_small
              end if
-          else if (qflx_dew_minus_sub_snow < 0._r8) then
+          else if (qflx_frost_minus_sublimation < 0._r8) then
              ! If we're losing snow from sublimation, and this has caused the snow pack
              ! to completely vanish, then ensure that frac_sno_albedo is reset to 0.
              if (h2osno_no_layers(c) == 0._r8) then
