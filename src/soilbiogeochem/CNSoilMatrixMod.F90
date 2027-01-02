@@ -478,6 +478,26 @@ contains
          call matrix_Cinter14%SPMM_AX(num_soilc,filter_soilc,cf14_soil%AKallsoilc)
       end if
 
+      ! A donor pool with zero N (e.g., litter from FATES in carbon_only mode) passes no N
+      ! through AKsoiln, so a fixed-C:N receiver would miss the immobilized N already taken
+      ! from mineral N. Credit it here, as the non-matrix update does (ntransfer = 0 there).
+      do k = 1, ndecomp_cascade_transitions
+         if ( cascade_receiver_pool(k) /= 0 ) then
+            if ( .not. floating_cn_ratio_decomp_pools(cascade_receiver_pool(k)) ) then
+               do j = 1, nlevdecomp
+                  do fc = 1,num_soilc
+                     c = filter_soilc(fc)
+                     if ( Ninter_old(c,j+(cascade_donor_pool(k)-1)*nlevdecomp) == 0._r8 ) then
+                        matrix_Ninput%V(c,j+(cascade_receiver_pool(k)-1)*nlevdecomp) = &
+                             matrix_Ninput%V(c,j+(cascade_receiver_pool(k)-1)*nlevdecomp) + &
+                             soilbiogeochem_nitrogenflux_inst%decomp_cascade_sminn_flux_vr_col(c,j,k) * dt
+                     end if
+                  end do
+               end do
+            end if
+         end if
+      end do
+
       ! Update soil C pool size: X(matrix_Cinter) = X(matrix_Cinter) + (A*K + AVsoil + AKfiresoil) * X(matrix_Cinter) + I(matrix_Cinput)
       ! Update soil N pool size: X(matrix_Ninter) = X(matrix_Ninter) + (A*K + AVsoil + AKfiresoil) * X(matrix_Ninter) + I(matrix_Ninput)
       do j = 1, ndecomp_pools_vr

@@ -183,8 +183,17 @@ contains
     ! !DESCRIPTION:
     ! Initialize decomposition cascade state
     !------------------------------------------------------------------------
+    use clm_varctl, only : use_fates_bgc
     ! !LOGAL VARIABLES:
     integer           :: ibeg                ! Beginning index for allocated arrays
+    integer           :: nvert_pools         ! Number of pools with vertical transfers (all but CWD)
+
+    ! With FATES there is no CWD pool in CLM, so every pool has vertical transfers
+    if ( use_fates_bgc ) then
+       nvert_pools = ndecomp_pools
+    else
+       nvert_pools = ndecomp_pools - 1  ! exclude the one cwd pool
+    end if
 
     !
     ! NOTE: Return early if soil decomposition isn't being done
@@ -220,8 +229,8 @@ contains
           allocate(decomp_cascade_con%spm_tranlist_a(1:nlevdecomp,1:ndecomp_cascade_transitions)); decomp_cascade_con%spm_tranlist_a(:,:) = -9999
           allocate(decomp_cascade_con%A_i(1:(ndecomp_cascade_transitions-ndecomp_cascade_outtransitions)*nlevdecomp));decomp_cascade_con%A_i(:) = -9999
           allocate(decomp_cascade_con%A_j(1:(ndecomp_cascade_transitions-ndecomp_cascade_outtransitions)*nlevdecomp));decomp_cascade_con%A_j(:) = -9999
-          allocate(decomp_cascade_con%tri_i(1:(3*nlevdecomp-2)*(ndecomp_pools-1))); decomp_cascade_con%tri_i(:) = -9999
-          allocate(decomp_cascade_con%tri_j(1:(3*nlevdecomp-2)*(ndecomp_pools-1))); decomp_cascade_con%tri_j(:) = -9999
+          allocate(decomp_cascade_con%tri_i(1:(3*nlevdecomp-2)*nvert_pools)); decomp_cascade_con%tri_i(:) = -9999
+          allocate(decomp_cascade_con%tri_j(1:(3*nlevdecomp-2)*nvert_pools)); decomp_cascade_con%tri_j(:) = -9999
        end if
    
        !-- properties of each pathway along decomposition cascade 
@@ -250,7 +259,7 @@ contains
 
     if(use_soil_matrixcn)then
        decomp_cascade_con%Ntrans_setup = (ndecomp_cascade_transitions-ndecomp_cascade_outtransitions)*nlevdecomp
-       decomp_cascade_con%Ntri_setup   = (3*nlevdecomp-2)*(ndecomp_pools - 1) !exclude one cwd 
+       decomp_cascade_con%Ntri_setup   = (3*nlevdecomp-2)*nvert_pools
     else
        decomp_cascade_con%Ntrans_setup = -9999
        decomp_cascade_con%Ntri_setup   = -9999

@@ -1260,8 +1260,10 @@ sub setup_cmdl_spinup {
     $log->fatal_error("$var has an invalid value ($val). Valid values are: @valid_values");
   }
   if ( $nl_flags->{'clm_accelerated_spinup'} eq "sasu" ) {
-     if ( ! &value_is_true($nl_flags->{'use_cn'}) ) {
-        $log->fatal_error("If clm_accelerated_spinup is sasu, use_cn MUST be on" );
+     if ( &value_is_true($nl_flags->{'use_fates'}) && ! &value_is_true($nl_flags->{'use_fates_sp'}) ) {
+        $log->warning("clm_accelerated_spinup = sasu may NOT work with FATES" );
+     } elsif ( ! &value_is_true($nl_flags->{'use_cn'}) ) {
+        $log->fatal_error("If clm_accelerated_spinup is sasu, use_cn or FATES (non-SP) MUST be on" );
      }
      if ( ! &value_is_true($nl_flags->{'use_soil_matrixcn'}) ) {
         $log->fatal_error("If clm_accelerated_spinup is sasu, use_soil_matrixcn MUST be on" );
@@ -5191,7 +5193,7 @@ sub setup_logic_cnmatrix {
     } elsif ( $nl_flags->{'bgc_mode'} eq "fates" ) {
        foreach my $var ( @matrixlist ) {
           if ( &value_is_true($nl->get_value($var)) ) {
-             $log->fatal_error("$var can NOT be on with FATES" );
+             $log->warning("$var may NOT work with FATES" );
           }
        }
     # Otherwise for CN or BGC mode
